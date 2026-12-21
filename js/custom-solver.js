@@ -282,7 +282,10 @@
 
       const wTex = texOmega(omega, omegaHasPi);
       const w2Tex = texOmega(2 * omega, omegaHasPi);
-      const rawTex = term.raw.replace(/pi/gi, '\\pi').replace(/\*/g, '\\cdot ');
+      const rawTex = term.raw
+        .replace(/pi/gi, '\\pi ')
+        .replace(/\*/g, '\\cdot ')
+        .replace(/\b(cos|sin)\b/gi, (_, fnName) => `\\${fnName.toLowerCase()}`);
 
       if (pow === 1 && fn === 'cos') {
         const aP = C.fromPolar(amp / 2, phaseRad);
@@ -290,7 +293,7 @@
         addFreq(omega, aP, term.raw, col);
         addFreq(-omega, aM, term.raw, col);
         eulerLines.push(
-          `${rawTex} = \\left(${texComplexFrac(aP)}\\right)e^{+j${wTex}t} + \\left(${texComplexFrac(aM)}\\right)e^{-j${wTex}t}`
+          `${rawTex} = \\left(${texComplexFrac(aP)}\\right)e^{+j${wTex}\\,t} + \\left(${texComplexFrac(aM)}\\right)e^{-j${wTex}\\,t}`
         );
       } else if (pow === 1 && fn === 'sin') {
         const aP = C.fromPolar(amp / 2, phaseRad - PI / 2);
@@ -298,7 +301,7 @@
         addFreq(omega, aP, term.raw, col);
         addFreq(-omega, aM, term.raw, col);
         eulerLines.push(
-          `${rawTex} = \\left(${texComplexFrac(aP)}\\right)e^{+j${wTex}t} + \\left(${texComplexFrac(aM)}\\right)e^{-j${wTex}t}`
+          `${rawTex} = \\left(${texComplexFrac(aP)}\\right)e^{+j${wTex}\\,t} + \\left(${texComplexFrac(aM)}\\right)e^{-j${wTex}\\,t}`
         );
       } else if (pow === 2 && fn === 'sin') {
         const dcPart = amp / 2;
@@ -308,7 +311,7 @@
         addFreq(2 * omega, aP, term.raw, col);
         addFreq(-2 * omega, aM, term.raw, col);
         eulerLines.push(
-          `${rawTex} = ${texFrac(dcPart)} + \\left(${texComplexFrac(aP)}\\right)e^{+j${w2Tex}t} + \\left(${texComplexFrac(aM)}\\right)e^{-j${w2Tex}t}`
+          `${rawTex} = ${texFrac(dcPart)} + \\left(${texComplexFrac(aP)}\\right)e^{+j${w2Tex}\\,t} + \\left(${texComplexFrac(aM)}\\right)e^{-j${w2Tex}\\,t}`
         );
       } else if (pow === 2 && fn === 'cos') {
         const dcPart = amp / 2;
@@ -318,7 +321,7 @@
         addFreq(2 * omega, aP, term.raw, col);
         addFreq(-2 * omega, aM, term.raw, col);
         eulerLines.push(
-          `${rawTex} = ${texFrac(dcPart)} + \\left(${texComplexFrac(aP)}\\right)e^{+j${w2Tex}t} + \\left(${texComplexFrac(aM)}\\right)e^{-j${w2Tex}t}`
+          `${rawTex} = ${texFrac(dcPart)} + \\left(${texComplexFrac(aP)}\\right)e^{+j${w2Tex}\\,t} + \\left(${texComplexFrac(aM)}\\right)e^{-j${w2Tex}\\,t}`
         );
       }
     }
