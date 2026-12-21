@@ -68,12 +68,12 @@
       <!-- Playback & Time Bar -->
       <div class="card toolbar-card">
         <div class="playback-controls">
-          <button id="phPlayBtn" class="btn btn-primary">Duraklat</button>
-          <button id="phResetBtn" class="btn">Sıfırla (<span data-tex="t = 0"></span>)</button>
-          <button id="phStepBtn" class="btn">+15° İlerle</button>
+          <button id="phPlayBtn" class="btn btn-primary">⏸ Duraklat</button>
+          <button id="phResetBtn" class="btn">↺ Sıfırla (<span data-tex="t = 0"></span>)</button>
+          <button id="phStepBtn" class="btn">⏭ +15° İlerle</button>
         </div>
         <div class="slider-inline grow">
-          <label for="phTimeSlider">Zaman <span class="mono">t</span>:</label>
+          <label for="phTimeSlider">Zaman <span data-tex="t"></span>:</label>
           <input type="range" id="phTimeSlider" min="0" max="6.2832" step="0.005" value="0" />
           <span id="phTimeVal" class="mono badge-val">0.00 sn</span>
         </div>
@@ -88,12 +88,12 @@
       <div id="phasorSingleView" class="mode-view active">
         <div class="preset-row">
           <span class="preset-label">Hızlı Testler:</span>
-          <button class="chip" data-ph-preset="cos-sin">cos(ωt) vs sin(ωt) [90° Fark]</button>
-          <button class="chip" data-ph-preset="in-phase">Aynı Faz (Δφ = 0°)</button>
-          <button class="chip" data-ph-preset="anti-phase">Ters Faz (Δφ = 180°)</button>
-          <button class="chip" data-ph-preset="lead-45">İleri Faz (+45° / +π/4)</button>
-          <button class="chip" data-ph-preset="lag-60">Geri Faz (−60° / −π/3)</button>
-          <button class="chip" data-ph-preset="l10-ex3">Slayt 10 Örnek 3: sin(2t + π/4)</button>
+          <button class="chip" data-ph-preset="cos-sin"><span data-tex="\cos(\omega t)"></span> vs <span data-tex="\sin(\omega t)"></span> (90° Fark)</button>
+          <button class="chip" data-ph-preset="in-phase">Aynı Faz (<span data-tex="\Delta\varphi = 0^\circ"></span>)</button>
+          <button class="chip" data-ph-preset="anti-phase">Ters Faz (<span data-tex="\Delta\varphi = 180^\circ"></span>)</button>
+          <button class="chip" data-ph-preset="lead-45">İleri Faz (<span data-tex="+45^\circ / +\frac{\pi}{4}"></span>)</button>
+          <button class="chip" data-ph-preset="lag-60">Geri Faz (<span data-tex="-60^\circ / -\frac{\pi}{3}"></span>)</button>
+          <button class="chip" data-ph-preset="l10-ex3">Slayt 10 Örnek 3: <span data-tex="\sin(2t + \frac{\pi}{4})"></span></button>
         </div>
 
         <div class="phasor-stage-grid">
@@ -257,13 +257,13 @@
 
         <div class="preset-row" id="multiExampleBar">
           <span class="preset-label">Slayt 10 Örneği Seç:</span>
-          <button class="chip" data-multi-ex="1">Ö1: cos(2t)</button>
-          <button class="chip" data-multi-ex="2">Ö2: sin(2t)</button>
-          <button class="chip" data-multi-ex="3">Ö3: sin(2t+π/4)</button>
-          <button class="chip active-chip" data-multi-ex="4">Ö4: cos(4t)+sin(6t)</button>
-          <button class="chip" data-multi-ex="5">Ö5: sin²(2t)</button>
-          <button class="chip" data-multi-ex="6">Ö6: Sentez (ω₀=2π)</button>
-          <button class="chip" data-multi-ex="7">Ö7: Karmaşık a±₁</button>
+          <button class="chip" data-multi-ex="1">Ö1: <span data-tex="\cos(2t)"></span></button>
+          <button class="chip" data-multi-ex="2">Ö2: <span data-tex="\sin(2t)"></span></button>
+          <button class="chip" data-multi-ex="3">Ö3: <span data-tex="\sin(2t+\frac{\pi}{4})"></span></button>
+          <button class="chip active-chip" data-multi-ex="4">Ö4: <span data-tex="\cos(4t)+\sin(6t)"></span></button>
+          <button class="chip" data-multi-ex="5">Ö5: <span data-tex="\sin^2(2t)"></span></button>
+          <button class="chip" data-multi-ex="6">Ö6: Sentez (<span data-tex="\omega_0=2\pi"></span>)</button>
+          <button class="chip" data-multi-ex="7">Ö7: Karmaşık <span data-tex="a_{\pm 1}"></span></button>
           <button class="chip" data-multi-ex="8">Ö8: Dikdörtgen Darbe</button>
           <button class="chip" data-multi-ex="9">Ö9: Dürtü Katarı</button>
         </div>
@@ -343,31 +343,31 @@
         <div class="card control-card">
           <div class="fs-controls-grid">
             <div>
-              <label class="field-label">Periyodik İşaret x(t)</label>
+              <label class="field-label">Periyodik İşaret <span data-tex="x(t)"></span></label>
               <select id="fsSignalSelect" class="select-input">
                 <option value="rect">Periyodik Dikdörtgen Darbe (Slayt 10 Örnek 8)</option>
-                <option value="square">Simetrik Kare Dalga (±A)</option>
+                <option value="square">Simetrik Kare Dalga</option>
                 <option value="triangle">Üçgen Dalga (Simetrik)</option>
                 <option value="sawtooth">Testere Dişi Dalga</option>
                 <option value="halfsine">Yarım Dalga Doğrultulmuş Sinüs</option>
-                <option value="fullsine">Tam Dalga Doğrultulmuş Sinüs |sin|</option>
-                <option value="custom-mix">Kosinüs + Sinüs Bileşimi: cos(2ω₀t) + sin(3ω₀t)</option>
+                <option value="fullsine">Tam Dalga Doğrultulmuş Sinüs</option>
+                <option value="custom-mix">Kosinüs ve Sinüs Bileşimi (2. ve 3. Harmonik)</option>
               </select>
             </div>
             <div class="control-compact">
-              <label>Periyot <span class="mono">T₀</span>: <strong id="fsT0Val" class="mono">4.0 sn</strong> (<span id="fsW0Val" class="mono">ω₀ = π/2</span>)</label>
+              <label>Periyot <span data-tex="T_0"></span>: <strong id="fsT0Val" class="mono">4.0 sn</strong> (<span id="fsW0Val" class="mono"></span>)</label>
               <input type="range" id="fsT0" min="1" max="10" step="0.5" value="4" />
             </div>
             <div class="control-compact" id="fsDutyWrap">
-              <label>Darbe Yarı-Genişliği <span class="mono">T₁/T₀</span>: <strong id="fsDutyVal" class="mono">0.25 (T = 4T₁)</strong></label>
+              <label>Darbe Yarı-Genişliği <span data-tex="T_1 / T_0"></span>: <strong id="fsDutyVal" class="mono">0.25</strong></label>
               <input type="range" id="fsDuty" min="0.05" max="0.45" step="0.0125" value="0.25" />
             </div>
             <div class="control-compact">
-              <label>Harmonik Sayısı <span class="mono">N</span>: <strong id="fsNVal" class="mono">11</strong></label>
+              <label>Harmonik Sayısı <span data-tex="N"></span>: <strong id="fsNVal" class="mono">11</strong></label>
               <input type="range" id="fsN" min="1" max="80" step="1" value="11" />
             </div>
             <div class="control-compact">
-              <label>İncele: <span class="mono">k =</span> <strong id="fsInspectKVal" class="mono">1</strong></label>
+              <label>İncele <span data-tex="k"></span> = <strong id="fsInspectKVal" class="mono">1</strong></label>
               <input type="range" id="fsInspectK" min="0" max="10" step="1" value="1" />
             </div>
           </div>
@@ -499,26 +499,26 @@
         <div class="card control-card">
           <div class="fs-controls-grid">
             <div>
-              <label class="field-label">Zaman Domaini İşareti x(t)</label>
+              <label class="field-label">Zaman Domaini İşareti <span data-tex="x(t)"></span></label>
               <select id="ftSignalSelect" class="select-input">
-                <option value="rect">Dikdörtgen Darbe: rect(t / 2T₁) ↔ 2T₁·sinc</option>
-                <option value="exp1">Tek Taraflı Üstel: e^(−at) u(t) ↔ 1 / (a + jω)</option>
-                <option value="exp2">Çift Taraflı Üstel: e^(−a|t|) ↔ 2a / (a² + ω²)</option>
-                <option value="gauss">Gauss Darbesi: e^(−at²) ↔ √(π/a)·e^(−ω²/4a)</option>
-                <option value="tri">Üçgen Darbe: Λ(t / τ) ↔ τ·sinc²</option>
-                <option value="modrect">Modüle Darbe: rect(t/2T₁)·cos(ω_c t)</option>
+                <option value="rect">Dikdörtgen Darbe (rect ↔ sinc)</option>
+                <option value="exp1">Tek Taraflı Üstel Darbe</option>
+                <option value="exp2">Çift Taraflı Üstel Darbe</option>
+                <option value="gauss">Gauss Darbesi</option>
+                <option value="tri">Üçgen Darbe</option>
+                <option value="modrect">Modüle Edilmiş Dikdörtgen Darbe</option>
               </select>
             </div>
             <div class="control-compact">
-              <label id="ftParamALabel">Genişlik / Parametre <span class="mono">T₁</span>: <strong id="ftParamAVal" class="mono">1.0</strong></label>
+              <label id="ftParamALabel">Genişlik / Parametre <span data-tex="T_1"></span>: <strong id="ftParamAVal" class="mono">1.0</strong></label>
               <input type="range" id="ftParamA" min="0.25" max="3.0" step="0.05" value="1.0" />
             </div>
             <div class="control-compact">
-              <label>Zaman Kayması <span class="mono">t₀</span>: <strong id="ftShiftVal" class="mono">0.0 sn</strong></label>
+              <label>Zaman Kayması <span data-tex="t_0"></span>: <strong id="ftShiftVal" class="mono">0.0 sn</strong></label>
               <input type="range" id="ftShift" min="-2.0" max="2.0" step="0.1" value="0.0" />
             </div>
             <div class="control-compact" id="ftModWrap" style="display:none;">
-              <label>Taşıyıcı <span class="mono">ω_c</span>: <strong id="ftWcVal" class="mono">6.0 rad/sn</strong></label>
+              <label>Taşıyıcı <span data-tex="\omega_c"></span>: <strong id="ftWcVal" class="mono">6.0 rad/sn</strong></label>
               <input type="range" id="ftWc" min="2" max="12" step="0.5" value="6" />
             </div>
           </div>
@@ -552,25 +552,25 @@
         <div class="card control-card">
           <div class="fs-controls-grid">
             <div>
-              <label class="field-label">Frekans Domaini Spektrumu X(ω)</label>
+              <label class="field-label">Frekans Domaini Spektrumu <span data-tex="X(\omega)"></span></label>
               <select id="iftSpecSelect" class="select-input">
-                <option value="lpf">İdeal Alçak Geçiren Filtre: rect(ω / 2W) ↔ sin(Wt)/(πt)</option>
-                <option value="bpf">İdeal Bant Geçiren: |ω ± ω_c| ≤ W ↔ 2·cos(ω_c t)·sin(Wt)/(πt)</option>
-                <option value="tri">Üçgen Spektrum Λ(ω / W) ↔ sinc²</option>
-                <option value="gauss">Gauss Spektrumu e^(−ω² / 2σ²)</option>
-                <option value="impulses">Dürtü Çifti: π[δ(ω−ω₀)+δ(ω+ω₀)] ↔ cos(ω₀t)</option>
+                <option value="lpf">İdeal Alçak Geçiren Filtre (LPF)</option>
+                <option value="bpf">İdeal Bant Geçiren Filtre (BPF)</option>
+                <option value="tri">Üçgen Spektrum</option>
+                <option value="gauss">Gauss Spektrumu</option>
+                <option value="impulses">Dürtü Çifti (Kosinüs)</option>
               </select>
             </div>
             <div class="control-compact">
-              <label id="iftWLabel">Kesim Bant Genişliği <span class="mono">W</span>: <strong id="iftWVal" class="mono">3.0 rad/sn</strong></label>
+              <label id="iftWLabel">Kesim Bant Genişliği <span data-tex="W"></span>: <strong id="iftWVal" class="mono">3.0 rad/sn</strong></label>
               <input type="range" id="iftW" min="0.5" max="8.0" step="0.25" value="3.0" />
             </div>
             <div class="control-compact">
-              <label>Doğrusal Faz Eğimi <span class="mono">e^(−jωt₀)</span>: <strong id="iftT0Val" class="mono">t₀ = 0.0</strong></label>
+              <label>Doğrusal Faz Eğimi <span data-tex="e^{-j\omega t_0}"></span>: <strong id="iftT0Val" class="mono">t₀ = 0.0</strong></label>
               <input type="range" id="iftT0" min="-2.5" max="2.5" step="0.1" value="0.0" />
             </div>
             <div class="control-compact" id="iftWcWrap" style="display:none;">
-              <label>Merkez Frekans <span class="mono">ω_c</span>: <strong id="iftWcVal" class="mono">6.0</strong></label>
+              <label>Merkez Frekans <span data-tex="\omega_c"></span>: <strong id="iftWcVal" class="mono">6.0</strong></label>
               <input type="range" id="iftWc" min="2" max="10" step="0.5" value="6" />
             </div>
           </div>
@@ -657,8 +657,8 @@
               <h3 id="exTitle" class="inline-title">x(t) = cos(2t)</h3>
             </div>
             <div class="action-group">
-              <button id="exResetBtn" class="btn small">Slayt Değerleri</button>
-              <button id="exOpenPhasorBtn" class="btn small btn-primary" style="display:none;">Fazör Lab'da Aç</button>
+              <button id="exResetBtn" class="btn small">↺ Slayt Değerleri</button>
+              <button id="exOpenPhasorBtn" class="btn small btn-primary" style="display:none;">↗ Fazör Lab'da Aç</button>
             </div>
           </div>
           <p id="exSlideRef" class="slide-ref"></p>
@@ -712,8 +712,8 @@
 
         <div id="ex3dHelixControls" class="toolbar-3d helix-bar" style="display:none;">
           <div class="action-group">
-            <button id="ex3dPlayBtn" class="btn small btn-primary">Duraklat</button>
-            <button id="ex3dResetBtn" class="btn small">Sıfırla</button>
+            <button id="ex3dPlayBtn" class="btn small btn-primary">⏸ Duraklat</button>
+            <button id="ex3dResetBtn" class="btn small">↺ Sıfırla</button>
           </div>
           <div class="slider-inline grow">
             <label for="ex3dTimeSlider">Zaman <span data-tex="t"></span>:</label>

@@ -88,12 +88,15 @@ button, input, select, textarea {
 }
 
 .mono {
-  font-family: 'JetBrains Mono', 'Cascadia Mono', Consolas, monospace;
+  font-family: 'Inter', 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-variant-ligatures: none;
 }
 
 /* Subtle inline code (only for plain syntax snippets like user input) */
 code {
   font-family: 'JetBrains Mono', Consolas, monospace;
+  font-variant-ligatures: none;
   font-size: 0.88em;
   background: var(--bg-soft);
   border: 1px solid var(--border);
@@ -113,6 +116,7 @@ h3 .katex,
 .seg-btn .katex,
 .chip .katex,
 .pill .katex,
+.badge-val .katex,
 .data-table th .katex,
 .legend-row .katex,
 .chk .katex,
@@ -383,11 +387,15 @@ h3 .katex,
 .slider-inline input[type="range"] { flex: 1; }
 
 .badge-val {
-  display: inline-block;
-  padding: 3px 8px;
-  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 7px;
   background: var(--bg-soft);
-  font-size: 0.82rem;
+  font-size: 0.84rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
   color: var(--blue);
   white-space: nowrap;
 }
@@ -673,8 +681,9 @@ input[type="range"] { accent-color: var(--blue); cursor: pointer; height: 5px; }
 
 .metric-item .m-lbl { font-size: 0.77rem; color: var(--text-dim); }
 .metric-item .m-val {
-  font-family: 'JetBrains Mono', Consolas, monospace;
-  font-size: 0.94rem;
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.96rem;
   font-weight: 600;
   color: var(--text);
   margin-top: 3px;
@@ -819,6 +828,7 @@ input[type="range"] { accent-color: var(--blue); cursor: pointer; height: 5px; }
   background: var(--bg-card);
   color: var(--text);
   font-family: 'JetBrains Mono', Consolas, monospace;
+  font-variant-ligatures: none;
   font-size: 0.93rem;
 }
 

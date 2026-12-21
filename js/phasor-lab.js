@@ -957,13 +957,15 @@
     // 3. Info box
     const infoBox = document.getElementById('multiInfoBox');
     if (infoBox) {
-      const activeList = m.terms.slice(0, 6).map((tr) =>
-        `<span class="badge-val mono" style="margin:2px 4px 2px 0;">${tr.label}: |aₖ|=${fmtNum(C.abs(tr.ak), 3)}, ∠${Math.round(rad2deg(C.arg(tr.ak)))}°</span>`
-      ).join('');
+      const activeList = m.terms.slice(0, 6).map((tr) => {
+        const magTex = texFrac(C.abs(tr.ak));
+        const deg = Math.round(rad2deg(C.arg(tr.ak)));
+        return `<span class="badge-val" style="margin:3px 6px 3px 0;">${tr.label}: ${texInline(`|a_k| = ${magTex},\\ \\angle ${deg}^\\circ`)}</span>`;
+      }).join('');
       const more = m.terms.length > 6 ? `<span class="hint"> +${m.terms.length - 6} harmonik daha</span>` : '';
       infoBox.innerHTML =
-        `<div><strong>Aktif Örnek:</strong> ${m.title} &nbsp;|&nbsp; <span class="mono">a₀ = ${fmtNum(m.dc, 3)}</span> &nbsp;|&nbsp; <span class="mono">t = ${tCur.toFixed(2)} sn</span></div>` +
-        `<div style="margin-top:5px;">${activeList}${more}</div>`;
+        `<div><strong>Aktif Örnek:</strong> ${m.title} &nbsp;·&nbsp; ${texInline(`a_0 = ${texFrac(m.dc)}`)} &nbsp;·&nbsp; ${texInline(`t = ${tCur.toFixed(2)}\\ \\text{sn}`)}</div>` +
+        `<div style="margin-top:6px;display:flex;flex-wrap:wrap;align-items:center;">${activeList}${more}</div>`;
     }
   }
 
@@ -1078,7 +1080,7 @@
   function togglePlay() {
     state.playing = !state.playing;
     const btn = document.getElementById('phPlayBtn');
-    if (btn) btn.textContent = state.playing ? 'Duraklat' : 'Oynat';
+    if (btn) btn.textContent = state.playing ? '⏸ Duraklat' : '▶ Oynat';
   }
 
   function setupDragging() {
@@ -1147,7 +1149,7 @@
     document.getElementById('phResetBtn').addEventListener('click', () => { state.t = 0; render(); });
     document.getElementById('phStepBtn').addEventListener('click', () => {
       state.playing = false;
-      document.getElementById('phPlayBtn').textContent = 'Oynat';
+      document.getElementById('phPlayBtn').textContent = '▶ Oynat';
       const wRef = state.mode === 'single' ? state.w1.omega : state.euler.omega;
       state.t = (state.t + deg2rad(15) / Math.max(0.5, wRef)) % TWO_PI;
       render();

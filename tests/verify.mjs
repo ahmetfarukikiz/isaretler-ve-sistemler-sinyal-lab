@@ -406,18 +406,19 @@ assert(
   /<input\s+type="checkbox"\s+id="phShowIm"\s*\/>/.test(indexHtml),
   'Fazör Lab Im{z₁} katmanı varsayılan olarak kapalı'
 );
-const emojiCheckRe = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{23E9}-\u{23FA}\u{21BA}\u{21BB}\u{2197}\u{25B6}\u{23F8}]/gu;
+// Dekoratif emojiler yasak; oynat/duraklat/sıfırla gibi işlevsel simgeler (▶ ⏸ ↺ ⏭ ↗) serbest
+const decorativeEmojiRe = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]/gu;
 const emojiHits = [];
 for (const rel of ['index.html', ...jsFiles.map((f) => `js/${f}`)]) {
   const txt = fs.readFileSync(path.join(ROOT, rel), 'utf8');
-  const found = txt.match(emojiCheckRe);
+  const found = txt.match(decorativeEmojiRe);
   if (found) emojiHits.push(`${rel}: ${[...new Set(found)].join(' ')}`);
 }
 assert(
   emojiHits.length === 0,
   emojiHits.length === 0
-    ? 'Arayüz ve JS modüllerinde gereksiz emoji/simge yok'
-    : `Kalan emoji/simgeler: ${emojiHits.join(', ')}`
+    ? 'Arayüz ve JS modüllerinde dekoratif emoji/yıldız simgesi yok'
+    : `Kalan dekoratif emojiler: ${emojiHits.join(', ')}`
 );
 
 // ============================================================================

@@ -3,7 +3,7 @@
    ========================================================================== */
 (function () {
   const SL = (window.SinyalLab = window.SinyalLab || {});
-  const { PI, TWO_PI, C, rad2deg, fmtNum, sincNorm, texBlock, texFrac } = SL.Math;
+  const { PI, TWO_PI, C, rad2deg, fmtNum, sincNorm, texInline, texBlock, texFrac } = SL.Math;
   const { getThemeColors, setupCanvas, clearCanvas, drawGridAndAxes, plotCurve, plotImpulses } = SL.Draw;
 
   const state = {
@@ -23,7 +23,7 @@
 
     if (sig === 'rect') {
       return {
-        label: 'Darbe Yarı-Genişliği T₁',
+        label: `Darbe Yarı-Genişliği ${texInline('T_1')}`,
         formulaTex: `x(t) = \\operatorname{rect}\\!\\left(\\frac{${tSh}}{${texFrac(2 * a)}}\\right) \\;\\longleftrightarrow\\; X(\\omega) = ${texFrac(2 * a)}\\,\\operatorname{sinc}\\!\\left(\\frac{${texFrac(a)}\\,\\omega}{\\pi}\\right)${shiftExp}`,
         xFn: (t) => (Math.abs(t - t0) <= a ? 1.0 : 0.0),
         XFn: (w) => C.scale(shiftFactor(w), 2 * a * sincNorm((w * a) / PI)),
@@ -32,7 +32,7 @@
     }
     if (sig === 'exp1') {
       return {
-        label: 'Sönüm Katsayısı a',
+        label: `Sönüm Katsayısı ${texInline('a')}`,
         formulaTex: `x(t) = e^{-${texFrac(a)}(${tSh})}\\,u(${tSh}) \\;\\longleftrightarrow\\; X(\\omega) = \\frac{1}{${texFrac(a)} + j\\omega}${shiftExp}`,
         xFn: (t) => (t >= t0 ? Math.exp(-a * (t - t0)) : 0.0),
         XFn: (w) => {
@@ -44,7 +44,7 @@
     }
     if (sig === 'exp2') {
       return {
-        label: 'Sönüm Katsayısı a',
+        label: `Sönüm Katsayısı ${texInline('a')}`,
         formulaTex: `x(t) = e^{-${texFrac(a)}|${tSh}|} \\;\\longleftrightarrow\\; X(\\omega) = \\frac{${texFrac(2 * a)}}{${texFrac(a * a)} + \\omega^2}${shiftExp}`,
         xFn: (t) => Math.exp(-a * Math.abs(t - t0)),
         XFn: (w) => C.scale(shiftFactor(w), (2 * a) / (a * a + w * w)),
@@ -53,7 +53,7 @@
     }
     if (sig === 'gauss') {
       return {
-        label: 'Genişlik Parametresi a',
+        label: `Genişlik Parametresi ${texInline('a')}`,
         formulaTex: `x(t) = e^{-${texFrac(a)}(${tSh})^2} \\;\\longleftrightarrow\\; X(\\omega) = \\sqrt{\\frac{\\pi}{${texFrac(a)}}}\\,e^{-\\frac{\\omega^2}{${texFrac(4 * a)}}}${shiftExp}`,
         xFn: (t) => Math.exp(-a * (t - t0) * (t - t0)),
         XFn: (w) => C.scale(shiftFactor(w), Math.sqrt(PI / a) * Math.exp(-(w * w) / (4 * a))),
@@ -62,7 +62,7 @@
     }
     if (sig === 'tri') {
       return {
-        label: 'Üçgen Yarı-Genişliği τ',
+        label: `Üçgen Yarı-Genişliği ${texInline('\\tau')}`,
         formulaTex: `x(t) = \\Lambda\\!\\left(\\frac{${tSh}}{${texFrac(a)}}\\right) \\;\\longleftrightarrow\\; X(\\omega) = ${texFrac(a)}\\,\\operatorname{sinc}^2\\!\\left(\\frac{${texFrac(a)}\\,\\omega}{2\\pi}\\right)${shiftExp}`,
         xFn: (t) => Math.max(0, 1 - Math.abs(t - t0) / a),
         XFn: (w) => {
@@ -73,7 +73,7 @@
       };
     }
     return {
-      label: 'Darbe Yarı-Genişliği T₁',
+      label: `Darbe Yarı-Genişliği ${texInline('T_1')}`,
       formulaTex: `x(t) = \\operatorname{rect}\\!\\left(\\frac{${tSh}}{${texFrac(2 * a)}}\\right)\\cos(${texFrac(wc)}(${tSh})) \\;\\longleftrightarrow\\; X(\\omega) = ${texFrac(a)}\\left[\\operatorname{sinc}\\!\\left(\\frac{(\\omega-${texFrac(wc)})${texFrac(a)}}{\\pi}\\right) + \\operatorname{sinc}\\!\\left(\\frac{(\\omega+${texFrac(wc)})${texFrac(a)}}{\\pi}\\right)\\right]${shiftExp}`,
       xFn: (t) => (Math.abs(t - t0) <= a ? Math.cos(wc * (t - t0)) : 0.0),
       XFn: (w) => {
@@ -164,7 +164,7 @@
   function renderInverse() {
     const { spec, W, t0, wc } = state.inv;
     document.getElementById('iftWVal').textContent = `${fmtNum(W, 2)} rad/sn`;
-    document.getElementById('iftT0Val').textContent = `t₀ = ${fmtNum(t0, 1)} sn`;
+    document.getElementById('iftT0Val').innerHTML = texInline(`t_0 = ${fmtNum(t0, 1)}\\ \\text{sn}`);
     document.getElementById('iftWcWrap').style.display = spec === 'bpf' ? 'flex' : 'none';
     document.getElementById('iftWcVal').textContent = `${fmtNum(wc, 1)} rad/sn`;
 
@@ -178,7 +178,7 @@
     const tSh = Math.abs(t0) > 1e-3 ? (t0 > 0 ? `t - ${texFrac(t0)}` : `t + ${texFrac(-t0)}`) : 't';
 
     if (spec === 'lpf') {
-      document.getElementById('iftWLabel').innerHTML = `Kesim Frekansı <span class="mono">W</span>: <strong id="iftWVal" class="mono">${fmtNum(W, 2)} rad/sn</strong>`;
+      document.getElementById('iftWLabel').innerHTML = `Kesim Frekansı ${texInline('W')}: <strong id="iftWVal" class="mono">${fmtNum(W, 2)} rad/sn</strong>`;
       formulaTex = `X(\\omega) = \\operatorname{rect}\\!\\left(\\frac{\\omega}{${texFrac(2 * W)}}\\right)${shExp} \\;\\longleftrightarrow\\; x(t) = \\frac{\\sin(${texFrac(W)}(${tSh}))}{\\pi(${tSh})}`;
       specMagFn = (w) => (Math.abs(w) <= W ? 1.0 : 0.0);
       timeFn = (t) => {
@@ -187,7 +187,7 @@
       };
       yMaxTime = Math.max(1.2, (W / PI) * 1.25);
     } else if (spec === 'bpf') {
-      document.getElementById('iftWLabel').innerHTML = `Yarı Bant <span class="mono">W</span>: <strong id="iftWVal" class="mono">${fmtNum(W, 2)} rad/sn</strong>`;
+      document.getElementById('iftWLabel').innerHTML = `Yarı Bant ${texInline('W')}: <strong id="iftWVal" class="mono">${fmtNum(W, 2)} rad/sn</strong>`;
       formulaTex = `X(\\omega) = 1\\;(|\\omega \\pm ${texFrac(wc)}| \\le ${texFrac(W)})${shExp} \\;\\longleftrightarrow\\; x(t) = \\frac{2\\cos(${texFrac(wc)}(${tSh}))\\sin(${texFrac(W)}(${tSh}))}{\\pi(${tSh})}`;
       specMagFn = (w) => (Math.abs(Math.abs(w) - wc) <= W ? 1.0 : 0.0);
       timeFn = (t) => {
@@ -198,7 +198,7 @@
       wLim = 18;
       yMaxTime = Math.max(1.4, (2 * W / PI) * 1.25);
     } else if (spec === 'tri') {
-      document.getElementById('iftWLabel').innerHTML = `Yarı Genişlik <span class="mono">W</span>: <strong id="iftWVal" class="mono">${fmtNum(W, 2)} rad/sn</strong>`;
+      document.getElementById('iftWLabel').innerHTML = `Yarı Genişlik ${texInline('W')}: <strong id="iftWVal" class="mono">${fmtNum(W, 2)} rad/sn</strong>`;
       formulaTex = `X(\\omega) = \\Lambda\\!\\left(\\frac{\\omega}{${texFrac(W)}}\\right)${shExp} \\;\\longleftrightarrow\\; x(t) = \\frac{${texFrac(W)}}{2\\pi}\\operatorname{sinc}^2\\!\\left(\\frac{${texFrac(W)}(${tSh})}{2\\pi}\\right)`;
       specMagFn = (w) => Math.max(0, 1 - Math.abs(w) / W);
       timeFn = (t) => {
@@ -208,14 +208,14 @@
       };
       yMaxTime = Math.max(0.8, (W / TWO_PI) * 1.35);
     } else if (spec === 'gauss') {
-      document.getElementById('iftWLabel').innerHTML = `Yayılım <span class="mono">σ</span>: <strong id="iftWVal" class="mono">${fmtNum(W, 2)} rad/sn</strong>`;
+      document.getElementById('iftWLabel').innerHTML = `Yayılım ${texInline('\\sigma')}: <strong id="iftWVal" class="mono">${fmtNum(W, 2)} rad/sn</strong>`;
       formulaTex = `X(\\omega) = e^{-\\frac{\\omega^2}{2(${texFrac(W)})^2}}${shExp} \\;\\longleftrightarrow\\; x(t) = \\frac{${texFrac(W)}}{\\sqrt{2\\pi}}\\,e^{-\\frac{1}{2}(${texFrac(W)})^2(${tSh})^2}`;
       specMagFn = (w) => Math.exp(-(w * w) / (2 * W * W));
       timeFn = (t) => (W / Math.sqrt(TWO_PI)) * Math.exp(-0.5 * W * W * (t - t0) * (t - t0));
       yMaxTime = Math.max(1.0, (W / Math.sqrt(TWO_PI)) * 1.25);
     } else {
       isImpulse = true;
-      document.getElementById('iftWLabel').innerHTML = `Frekans <span class="mono">ω₀</span>: <strong id="iftWVal" class="mono">${fmtNum(W, 2)} rad/sn</strong>`;
+      document.getElementById('iftWLabel').innerHTML = `Frekans ${texInline('\\omega_0')}: <strong id="iftWVal" class="mono">${fmtNum(W, 2)} rad/sn</strong>`;
       formulaTex = `X(\\omega) = \\pi\\left[\\delta(\\omega - ${texFrac(W)}) + \\delta(\\omega + ${texFrac(W)})\\right]${shExp} \\;\\longleftrightarrow\\; x(t) = \\cos\\!\\left(${texFrac(W)}(${tSh})\\right)`;
       timeFn = (t) => Math.cos(W * (t - t0));
       yMaxTime = 1.4;
@@ -265,8 +265,8 @@
   function renderBridge() {
     const { T, T1 } = state.bridge;
     const w0 = TWO_PI / T;
-    document.getElementById('brTVal').textContent = `T = ${fmtNum(T, 1)}·T₁`;
-    document.getElementById('brInfoTime').textContent = `ω₀ = 2π/T = ${fmtNum(w0, 3)} rad/sn`;
+    document.getElementById('brTVal').innerHTML = texInline(`T = ${fmtNum(T, 1)}\\,T_1`);
+    document.getElementById('brInfoTime').innerHTML = texInline(`\\omega_0 = \\frac{2\\pi}{T} = ${fmtNum(w0, 3)}\\ \\text{rad/sn}`);
 
     // Time Canvas
     const tCanvas = document.getElementById('brTimeCanvas');

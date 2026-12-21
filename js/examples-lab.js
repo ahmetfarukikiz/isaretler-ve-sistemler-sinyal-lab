@@ -1244,7 +1244,7 @@
 
     document.getElementById('ex3dPlayBtn').addEventListener('click', (e) => {
       state3d.playing = !state3d.playing;
-      e.target.textContent = state3d.playing ? 'Duraklat' : 'Oynat';
+      e.target.textContent = state3d.playing ? '⏸ Duraklat' : '▶ Oynat';
     });
     document.getElementById('ex3dResetBtn').addEventListener('click', () => {
       state3d.tProgress = 0;

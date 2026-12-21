@@ -78,18 +78,20 @@
 
     // Update labels
     document.getElementById('fsT0Val').textContent = `${fmtNum(T0, 1)} sn`;
-    document.getElementById('fsW0Val').textContent = `ω₀ = ${fmtNum(w0, 2)} rad/sn`;
-    const ratioText = Math.abs(1 / state.dutyRatio - Math.round(1 / state.dutyRatio)) < 0.08
-      ? `T = ${Math.round(1 / state.dutyRatio)}T₁`
-      : `2T₁/T = ${fmtNum(2 * state.dutyRatio, 2)}`;
-    document.getElementById('fsDutyVal').textContent = `${fmtNum(state.dutyRatio, 3)} (${ratioText})`;
+    document.getElementById('fsW0Val').innerHTML = texInline(`\\omega_0 = ${fmtNum(w0, 2)}\\ \\text{rad/sn}`);
+    const ratioHtml = Math.abs(1 / state.dutyRatio - Math.round(1 / state.dutyRatio)) < 0.08
+      ? texInline(`T = ${Math.round(1 / state.dutyRatio)}T_1`)
+      : texInline(`\\frac{2T_1}{T} = ${fmtNum(2 * state.dutyRatio, 2)}`);
+    document.getElementById('fsDutyVal').innerHTML = `${fmtNum(state.dutyRatio, 3)} (${ratioHtml})`;
     document.getElementById('fsDutyWrap').style.display = signal === 'rect' ? 'flex' : 'none';
     document.getElementById('fsNVal').textContent = `${N}`;
     document.getElementById('fsInspectKVal').textContent = `${inspectK}`;
     document.getElementById('fsKLabel').textContent = `${inspectK}`;
 
     const akSel = coeffs[inspectK] || C.make(0, 0);
-    document.getElementById('fsAkReadout').textContent = `a_${inspectK} = ${fmtComplexRect(akSel, 3)} (${fmtComplexPolar(akSel, 3)})`;
+    document.getElementById('fsAkReadout').innerHTML = texInline(
+      `a_{${inspectK}} = ${SL.Math.texComplexFrac(akSel)} = ${SL.Math.texComplexPolar(akSel)}`
+    );
 
     // Compute RMSE over 1 period
     let errSq = 0;
@@ -100,7 +102,7 @@
       errSq += d * d;
     }
     const rmse = Math.sqrt(errSq / samplesRmse);
-    document.getElementById('fsRmseBadge').textContent = `RMSE (N=${N}): ${rmse.toFixed(4)}`;
+    document.getElementById('fsRmseBadge').innerHTML = `RMSE (${texInline(`N=${N}`)}): ${rmse.toFixed(4)}`;
 
     // 1. Time-domain canvas (Original vs N-term Fourier Series)
     const tCanvas = document.getElementById('fsTimeCanvas');
