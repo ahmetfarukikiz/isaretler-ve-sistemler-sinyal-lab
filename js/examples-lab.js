@@ -1026,6 +1026,7 @@
     mode: 'spectrum',
     cam: Viz3D.createCamera('iso'),
     showProj: true,
+    showHelix: true,
     showTotalHelix: true,
     showComponents: true,
     hiddenCompKeys: new Set(),
@@ -1293,6 +1294,7 @@
         tMin: data.tMin, tMax: data.tMax,
         yLim: Math.max(1.5, data.yLim * 1.05),
         showProjections: state3d.showProj,
+        showHelix: state3d.showHelix,
         showTotal: state3d.showTotalHelix,
         helices, evalReal, evalAnalytic, tNow: tCur
       });
@@ -1341,6 +1343,8 @@
       : `Kompleks Zaman Sarmalı (${texInline('t,\\ \\operatorname{Re},\\ \\operatorname{Im}')})`;
     const helixBar = document.getElementById('ex3dHelixControls');
     if (helixBar) helixBar.style.display = mode === 'helix' ? 'flex' : 'none';
+    const helixToggleWrap = document.getElementById('ex3dHelixToggleWrap');
+    if (helixToggleWrap) helixToggleWrap.style.display = mode === 'helix' ? 'inline-flex' : 'none';
     const compWrap = document.getElementById('ex3dCompWrap');
     if (compWrap) compWrap.style.display = mode === 'helix' ? 'inline-flex' : 'none';
     render();
@@ -1393,6 +1397,11 @@
 
     document.getElementById('ex3dProj').addEventListener('change', (e) => {
       state3d.showProj = e.target.checked;
+      render3DOnly();
+    });
+
+    document.getElementById('ex3dShowHelix').addEventListener('change', (e) => {
+      state3d.showHelix = e.target.checked;
       render3DOnly();
     });
 

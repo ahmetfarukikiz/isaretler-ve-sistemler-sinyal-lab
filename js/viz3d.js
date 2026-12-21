@@ -388,6 +388,7 @@
     const samples = 240;
     const helices = data.helices || [];
     const showTotal = data.showTotal !== false;
+    const showHelix = data.showHelix !== false;
     let hasCompHelices = false;
 
     // Component wave projections on the back Re wall when showProj is ON
@@ -445,23 +446,25 @@
       ctx.restore();
     }
 
-    // 3D Helices (component helices first, total helix on top)
-    for (const hx of helices) {
-      if (hx.isComponent) hasCompHelices = true;
-      ctx.save();
-      ctx.strokeStyle = hx.color || c.blue;
-      ctx.lineWidth = hx.width || 2.0;
-      ctx.setLineDash(hx.dash || []);
-      ctx.beginPath();
-      for (let i = 0; i <= samples; i++) {
-        const t = tMin + (i / samples) * (tMax - tMin);
-        const val = hx.evalC(t);
-        const pt = P(toX(t), toV(val.re), toV(val.im));
-        if (i === 0) ctx.moveTo(pt.sx, pt.sy);
-        else ctx.lineTo(pt.sx, pt.sy);
+    // 3D Helices in center space (only drawn when showHelix is ON)
+    if (showHelix) {
+      for (const hx of helices) {
+        if (hx.isComponent) hasCompHelices = true;
+        ctx.save();
+        ctx.strokeStyle = hx.color || c.blue;
+        ctx.lineWidth = hx.width || 2.0;
+        ctx.setLineDash(hx.dash || []);
+        ctx.beginPath();
+        for (let i = 0; i <= samples; i++) {
+          const t = tMin + (i / samples) * (tMax - tMin);
+          const val = hx.evalC(t);
+          const pt = P(toX(t), toV(val.re), toV(val.im));
+          if (i === 0) ctx.moveTo(pt.sx, pt.sy);
+          else ctx.lineTo(pt.sx, pt.sy);
+        }
+        ctx.stroke();
+        ctx.restore();
       }
-      ctx.stroke();
-      ctx.restore();
     }
 
     // Animated time slice vector at tNow
@@ -471,13 +474,17 @@
       const tx = toX(tNow);
       const p0 = P(tx, 0, 0);
       const pTip = P(tx, toV(z.re), toV(z.im));
-      drawArrow3D(ctx, p0, pTip, c.amber, 2.8, 9);
+      if (showHelix) {
+        drawArrow3D(ctx, p0, pTip, c.amber, 2.8, 9);
+      }
 
       if (showProj) {
         const pReWall = P(tx, toV(z.re), -yzExtent);
         const pImFloor = P(tx, -yzExtent, toV(z.im));
-        drawLine3D(ctx, pTip, pReWall, c.green + 'aa', 1.3, [3, 3]);
-        drawLine3D(ctx, pTip, pImFloor, c.pink + 'aa', 1.3, [3, 3]);
+        if (showHelix) {
+          drawLine3D(ctx, pTip, pReWall, c.green + 'aa', 1.3, [3, 3]);
+          drawLine3D(ctx, pTip, pImFloor, c.pink + 'aa', 1.3, [3, 3]);
+        }
         ctx.fillStyle = c.green;
         ctx.beginPath(); ctx.arc(pReWall.sx, pReWall.sy, 4.2, 0, TWO_PI); ctx.fill();
         ctx.fillStyle = c.pink;
@@ -489,16 +496,18 @@
     ctx.fillStyle = c.dim;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'bottom';
-    ctx.fillText(
-      showProj
+    const footerMsg = !showHelix
+      ? (showProj
+        ? 'Yalnızca Re/Im Duvar İzdüşümleri (ortadaki 3D sarmal gizli)'
+        : 'Hem 3D sarmal hem Re/Im izdüşümleri kapalı')
+      : (showProj
         ? (hasCompHelices
           ? 'Mavi: Toplam Sarmal z(t)  •  Diğer Renkler: Bileşen Sarmalları  •  Arka Duvar: Re{z(t)}  •  Taban: Im{z(t)}'
           : 'Mavi: 3D Karmaşık Sarmal z(t)  •  Arka Duvar (Yeşil): x(t)=Re{z(t)}  •  Taban (Pembe): Im{z(t)}')
         : (hasCompHelices
           ? 'Mavi: Toplam Sarmal z(t)  •  Diğer Renkler: Bileşen Sarmalları (Re/Im izdüşümleri kapalı)'
-          : 'Sadece 3D Karmaşık Sarmal z(t) (Re/Im izdüşümleri kapalı)'),
-      10, h - 7
-    );
+          : 'Sadece 3D Karmaşık Sarmal z(t) (Re/Im izdüşümleri kapalı)'));
+    ctx.fillText(footerMsg, 10, h - 7);
     ctx.restore();
   }
 
