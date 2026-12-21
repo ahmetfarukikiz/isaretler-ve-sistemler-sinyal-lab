@@ -4,35 +4,37 @@
    ========================================================================== */
 
 :root {
-  --bg: #0b0f1a;
-  --bg-elev: #111625;
-  --bg-card: #141b2d;
-  --bg-soft: #1a2338;
-  --eq-bg: rgba(255, 255, 255, 0.032);
-  --eq-border: rgba(148, 163, 184, 0.16);
-  --eq-accent: #60a5fa;
+  /* Warm Graphite / Night Reading Dark Theme (low blue-light, neutral UI chrome) */
+  --bg: #161513;
+  --bg-elev: #1b1a17;
+  --bg-card: #1f1e1b;
+  --bg-soft: #272522;
+  --eq-bg: #1a1916;
+  --eq-border: #2f2d28;
+  --eq-accent: #736d63;
 
-  --border: rgba(148, 163, 184, 0.14);
-  --border-strong: rgba(148, 163, 184, 0.28);
-  --text: #eef2fa;
-  --text-muted: #9aa8c4;
-  --text-dim: #6f7f9e;
+  --border: #2c2a26;
+  --border-strong: #3e3b35;
+  --text: #e7e4dc;
+  --text-muted: #a6a095;
+  --text-dim: #7d776d;
 
-  --blue: #38bdf8;
-  --blue-soft: rgba(56, 189, 248, 0.13);
-  --amber: #fbbf24;
-  --amber-soft: rgba(251, 191, 36, 0.13);
-  --green: #34d399;
-  --green-soft: rgba(52, 211, 153, 0.13);
-  --pink: #f472b6;
-  --pink-soft: rgba(244, 114, 182, 0.13);
-  --purple: #a78bfa;
-  --red: #fb7185;
+  /* Matte academic signal colors (reserved for plots & curves) */
+  --blue: #6ba3d6;
+  --blue-soft: rgba(107, 163, 214, 0.11);
+  --amber: #d4a14c;
+  --amber-soft: rgba(212, 161, 76, 0.11);
+  --green: #5fb38d;
+  --green-soft: rgba(95, 179, 141, 0.11);
+  --pink: #cf7ba3;
+  --pink-soft: rgba(207, 123, 163, 0.11);
+  --purple: #9d8bd6;
+  --red: #d4727c;
 
-  --canvas-bg: #0d1322;
-  --grid-line: rgba(148, 163, 184, 0.11);
-  --axis-line: rgba(203, 213, 225, 0.56);
-  --shadow: 0 4px 20px rgba(0, 0, 0, 0.22);
+  --canvas-bg: #181714;
+  --grid-line: rgba(231, 228, 220, 0.075);
+  --axis-line: rgba(231, 228, 220, 0.36);
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
   --radius: 14px;
   --radius-sm: 9px;
 }
@@ -993,6 +995,135 @@ kbd {
   background: var(--bg-soft);
   font-family: 'JetBrains Mono', Consolas, monospace;
   font-size: 0.76rem;
+}
+
+/* ==========================================================================
+   Dark Mode Neutral Chrome Overrides (Light theme remains 100% untouched)
+   Keeps controls, tabs, badges & cards calm so eyes focus on math & plots
+   ========================================================================== */
+[data-theme="dark"] .brand-badge {
+  background: #2c2a26;
+  border: 1px solid #45413a;
+  color: var(--text);
+}
+
+[data-theme="dark"] .nav-tab.active {
+  background: #2b2925;
+  border-color: #4a463f;
+  color: var(--text);
+}
+
+[data-theme="dark"] .tab-num {
+  background: #2a2824;
+  color: var(--text-muted);
+}
+
+[data-theme="dark"] .nav-tab.active .tab-num {
+  background: #3d3a34;
+  color: var(--text);
+}
+
+[data-theme="dark"] .pill-l10,
+[data-theme="dark"] .pill-adv {
+  background: #2c2a26;
+  color: var(--text-muted);
+  border: 1px solid #3c3933;
+}
+
+[data-theme="dark"] .btn:hover,
+[data-theme="dark"] .btn-icon:hover {
+  border-color: #5c574e;
+  background: #2f2d29;
+}
+
+[data-theme="dark"] .btn-primary {
+  background: #37342e;
+  border-color: #544f47;
+  color: #f0ede6;
+}
+
+[data-theme="dark"] .btn-primary:hover {
+  background: #444039;
+  border-color: #666056;
+}
+
+[data-theme="dark"] .seg-btn.active {
+  background: #3a3731;
+  color: #f2efe8;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+}
+
+[data-theme="dark"] .badge-val {
+  background: #262420;
+  border: 1px solid #35322d;
+  color: var(--text);
+}
+
+[data-theme="dark"] .control-row .val,
+[data-theme="dark"] .harm-k {
+  color: var(--text);
+}
+
+[data-theme="dark"] .chip:hover,
+[data-theme="dark"] .comp-chip:hover {
+  border-color: #5c574e;
+  background: #2b2925;
+  color: var(--text);
+}
+
+[data-theme="dark"] .chip.active-chip {
+  background: #2f2d28;
+  border-color: #5a554c;
+  color: var(--text);
+}
+
+[data-theme="dark"] .ex-card.active {
+  background: #292723;
+  border-color: #696359;
+}
+
+[data-theme="dark"] .ex-card.active .ex-num {
+  color: var(--text);
+}
+
+[data-theme="dark"] .ex-card.ex-custom {
+  border-color: #524c42;
+}
+
+[data-theme="dark"] .ex-card.ex-custom .ex-num {
+  color: var(--amber);
+}
+
+[data-theme="dark"] .info-banner,
+[data-theme="dark"] .toolbar-3d.helix-bar {
+  border-left-color: #59544b;
+}
+
+[data-theme="dark"] .border-blue {
+  border-top-color: rgba(107, 163, 214, 0.48);
+}
+
+[data-theme="dark"] .border-amber {
+  border-top-color: rgba(212, 161, 76, 0.48);
+}
+
+[data-theme="dark"] input[type="range"],
+[data-theme="dark"] .chk input {
+  accent-color: #9e978b;
+}
+
+[data-theme="dark"] .text-input:focus {
+  border-color: #706a60;
+  box-shadow: 0 0 0 2px rgba(231, 228, 220, 0.08);
+}
+
+[data-theme="dark"] .data-table tbody tr.selected-row {
+  background: #2b2925;
+}
+
+[data-theme="dark"] .error-box {
+  background: rgba(212, 114, 124, 0.10);
+  border-color: rgba(212, 114, 124, 0.45);
 }
 
 @media (max-width: 1080px) {
