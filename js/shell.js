@@ -40,8 +40,7 @@
           code: 'L01–03',
           title: 'İşaretler, Sistemler ve Konvolüsyon',
           href: 'signals-conv.html',
-          ready: false,
-          phase: 'Faz B'
+          ready: true
         },
         {
           id: 'unit-2',

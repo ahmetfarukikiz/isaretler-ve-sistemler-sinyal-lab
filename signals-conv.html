@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BSM307 Ünite 1 (L01–L03) — İşaretler, Sistemler ve Konvolüsyon</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="vendor/katex/katex.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-page="unit-1">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">BSM307</div>
+      <div class="brand-text">
+        <h1>Ünite 1 — İşaretler, Sistemler ve Konvolüsyon</h1>
+        <p>Slayt L01 (Temel İşaretler) • L02 (Sistem Özellikleri) • L03 (Ayrık Konvolüsyon)</p>
+      </div>
+    </div>
+
+    <nav class="main-nav" role="tablist" aria-label="Ünite 1 Sekmeleri">
+      <button class="nav-tab active" data-tab="notes" role="tab" aria-selected="true">
+        <span class="tab-num">1</span>
+        <span>Çalışma Notu <em class="pill pill-l10">L01–03</em></span>
+      </button>
+      <button class="nav-tab" data-tab="sigsys" role="tab" aria-selected="false">
+        <span class="tab-num">2</span>
+        <span>İşaret &amp; Sistem Lab <em class="pill pill-l10">L01–02</em></span>
+      </button>
+      <button class="nav-tab" data-tab="conv" role="tab" aria-selected="false">
+        <span class="tab-num">3</span>
+        <span>Konvolüsyon Lab <em class="pill pill-l10">L03</em></span>
+      </button>
+      <button class="nav-tab" data-tab="problems" role="tab" aria-selected="false">
+        <span class="tab-num">4</span>
+        <span>Slayt &amp; Sınav Soruları</span>
+      </button>
+    </nav>
+
+    <div class="topbar-actions">
+      <div class="theme-picker" id="themePicker">
+        <button id="themeMenuBtn" class="btn-icon theme-trigger" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Tema Seç">
+          <span class="theme-dots" id="themeTriggerDots">
+            <i class="t-dot" style="background:#f6f8fb;border-color:#cbd5e1"></i>
+            <i class="t-dot" style="background:#0284c7"></i>
+          </span>
+          <span id="themeLabel">Aydınlık</span>
+          <span class="theme-caret" aria-hidden="true">▾</span>
+        </button>
+        <div id="themeMenu" class="theme-menu" role="menu" aria-label="Tema Listesi"></div>
+      </div>
+      <button id="drawerToggleBtn" class="btn-icon drawer-toggle-btn" type="button" aria-expanded="false" aria-controls="courseDrawer" title="Ders İçindekiler Paneli (M)">
+        <span aria-hidden="true">≡</span>
+        <span>İçindekiler</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="app-shell" id="appShell">
+    <div class="page-main">
+      <main class="container">
+        <!-- ================================================================ -->
+        <!-- TAB 1: ÇALIŞMA NOTU & TEMEL FORMÜLLER (L01–L03)                  -->
+        <!-- ================================================================ -->
+        <section id="tab-notes" class="tab-panel active" role="tabpanel">
+          <div class="panel-header">
+            <div>
+              <h2>Ünite 1 Çalışma Notu: İşaretler, Sistem Özellikleri ve Konvolüsyon</h2>
+              <p class="subtitle">
+                Dr. Seçkin Arı'nın <strong>BSM307 L01, L02 ve L03</strong> ders slaytlarındaki temel kavramlar, sınavlarda en çok kullanılan kırmızı işaretli formüller ve gerçek dünya yorumları.
+              </p>
+            </div>
+            <div class="action-group">
+              <button type="button" class="btn small btn-primary" id="u1JumpConvBtn">Konvolüsyon Lab'a Geç →</button>
+              <button type="button" class="btn small" id="u1JumpProblemsBtn">Ara Sınav Sorularını Çöz →</button>
+            </div>
+          </div>
+
+          <div class="card info-banner">
+            <strong>Notasyon Notu:</strong> Ders slaytlarında ayrık zaman işaretleri hem köşeli parantezle <span data-tex="x[n],\; u[n],\; \delta[n]"></span> hem de ara sınav kâğıtlarında yuvarlak parantezle <span data-tex="x(n),\; u(n),\; \delta(n)"></span> yazılabilmektedir. İki gösterim aynı ayrık zamanlı diziyi ifade eder.
+          </div>
+
+          <div id="u1NotesRoot"></div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- TAB 2: İŞARETLER & SİSTEM ÖZELLİKLERİ LABORATUVARI (L01–L02)     -->
+        <!-- ================================================================ -->
+        <section id="tab-sigsys" class="tab-panel" role="tabpanel">
+          <div class="panel-header">
+            <div>
+              <h2>İşaret Dönüşümleri, Periyodiklik ve Sistem Özellikleri Laboratuvarı</h2>
+              <p class="subtitle">
+                Bağımsız değişken dönüşümlerini (<span data-tex="x[n-n_0],\; x[-n]"></span>), ayrık periyodiklik koşulunu (<span data-tex="N = \frac{2\pi}{\omega_0}k"></span>) ve L02–L03 sistem testlerini etkileşimli grafiklerle inceleyin.
+              </p>
+            </div>
+            <div class="segmented" id="u1SigModeSwitch">
+              <button class="seg-btn active" data-mode="transform">Dönüşüm &amp; <span data-tex="\delta[n]/u[n]"></span></button>
+              <button class="seg-btn" data-mode="periodic">Ayrık Periyodiklik (L01)</button>
+              <button class="seg-btn" data-mode="sysprops">Sistem Özellikleri (L02–03)</button>
+            </div>
+          </div>
+
+          <!-- MODE A: INDEPENDENT VARIABLE TRANSFORMATION -->
+          <div id="u1ModeTransform" class="mode-view active">
+            <div class="preset-row">
+              <span class="preset-label">Slayt L01 Örnekleri:</span>
+              <button class="chip active-chip" data-tr-preset="l01-ex1">L01 Örnek 1: <span data-tex="x[n-2]"></span></button>
+              <button class="chip" data-tr-preset="l01-ex2">L01 Örnek 2: <span data-tex="x[n+3]"></span></button>
+              <button class="chip" data-tr-preset="l01-ex3">L01 Örnek 3: <span data-tex="x[-n] = 2^n u[-n]"></span></button>
+              <button class="chip" data-tr-preset="l01-delta">Birim Darbe <span data-tex="\delta[n-2]"></span></button>
+              <button class="chip" data-tr-preset="l01-step">Birim Basamak <span data-tex="u[n+3]"></span></button>
+              <button class="chip" data-tr-preset="l02-decomp">L02 Darbe Ayrışımı <span data-tex="\sum x[k]\delta[n-k]"></span></button>
+            </div>
+
+            <div class="grid-2-uneven">
+              <div class="card">
+                <div class="card-title-row">
+                  <h3>İşaret ve Dönüşüm Parametreleri</h3>
+                </div>
+
+                <div class="control-stack">
+                  <div class="control-row">
+                    <label for="trSignalSelect">Temel İşaret <span data-tex="x[n]"></span></label>
+                    <select id="trSignalSelect" class="select-input">
+                      <option value="exp">Üstel azalan: (1/2)^n u[n]</option>
+                      <option value="unit-step">Birim basamak: u[n]</option>
+                      <option value="unit-impulse">Birim darbe: δ[n]</option>
+                      <option value="pulse">Sonlu darbe: u[n] − u[n−5]</option>
+                      <option value="l02-finite">L02 Örnek dizisi: x[−1..2]</option>
+                    </select>
+                    <span id="trBaseBadge" class="badge-val"></span>
+                  </div>
+
+                  <div class="control-row">
+                    <label for="trShiftSlider">Öteleme <span data-tex="n_0"></span></label>
+                    <input type="range" id="trShiftSlider" min="-6" max="6" step="1" value="2" />
+                    <span id="trShiftVal" class="val">+2 (Sağa)</span>
+                  </div>
+
+                  <div class="control-row">
+                    <label for="trFlipChk">Zamanda Ters Çevirme</label>
+                    <label class="chk"><input type="checkbox" id="trFlipChk" /> <span data-tex="-n"></span> uygula (<span data-tex="x[-n + n_0]"></span>)</label>
+                    <span id="trFlipVal" class="val">Kapalı</span>
+                  </div>
+                </div>
+
+                <div id="trFormulaBox" class="formula-box mt-16"></div>
+                <div id="trDecompBox" class="formula-box mt-12"></div>
+              </div>
+
+              <div class="viz-column">
+                <div class="card canvas-card">
+                  <div class="card-title-row">
+                    <h3>Orijinal İşaret <span data-tex="x[n]"></span></h3>
+                    <span id="trOrigBadge" class="badge-val"></span>
+                  </div>
+                  <canvas id="trOrigCanvas" class="viz-canvas" height="230"></canvas>
+                </div>
+
+                <div class="card canvas-card">
+                  <div class="card-title-row">
+                    <h3>Dönüştürülmüş İşaret <span data-tex="x_1[n]"></span></h3>
+                    <span id="trOutBadge" class="badge-val"></span>
+                  </div>
+                  <canvas id="trOutCanvas" class="viz-canvas" height="230"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- MODE B: DISCRETE-TIME PERIODICITY TESTER (L01 EX 4-8) -->
+          <div id="u1ModePeriodic" class="mode-view">
+            <div class="preset-row">
+              <span class="preset-label">Slayt L01 Örnekleri:</span>
+              <button class="chip active-chip" data-per-preset="ex4">Örnek 4: <span data-tex="\cos(\frac{2\pi}{12}n)"></span></button>
+              <button class="chip" data-per-preset="ex5">Örnek 5: <span data-tex="\sin(\frac{8\pi}{25}n)"></span></button>
+              <button class="chip" data-per-preset="ex6">Örnek 6: <span data-tex="\cos(\frac{n}{6})"></span> (Periyodik değil!)</button>
+              <button class="chip" data-per-preset="ex8a">Örnek 8a: <span data-tex="x[n] = 2"></span></button>
+              <button class="chip" data-per-preset="ex8b">Örnek 8b: <span data-tex="\cos^2(\frac{\pi}{8}n)"></span></button>
+              <button class="chip" data-per-preset="sum">Örnek 7 (EKOK): <span data-tex="\cos(\frac{\pi}{3}n)+\sin(\frac{\pi}{4}n)"></span></button>
+            </div>
+
+            <div class="grid-2-uneven">
+              <div class="card">
+                <div class="card-title-row">
+                  <h3>Periyodiklik Testi</h3>
+                  <span id="perVerdictBadge" class="prop-badge yes">Periyodik</span>
+                </div>
+
+                <div class="control-stack">
+                  <div class="control-row">
+                    <label for="perTypeSelect">İşaret Biçimi</label>
+                    <select id="perTypeSelect" class="select-input">
+                      <option value="cos-pi">Kosinüs: cos((p·π/q)·n)</option>
+                      <option value="sin-pi">Sinüs: sin((p·π/q)·n)</option>
+                      <option value="cos-nopi">π'siz Kosinüs: cos((p/q)·n)</option>
+                      <option value="cos2-pi">Kareli Kosinüs: cos²((p·π/q)·n)</option>
+                      <option value="const">Sabit İşaret: x[n] = 2</option>
+                      <option value="sum-ekok">Toplam (EKOK): cos(πn/3) + sin(πn/4)</option>
+                    </select>
+                    <span class="hint"></span>
+                  </div>
+
+                  <div class="control-row" id="perPRow">
+                    <label for="perPSlider">Pay <span data-tex="p"></span></label>
+                    <input type="range" id="perPSlider" min="1" max="12" step="1" value="2" />
+                    <span id="perPVal" class="val">2</span>
+                  </div>
+
+                  <div class="control-row" id="perQRow">
+                    <label for="perQSlider">Payda <span data-tex="q"></span></label>
+                    <input type="range" id="perQSlider" min="1" max="25" step="1" value="12" />
+                    <span id="perQVal" class="val">12</span>
+                  </div>
+                </div>
+
+                <div id="perStepsBox" class="steps-box mt-16"></div>
+              </div>
+
+              <div class="card canvas-card">
+                <div class="card-title-row">
+                  <h3>Ayrık Zaman Grafiği ve Temel Periyot <span data-tex="N"></span></h3>
+                  <span id="perPeriodBadge" class="badge-val"></span>
+                </div>
+                <canvas id="perCanvas" class="viz-canvas" height="360"></canvas>
+                <div id="perCaption" class="formula-box mt-12"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- MODE C: SYSTEM PROPERTIES INSPECTOR (L02 EX 1-18 & L03 h[n]) -->
+          <div id="u1ModeSysProps" class="mode-view">
+            <div class="preset-row">
+              <span class="preset-label">Slayt L02–L03 Sistemleri:</span>
+              <button class="chip active-chip" data-sys-preset="sysA">L02 Sistem A: <span data-tex="2x[n]+3"></span></button>
+              <button class="chip" data-sys-preset="sysB">L02 Sistem B: <span data-tex="6(x[n-3])^2"></span></button>
+              <button class="chip" data-sys-preset="sysC">L02 Sistem C: <span data-tex="n^2 x[n+2]"></span></button>
+              <button class="chip" data-sys-preset="bank">L02 Banka: <span data-tex="1{,}1y[n-1]+x[n]"></span></button>
+              <button class="chip" data-sys-preset="ltiExp">L03 DZD: <span data-tex="h[n]=a^n u[n]"></span></button>
+              <button class="chip" data-sys-preset="ltiDelta">L03 DZD: <span data-tex="h[n]=\delta[n-n_0]"></span></button>
+              <button class="chip" data-sys-preset="ltiStep">L03 / Sınav: <span data-tex="h[n]=u[n-1]"></span></button>
+            </div>
+
+            <div class="grid-2-uneven">
+              <div class="card">
+                <div class="card-title-row">
+                  <h3 id="sysTitle">Sistem A</h3>
+                  <span id="sysRefBadge" class="pill pill-l10">L02 Örnek 1–18</span>
+                </div>
+                <div id="sysEqBox" class="formula-box"></div>
+
+                <div id="sysParamWrap" class="control-stack mt-12" style="display:none;">
+                  <div class="control-row">
+                    <label id="sysParamLabel" for="sysParamSlider">Parametre</label>
+                    <input type="range" id="sysParamSlider" min="-1.5" max="1.5" step="0.1" value="0.6" />
+                    <span id="sysParamVal" class="val">0.6</span>
+                  </div>
+                </div>
+
+                <div id="sysPropCards" class="prop-grid"></div>
+              </div>
+
+              <div class="viz-column">
+                <div class="card canvas-card">
+                  <div class="card-title-row">
+                    <h3>Görsel Sistem Testi</h3>
+                    <div class="segmented" id="sysTestSwitch">
+                      <button class="seg-btn active" data-systest="io">Giriş / Çıkış</button>
+                      <button class="seg-btn" data-systest="ti">Zamanla Değişmezlik</button>
+                      <button class="seg-btn" data-systest="lin">Doğrusallık</button>
+                    </div>
+                  </div>
+                  <canvas id="sysTestCanvas" class="viz-canvas" height="290"></canvas>
+                  <div id="sysTestExplain" class="formula-box mt-12"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- TAB 3: CANLI KONVOLÜSYON LABORATUVARI (L03)                      -->
+        <!-- ================================================================ -->
+        <section id="tab-conv" class="tab-panel" role="tabpanel">
+          <div class="panel-header">
+            <div>
+              <h2>Canlı Ayrık Zaman Konvolüsyon Laboratuvarı (<span data-tex="y[n] = x[n] * h[n]"></span>)</h2>
+              <p class="subtitle">
+                <strong>Ters çevir → Kaydır → Çarp → Topla</strong> adımlarını her <span data-tex="n"></span> anı için canlı izleyin. Slayt L02–L03 örneklerini ve Ara Sınav konvolüsyon sorularını doğrudan burada deneyebilirsiniz.
+              </p>
+            </div>
+          </div>
+
+          <div class="preset-row">
+            <span class="preset-label">Ders &amp; Sınav Senaryoları:</span>
+            <button class="chip active-chip" data-conv-preset="l02-ex22">L02 Örnek 22 (Sonlu)</button>
+            <button class="chip" data-conv-preset="l03-ex1">L03 Örnek 1: <span data-tex="\alpha^n u[n] * u[n]"></span></button>
+            <button class="chip" data-conv-preset="l03-ex2">L03 Örnek 2 (5 Bölge)</button>
+            <button class="chip" data-conv-preset="l03-ex3">L03 Örnek 3: <span data-tex="2^n u[-n] * u[n]"></span></button>
+            <button class="chip" data-conv-preset="exam-s1">Ara Sınav S1</button>
+            <button class="chip" data-conv-preset="exam-s2">Ara Sınav S2</button>
+            <button class="chip" data-conv-preset="exam-s3">Ara Sınav S3</button>
+            <button class="chip" data-conv-preset="custom">Özel Dizi Gir</button>
+          </div>
+
+          <!-- Playback & Shift Controls -->
+          <div class="card toolbar-card">
+            <div class="playback-controls">
+              <button id="convPlayBtn" class="btn btn-primary">▶ Oynat</button>
+              <button id="convResetBtn" class="btn">↺ Sıfırla</button>
+              <button id="convPrevBtn" class="btn">−1 Adım</button>
+              <button id="convNextBtn" class="btn">+1 Adım</button>
+            </div>
+            <div class="slider-inline grow">
+              <label for="convNSlider">Kaydırma <span data-tex="n"></span>:</label>
+              <input type="range" id="convNSlider" min="-4" max="12" step="1" value="0" />
+              <span id="convNVal" class="mono badge-val">n = 0</span>
+            </div>
+            <div class="slider-inline" id="convAlphaWrap" style="display:none;">
+              <label for="convAlphaSlider"><span data-tex="\alpha"></span>:</label>
+              <input type="range" id="convAlphaSlider" min="0.2" max="0.9" step="0.1" value="0.5" />
+              <span id="convAlphaVal" class="mono badge-val">1/2</span>
+            </div>
+            <label class="chk"><input type="checkbox" id="convShowFullChk" checked /> Tüm <span data-tex="y[n]"></span> eğrisini arka planda göster</label>
+          </div>
+
+          <!-- Custom sequence input box (only visible when custom preset is selected) -->
+          <div id="convCustomPanel" class="card mb-16" style="display:none;">
+            <div class="card-title-row">
+              <h3>Özel Sonlu Diziler (<span data-tex="n=0"></span>'dan başlayarak virgülle yazın)</h3>
+              <button id="convCustomApplyBtn" type="button" class="btn small btn-primary">Uygula ve Hesapla</button>
+            </div>
+            <div class="conv-custom-grid">
+              <div class="conv-input-field">
+                <label for="convCustomX">Giriş dizisi <span data-tex="x[n]"></span> (ör. <code>1, 2, 1</code> veya <code>1/2, 2</code>)</label>
+                <input id="convCustomX" type="text" class="text-input" value="1, 2, 1" />
+              </div>
+              <div class="conv-input-field">
+                <label for="convCustomH">Birim darbe cevabı <span data-tex="h[n]"></span> (ör. <code>1, 1, 1</code> veya <code>1, -1, 1/2</code>)</label>
+                <input id="convCustomH" type="text" class="text-input" value="1, 1, 1" />
+              </div>
+            </div>
+            <div id="convCustomErr" class="error-box mt-12" style="display:none;"></div>
+          </div>
+
+          <div class="grid-2-uneven">
+            <div class="card">
+              <div class="card-title-row">
+                <h3 id="convPresetTitle">L02 Örnek 22</h3>
+                <span id="convRegionBadge" class="pill pill-l10">Bölge</span>
+              </div>
+              <div id="convDefBox" class="formula-box"></div>
+              <div id="convStepBox" class="formula-box mt-12"></div>
+              <div id="convAnalyticBox" class="formula-box mt-12"></div>
+            </div>
+
+            <div class="viz-column">
+              <div class="card canvas-card">
+                <div class="card-title-row">
+                  <h3>1. Sabit <span data-tex="x[k]"></span> ve Katlanıp Kaydırılan <span data-tex="h[n-k]"></span></h3>
+                  <span id="convTopBadge" class="badge-val"></span>
+                </div>
+                <canvas id="convTopCanvas" class="viz-canvas" height="215"></canvas>
+                <div class="legend-row">
+                  <span class="leg"><i class="dot blue"></i> <span data-tex="x[k]"></span> (Sabit)</span>
+                  <span class="leg"><i class="dot amber"></i> <span data-tex="h[n-k]"></span> (Ters çevrilip <span data-tex="n"></span> kaydırılmış)</span>
+                </div>
+              </div>
+
+              <div class="card canvas-card">
+                <div class="card-title-row">
+                  <h3>2. Noktasal Çarpım <span data-tex="x[k]\,h[n-k]"></span></h3>
+                  <span id="convProdBadge" class="badge-val"></span>
+                </div>
+                <canvas id="convProdCanvas" class="viz-canvas" height="190"></canvas>
+              </div>
+
+              <div class="card canvas-card">
+                <div class="card-title-row">
+                  <h3>3. Çıkış İşareti <span data-tex="y[n] = \sum_{k} x[k]\,h[n-k]"></span></h3>
+                  <span id="convOutBadge" class="badge-val"></span>
+                </div>
+                <canvas id="convOutCanvas" class="viz-canvas" height="215"></canvas>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- TAB 4: SLAYT ÖRNEKLERİ & ARA SINAV SORULARI                      -->
+        <!-- ================================================================ -->
+        <section id="tab-problems" class="tab-panel" role="tabpanel">
+          <div class="panel-header">
+            <div>
+              <h2>Slayt Örnekleri ve Ara Sınav Soruları (L01–L03)</h2>
+              <p class="subtitle">
+                Her soruda önce kendi çözümünüzü deneyip <strong>İpucu</strong>'na bakabilir, ardından <strong>Adım Adım Çözüm</strong>'ü açabilir ve <strong>↗ Grafikte Gör</strong> butonuyla soruyu doğrudan canlı laboratuvarda inceleyebilirsiniz.
+              </p>
+            </div>
+            <div class="segmented" id="u1ProblemFilter">
+              <button class="seg-btn active" data-filter="all">Tümü</button>
+              <button class="seg-btn" data-filter="exam">Ara Sınav Soruları</button>
+              <button class="seg-btn" data-filter="slide">Slayt Örnekleri</button>
+            </div>
+          </div>
+
+          <div id="u1ProblemsRoot" class="exam-q-list"></div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <span>BSM307 İşaretler ve Sistemler — Ünite 1 (L01–L03: İşaretler, Sistemler ve Konvolüsyon)</span>
+        <span class="hint">Kısayollar: <kbd>Space</kbd> Konvolüsyon Oynat/Duraklat • <kbd>1</kbd>–<kbd>4</kbd> Sekmeler • <kbd>M</kbd> İçindekiler</span>
+      </footer>
+    </div>
+    <aside id="courseDrawer" class="course-drawer" aria-label="Ders İçindekiler Paneli" aria-hidden="true"></aside>
+  </div>
+
+  <!-- Local KaTeX + Shared & Unit 1 scripts (works via file:// without CORS issues) -->
+  <script defer src="vendor/katex/katex.min.js"></script>
+  <script defer src="js/math-engine.js"></script>
+  <script defer src="js/shell.js"></script>
+  <script defer src="js/notes-renderer.js"></script>
+  <script defer src="js/signals-conv-lab.js"></script>
+</body>
+</html>

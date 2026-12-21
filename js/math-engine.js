@@ -614,6 +614,71 @@
     ctx.restore();
   }
 
+  // Draws discrete-time stem plots (line + circle head) with optional x-offset and highlight
+  function plotStems(ctx, mapX, mapY, items, opts = {}) {
+    const y0 = mapY(0);
+    const c = getThemeColors();
+    const xOff = opts.xOffsetPx || 0;
+    const baseRadius = opts.radius || 4;
+    const lineW = opts.lineWidth || 2;
+    ctx.save();
+    ctx.font = '600 11px "Inter", system-ui, sans-serif';
+    for (const item of items) {
+      if (!Number.isFinite(item.y)) continue;
+      const px = mapX(item.x) + xOff;
+      const py = mapY(item.y);
+      const col = item.color || opts.color || c.blue;
+      const isZero = Math.abs(item.y) < 1e-6;
+      const r = item.highlight ? baseRadius + 1.4 : baseRadius;
+
+      if (isZero) {
+        if (opts.showZeros !== false) {
+          ctx.fillStyle = item.highlight ? col : c.dim;
+          ctx.beginPath();
+          ctx.arc(px, y0, item.highlight ? 3.4 : 2.3, 0, TWO_PI);
+          ctx.fill();
+        }
+        continue;
+      }
+
+      ctx.strokeStyle = col;
+      ctx.lineWidth = item.highlight ? lineW + 1 : lineW;
+      ctx.beginPath();
+      ctx.moveTo(px, y0);
+      ctx.lineTo(px, py);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(px, py, r, 0, TWO_PI);
+      if (opts.hollow) {
+        ctx.fillStyle = c.bg;
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = col;
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = col;
+        ctx.fill();
+      }
+
+      if (item.highlight) {
+        ctx.beginPath();
+        ctx.arc(px, py, r + 3.5, 0, TWO_PI);
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+      }
+
+      if (item.label) {
+        ctx.fillStyle = col;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = item.y >= 0 ? 'bottom' : 'top';
+        ctx.fillText(item.label, px, item.y >= 0 ? py - r - 4 : py + r + 4);
+      }
+    }
+    ctx.restore();
+  }
+
   SL.Math = {
     PI, TWO_PI, C,
     deg2rad, rad2deg, wrapDeg, wrapRad,
@@ -627,6 +692,6 @@
 
   SL.Draw = {
     getThemeColors, setupCanvas, clearCanvas,
-    drawArrow, drawGridAndAxes, niceTicks, plotCurve, plotImpulses
+    drawArrow, drawGridAndAxes, niceTicks, plotCurve, plotImpulses, plotStems
   };
 })();
