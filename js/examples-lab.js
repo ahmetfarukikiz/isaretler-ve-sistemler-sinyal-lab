@@ -29,6 +29,13 @@
     return d > 0 ? `e^{j${texAnglePi(d)}}` : `e^{-j${texAnglePi(Math.abs(d))}}`;
   }
 
+  function texMulPhase(baseTex, deg, neg = false) {
+    const ep = texExpPhase(deg, neg);
+    if (!ep) return baseTex;
+    if (!baseTex) return ep;
+    return `${baseTex}\\,${ep}`;
+  }
+
   function makeAnalyticFromImpulses(impulses) {
     return (t) => {
       let re = 0, im = 0;
@@ -67,6 +74,7 @@
     {
       id: 1,
       shortEq: 'x(t) = cos(2t)',
+      shortTex: 'x(t) = \\cos(2t)',
       tag: 'Temel Kosinüs · Re Ekseni',
       slideRef: 'BSM307_L10.pdf · Sayfa 19–35',
       defaults: { A: 1.0, w0: 2, phaseDeg: 0 },
@@ -92,7 +100,7 @@
           step(
             'Euler Özdeşliği ile Üstel Açılım',
             `Kosinüs için ${texInline('\\cos\\theta = \\frac{e^{j\\theta}+e^{-j\\theta}}{2}')} uygulanır ve sabit faz ayrıştırılır:`,
-            `x(t) = ${aPre}\\frac{e^{j(${argTex})} + e^{-j(${argTex})}}{2} = ${texFrac(p.A / 2)}${texExpPhase(p.phaseDeg)}\\,e^{j${p.w0}t} + ${texFrac(p.A / 2)}${texExpPhase(p.phaseDeg, true)}\\,e^{-j${p.w0}t}`
+            `x(t) = ${aPre}\\frac{e^{j(${argTex})} + e^{-j(${argTex})}}{2} = ${texMulPhase(texFrac(p.A / 2), p.phaseDeg)}\\,e^{j${p.w0}t} + ${texMulPhase(texFrac(p.A / 2), p.phaseDeg, true)}\\,e^{-j${p.w0}t}`
           ),
           step(
             'Fourier Seri Katsayıları',
@@ -136,6 +144,7 @@
     {
       id: 2,
       shortEq: 'x(t) = sin(2t)',
+      shortTex: 'x(t) = \\sin(2t)',
       tag: 'Temel Sinüs · Im Ekseni',
       slideRef: 'BSM307_L10.pdf · Sayfa 36–45',
       defaults: { A: 1.0, w0: 2, phaseDeg: 0 },
@@ -171,7 +180,7 @@
           step(
             'Frekans Spektrumu (Slayt 45)',
             'Tek simetrik saf sinüsün spektrumu tamamen Im ekseni boyunca zıt yönlere bakar:',
-            `X(+${p.w0}) = ${texComplexFrac(C.scale(a1, TWO_PI))} = \\frac{${texPiFrac(p.A)}${texExpPhase(p.phaseDeg)}}{j}, \\qquad X(-${p.w0}) = -\\frac{${texPiFrac(p.A)}${texExpPhase(p.phaseDeg, true)}}{j}`
+            `X(+${p.w0}) = ${texComplexFrac(C.scale(a1, TWO_PI))} = \\frac{${texMulPhase(texPiFrac(p.A), p.phaseDeg)}}{j}, \\qquad X(-${p.w0}) = -\\frac{${texMulPhase(texPiFrac(p.A), p.phaseDeg, true)}}{j}`
           )
         ];
       },
@@ -201,6 +210,7 @@
     {
       id: 3,
       shortEq: 'x(t) = sin(2t + π/4)',
+      shortTex: 'x(t) = \\sin\\!(2t + \\tfrac{\\pi}{4})',
       tag: 'Faz Kaymalı Sinüs · 3D Eğik',
       slideRef: 'BSM307_L10.pdf · Sayfa 46–55',
       defaults: { A: 1.0, w0: 2, phaseDeg: 45 },
@@ -235,7 +245,7 @@
           step(
             'Frekans Spektrumu (Slayt 55)',
             `Genlik spektrumu ${texInline('|X(\\pm ' + p.w0 + ')| = ' + texPiFrac(p.A))} sabit kalırken, 3D vektör hem Re hem Im bileşeni kazanır:`,
-            `X(+${p.w0}) = \\frac{${texPiFrac(p.A)}${texExpPhase(p.phaseDeg)}}{j} = ${texPiFrac(p.A)}\\,e^{j(${p.phaseDeg - 90}^\\circ)}, \\qquad X(-${p.w0}) = ${texPiFrac(p.A)}\\,e^{j(${90 - p.phaseDeg}^\\circ)}`
+            `X(+${p.w0}) = \\frac{${texMulPhase(texPiFrac(p.A), p.phaseDeg)}}{j} = ${texPiFrac(p.A)}\\,e^{j(${p.phaseDeg - 90}^\\circ)}, \\qquad X(-${p.w0}) = ${texPiFrac(p.A)}\\,e^{j(${90 - p.phaseDeg}^\\circ)}`
           )
         ];
       },
@@ -266,7 +276,8 @@
     {
       id: 4,
       shortEq: 'cos(4t) + sin(6t)',
-      tag: '★ 3D: cos (Re) + sin (Im)',
+      shortTex: '\\cos(4t) + \\sin(6t)',
+      tag: '3D: cos (Re) + sin (Im)',
       slideRef: 'BSM307_L10.pdf · Sayfa 56–65',
       defaults: { A1: 1.0, w1: 4, phi1: 0, A2: 1.0, w2: 6, phi2: 0 },
       phasorCfg: (p) => {
@@ -385,6 +396,7 @@
     {
       id: 5,
       shortEq: 'x(t) = sin²(2t)',
+      shortTex: 'x(t) = \\sin^2(2t)',
       tag: 'DC + 2× Frekans · Negatif Re',
       slideRef: 'BSM307_L10.pdf · Sayfa 66–77',
       defaults: { A: 1.0, w: 2, phaseDeg: 0 },
@@ -465,6 +477,7 @@
     {
       id: 6,
       shortEq: 'a₀=1, a±₁=¼, a±₂=⅓, a±₄=½',
+      shortTex: 'a_0=1,\\; a_{\\pm 1}=\\tfrac{1}{4},\\; a_{\\pm 2}=\\tfrac{1}{3},\\; a_{\\pm 4}=\\tfrac{1}{2}',
       tag: 'Sentez · Harmonik Katmanları',
       slideRef: 'BSM307_L10.pdf · Sayfa 78–86',
       defaults: { a0: 1.0, a1: 0.25, a2: 1 / 3, a4: 0.5, ph4: 0 },
@@ -547,7 +560,8 @@
     {
       id: 7,
       shortEq: '1 + sin(ω₀t) + 2cos(2ω₀t) − cos(ω₀t+π/4)',
-      tag: '★ Karmaşık a±₁ (112.5°) · 3D',
+      shortTex: '1 + \\sin(\\omega_0 t) + 2\\cos(2\\omega_0 t) - \\cos(\\omega_0 t + \\tfrac{\\pi}{4})',
+      tag: 'Karmaşık a±1 (112.5°) · 3D',
       slideRef: 'BSM307_L10.pdf · Sayfa 87–95',
       defaults: { w0: 1, dc: 1.0, phaseDeg: 45, A2: 2.0 },
       phasorCfg: (p) => {
@@ -759,6 +773,7 @@
     {
       id: 9,
       shortEq: 'x(t) = Σ δ(t − kT)',
+      shortTex: 'x(t) = \\sum \\delta(t - kT)',
       tag: 'Dürtü Katarı · 3D Faz Sarmalı',
       slideRef: 'BSM307_L10.pdf · Sayfa 116–123',
       defaults: { T: 2.0, N: 12, t0: 0, showSum: 1 },
@@ -861,7 +876,7 @@
     {
       id: 10,
       isCustom: true,
-      shortEq: '✨ Kendi İşaretini Çöz',
+      shortEq: 'Kendi İşaretini Çöz',
       tag: 'Gömülü Sembolik Motor',
       slideRef: 'cos, sin, cos², sin², DC, kesir, derece (°) ve π destekli',
       defaults: { expr: '3*cos(4t) - sin(6t + pi/3) + 2*sin^2(2t) + 1' },
@@ -870,7 +885,7 @@
         const res = SL.CustomSolver.solveExpression(p.expr);
         return res.error ? null : res.phasorCfg;
       },
-      titleTex: (p) => `x(t) = ${p.expr.replace(/pi/gi, '\\pi').replace(/\*/g, '\\cdot ')}`,
+      titleTex: (p) => `x(t) = ${p.expr.replace(/pi/gi, '\\pi ').replace(/\*/g, '\\cdot ').replace(/\b(cos|sin)\b/gi, (_, f) => `\\${f.toLowerCase()}`)}`,
       steps: (p) => {
         const res = SL.CustomSolver.solveExpression(p.expr);
         if (res.error) return [`<span style="color:var(--red)"><strong>İfade Hatası:</strong> ${res.error}</span>`];
@@ -946,7 +961,7 @@
     wrap.innerHTML = EXAMPLES.map((ex) => `
       <button class="ex-card ${ex.isCustom ? 'ex-custom' : ''} ${ex.id === activeId ? 'active' : ''}" data-ex-id="${ex.id}">
         <div class="ex-num">${ex.isCustom ? 'Özel Motor' : 'Örnek ' + ex.id}</div>
-        <div class="ex-eq">${ex.shortEq}</div>
+        <div class="ex-eq">${ex.shortTex ? texInline(ex.shortTex) : ex.shortEq}</div>
         <div class="ex-tag">${ex.tag}</div>
       </button>
     `).join('');
@@ -1171,9 +1186,9 @@
   function set3DMode(mode) {
     state3d.mode = mode;
     document.querySelectorAll('#ex3dModeSwitch .seg-btn').forEach((b) => b.classList.toggle('active', b.dataset.mode === mode));
-    document.getElementById('ex3dTitle').textContent = mode === 'spectrum'
-      ? 'Kompleks Spektrum (ω, Re, Im)'
-      : 'Kompleks Zaman Sarmalı (t, Re, Im)';
+    document.getElementById('ex3dTitle').innerHTML = mode === 'spectrum'
+      ? `Kompleks Spektrum (${texInline('\\omega,\\ \\operatorname{Re},\\ \\operatorname{Im}')})`
+      : `Kompleks Zaman Sarmalı (${texInline('t,\\ \\operatorname{Re},\\ \\operatorname{Im}')})`;
     const helixBar = document.getElementById('ex3dHelixControls');
     if (helixBar) helixBar.style.display = mode === 'helix' ? 'flex' : 'none';
     render();
@@ -1229,7 +1244,7 @@
 
     document.getElementById('ex3dPlayBtn').addEventListener('click', (e) => {
       state3d.playing = !state3d.playing;
-      e.target.textContent = state3d.playing ? '⏸ Duraklat' : '▶ Oynat';
+      e.target.textContent = state3d.playing ? 'Duraklat' : 'Oynat';
     });
     document.getElementById('ex3dResetBtn').addEventListener('click', () => {
       state3d.tProgress = 0;

@@ -130,7 +130,7 @@
 
       // Legend inside top-right
       ctx.save();
-      ctx.font = '11px "Segoe UI", sans-serif';
+      ctx.font = '11px "Inter", system-ui, sans-serif';
       ctx.fillStyle = c.muted;
       ctx.textAlign = 'right';
       ctx.fillText('--- Orijinal x(t)  |  Taralı: 1 Periyot [−T₀/2, T₀/2]', w - 18, 15);
@@ -171,7 +171,7 @@
       plotCurve(ctx, mapX, mapY, -T0 / 2, T0 / 2, (t) => -evalPeriodicSignal(signal, t, T0) * Math.sin(inspectK * w0 * t), c.pink, 1.8, 260, [5, 3]);
 
       ctx.save();
-      ctx.font = '11px "Segoe UI", sans-serif';
+      ctx.font = '11px "Inter", system-ui, sans-serif';
       ctx.textAlign = 'right';
       ctx.fillStyle = c.green;
       ctx.fillText('Re: x(t)cos(kω₀t)', w - 145, 14);
@@ -302,7 +302,7 @@
     if (!wrap) return;
     let html = `
       <div class="harm-row">
-        <span class="harm-k mono">a₀ (DC)</span>
+        <span class="harm-k">${texInline('a_0')} (DC)</span>
         <input type="range" id="synA0" min="-2" max="2" step="0.05" value="${state.syn.a0}" />
         <span id="synA0Val" class="mono">${fmtNum(state.syn.a0, 2)}</span>
         <span class="hint" style="grid-column: span 2;">Frekansı olmayan DC ortalama</span>
@@ -310,7 +310,7 @@
     for (const h of state.syn.harmonics) {
       html += `
         <div class="harm-row">
-          <span class="harm-k mono">|a<sub>±${h.k}</sub>|</span>
+          <span class="harm-k">${texInline('|a_{\\pm ' + h.k + '}|')}</span>
           <input type="range" data-hk="${h.k}" data-prop="mag" min="0" max="1.2" step="0.01" value="${h.mag}" />
           <span class="mono" id="synMag${h.k}">${fmtNum(h.mag, 2)}</span>
           <input type="range" data-hk="${h.k}" data-prop="phaseDeg" min="-180" max="180" step="5" value="${h.phaseDeg}" />

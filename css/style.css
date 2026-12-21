@@ -83,6 +83,10 @@ html, body {
   text-rendering: optimizeLegibility;
 }
 
+button, input, select, textarea {
+  font-family: inherit;
+}
+
 .mono {
   font-family: 'JetBrains Mono', 'Cascadia Mono', Consolas, monospace;
 }
@@ -102,6 +106,28 @@ code {
 .katex {
   font-size: 1.07em;
   color: var(--text);
+}
+
+h2 .katex,
+h3 .katex,
+.seg-btn .katex,
+.chip .katex,
+.pill .katex,
+.data-table th .katex,
+.legend-row .katex,
+.chk .katex,
+.metric-item .m-lbl .katex {
+  font-size: 1em;
+  color: inherit;
+}
+
+.ex-card .ex-eq .katex {
+  font-size: 0.98em;
+  color: inherit;
+}
+
+.card h3 {
+  flex-wrap: wrap;
 }
 
 .eq-inline {

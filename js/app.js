@@ -30,13 +30,10 @@
   function applyTheme(theme) {
     document.documentElement.setAttribute('data-theme', theme);
     try { localStorage.setItem('bsm307_theme', theme); } catch (_) {}
-    const icon = document.getElementById('themeIcon');
     const lbl = document.getElementById('themeLabel');
     if (theme === 'light') {
-      if (icon) icon.textContent = '🌙';
       if (lbl) lbl.textContent = 'Koyu Tema';
     } else {
-      if (icon) icon.textContent = '☀️';
       if (lbl) lbl.textContent = 'Açık Tema';
     }
     requestAnimationFrame(renderActiveTab);

@@ -469,7 +469,7 @@
     const xTicks = opts.xTicks || niceTicks(xMin, xMax, opts.xTickCount || 8);
     const yTicks = opts.yTicks || niceTicks(yMin, yMax, opts.yTickCount || 5);
 
-    ctx.font = '11px Consolas, monospace';
+    ctx.font = '11px "JetBrains Mono", monospace';
     ctx.fillStyle = c.muted;
 
     for (const xt of xTicks) {
@@ -518,7 +518,7 @@
 
     // Labels
     ctx.fillStyle = c.text;
-    ctx.font = '600 12px "Segoe UI", sans-serif';
+    ctx.font = '600 12px "Inter", system-ui, sans-serif';
     if (opts.xLabel) {
       ctx.textAlign = 'right';
       ctx.textBaseline = 'bottom';
@@ -578,7 +578,7 @@
     const y0 = mapY(0);
     const c = getThemeColors();
     ctx.save();
-    ctx.font = '600 11px Consolas, monospace';
+    ctx.font = '600 11px "JetBrains Mono", monospace';
     for (const item of items) {
       const px = mapX(item.x);
       const py = mapY(item.y);

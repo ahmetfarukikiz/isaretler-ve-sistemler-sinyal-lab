@@ -109,7 +109,7 @@
       ctx.arc(cx, cy, r * scale, 0, TWO_PI);
       ctx.stroke();
       ctx.fillStyle = c.dim;
-      ctx.font = '10px Consolas, monospace';
+      ctx.font = '10px "JetBrains Mono", monospace';
       ctx.fillText(fmtNum(r, 1), cx + r * scale + 3, cy - 4);
     }
 
@@ -133,7 +133,7 @@
     ctx.stroke();
 
     ctx.fillStyle = c.green;
-    ctx.font = '700 12px "Segoe UI", sans-serif';
+    ctx.font = '700 12px "Inter", system-ui, sans-serif';
     ctx.textAlign = 'right';
     ctx.fillText('Re (Gerçel)', w - 12, cy - 8);
     ctx.fillStyle = c.pink;
@@ -250,7 +250,7 @@
 
         const midAng = p1.ang + diffRad / 2;
         ctx.fillStyle = c.purple;
-        ctx.font = '700 11px Consolas, monospace';
+        ctx.font = '700 11px "JetBrains Mono", monospace';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(`Δφ=${Math.round(rad2deg(diffRad))}°`, cx + (arcR + 24) * Math.cos(midAng), cy - (arcR + 24) * Math.sin(midAng));
@@ -297,7 +297,7 @@
 
     // Instantaneous readout badge top-left
     ctx.fillStyle = c.muted;
-    ctx.font = '11px Consolas, monospace';
+    ctx.font = '11px "JetBrains Mono", monospace';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
     ctx.fillText(`z₁(t) = ${fmtNum(p1.re, 2)} ${p1.im >= 0 ? '+' : '−'} j${fmtNum(Math.abs(p1.im), 2)}`, 10, 8);
@@ -465,7 +465,7 @@
       ctx.stroke();
 
       ctx.fillStyle = c.green;
-      ctx.font = '700 12px "Segoe UI", sans-serif';
+      ctx.font = '700 12px "Inter", system-ui, sans-serif';
       ctx.textAlign = 'right';
       ctx.fillText('Re', w - 12, cy - 8);
       ctx.fillStyle = c.pink;
@@ -514,7 +514,7 @@
       ctx.stroke();
 
       ctx.fillStyle = c.muted;
-      ctx.font = '11px Consolas, monospace';
+      ctx.font = '11px "JetBrains Mono", monospace';
       ctx.textAlign = 'left';
       ctx.fillText(`v₊(t) = ${fmtComplexRect(vPos, 2)}`, 10, 14);
       ctx.fillText(`v₋(t) = ${fmtComplexRect(vNeg, 2)}`, 10, 30);
@@ -620,10 +620,10 @@
     const mBar = document.getElementById('phasorMetricsBar');
     if (mBar) {
       mBar.innerHTML = `
-        <div class="metric-item"><div class="m-lbl">x₁(t) = Re{z₁}</div><div class="m-val" style="color:var(--green)">${fmtNum(p1.re, 3)}</div></div>
-        <div class="metric-item"><div class="m-lbl">x₂(t) = Re{z₂}</div><div class="m-val" style="color:var(--amber)">${fmtNum(v2, 3)}</div></div>
-        <div class="metric-item"><div class="m-lbl">Im{z₁} (Sanal bileşen)</div><div class="m-val" style="color:var(--pink)">${fmtNum(p1.im, 3)}</div></div>
-        <div class="metric-item"><div class="m-lbl">Faz Farkı Δφ (t=0)</div><div class="m-val" style="color:var(--purple)">${Math.round(diffDeg)}° (${formatPiAngle(diffDeg)})</div></div>
+        <div class="metric-item"><div class="m-lbl">${texInline('x_1(t) = \\operatorname{Re}\\{z_1\\}')}</div><div class="m-val" style="color:var(--green)">${fmtNum(p1.re, 3)}</div></div>
+        <div class="metric-item"><div class="m-lbl">${texInline('x_2(t) = \\operatorname{Re}\\{z_2\\}')}</div><div class="m-val" style="color:var(--amber)">${fmtNum(v2, 3)}</div></div>
+        <div class="metric-item"><div class="m-lbl">${texInline('\\operatorname{Im}\\{z_1\\}')} (Sanal)</div><div class="m-val" style="color:var(--pink)">${fmtNum(p1.im, 3)}</div></div>
+        <div class="metric-item"><div class="m-lbl">Faz Farkı ${texInline('\\Delta\\varphi\\ (t=0)')}</div><div class="m-val" style="color:var(--purple)">${Math.round(diffDeg)}° (${formatPiAngle(diffDeg)})</div></div>
       `;
     }
 
@@ -633,11 +633,11 @@
       const sameFreq = Math.abs(state.w1.omega - state.w2.omega) < 1e-3;
       let leadText;
       if (!sameFreq) {
-        leadText = `Frekanslar farklı (ω₁=${state.w1.omega}, ω₂=${state.w2.omega}) olduğundan faz farkı zamana göre sürekli değişir: Δθ(t) = ${fmtNum(state.w2.omega - state.w1.omega, 1)}t + ${Math.round(diffDeg)}°.`;
+        leadText = `Frekanslar farklı (${texInline('\\omega_1=' + state.w1.omega + ',\\ \\omega_2=' + state.w2.omega)}) olduğundan faz farkı zamana göre sürekli değişir: ${texInline('\\Delta\\theta(t) = ' + fmtNum(state.w2.omega - state.w1.omega, 1) + 't + ' + Math.round(diffDeg) + '^\\circ')}.`;
       } else if (Math.abs(diffDeg) < 1) {
         leadText = `Dalgalar <strong>Aynı Fazda (In-Phase)</strong> — tepeler ve sıfır geçişleri çakışır.`;
       } else if (Math.abs(Math.abs(diffDeg) - 180) < 1) {
-        leadText = `Dalgalar <strong>Ters Fazda (180° / π)</strong> — biri tepe yaparken diğeri çukur yapar.`;
+        leadText = `Dalgalar <strong>Ters Fazda (${texInline('180^\\circ / \\pi')})</strong> — biri tepe yaparken diğeri çukur yapar.`;
       } else if (diffDeg > 0) {
         leadText = `<strong>Dalga 2, Dalga 1'den ${Math.round(diffDeg)}° (${formatPiAngle(diffDeg)}) İLERİDE (Leading)</strong> — zaman grafiğinde sola kaymış olarak daha erken tepeye ulaşır.`;
       } else {
@@ -646,17 +646,19 @@
 
       const dtStr = sameFreq
         ? `${fmtNum(Math.abs(deg2rad(diffDeg)) / state.w1.omega, 3)} sn (${fmtNum((Math.abs(diffDeg) / 360) * 100, 1)}% periyot)`
-        : 'Değişken (ω₁ ≠ ω₂)';
+        : `Değişken (${texInline('\\omega_1 \\neq \\omega_2')})`;
 
       const sumPhasor = C.add(C.fromPolar(state.w1.amp, deg2rad(effPhaseDeg(state.w1))), C.fromPolar(state.w2.amp, deg2rad(effPhaseDeg(state.w2))));
+      const sumDeg = rad2deg(C.arg(sumPhasor));
+      const sumSign = sumDeg >= 0 ? '+' : '-';
       const sumText = sameFreq
-        ? `x₁(t) + x₂(t) = ${fmtNum(C.abs(sumPhasor), 3)}·cos(${fmtNum(state.w1.omega, 1)}t ${C.arg(sumPhasor) >= 0 ? '+' : '−'} ${fmtNum(Math.abs(rad2deg(C.arg(sumPhasor))), 1)}°)`
+        ? texInline(`x_1(t) + x_2(t) = ${texFrac(C.abs(sumPhasor))}\\cos\\!\\left(${fmtNum(state.w1.omega, 1)}t ${sumSign} ${fmtNum(Math.abs(sumDeg), 1)}^\\circ\\right)`)
         : 'Farklı frekansların toplamı tek bir sinüsoid değildir (vuru / bileşik periyodik işaret oluşur).';
 
       summary.innerHTML = `
         <div class="insight-pill"><strong>İleri / Geri Faz Durumu</strong>${leadText}</div>
-        <div class="insight-pill"><strong>Zaman Kayması |Δt| = |Δφ| / ω</strong><span class="mono">${dtStr}</span><br/><small>Kosinüs referanslı fazör gösteriminde hem cos hem sin için <strong>Re</strong> izdüşümü alınır: sin(θ) = cos(θ − 90°). İsterseniz <em>Im{z₁}</em> kutucuğuyla z₁'in sanal bileşenini ayrıca açabilirsiniz.</small></div>
-        <div class="insight-pill"><strong>Fazör Toplamı (x₁ + x₂)</strong><span class="mono">${sumText}</span></div>
+        <div class="insight-pill"><strong>Zaman Kayması ${texInline('|\\Delta t| = |\\Delta\\varphi| / \\omega')}</strong><div>${dtStr}</div><small>Kosinüs referanslı fazör gösteriminde hem cos hem sin için <strong>Re</strong> izdüşümü alınır: ${texInline('\\sin(\\theta) = \\cos(\\theta - 90^\\circ)')}. İsterseniz ${texInline('\\operatorname{Im}\\{z_1\\}')} kutucuğuyla sanal bileşeni ayrıca açabilirsiniz.</small></div>
+        <div class="insight-pill"><strong>Fazör Toplamı (${texInline('x_1 + x_2')})</strong><div>${sumText}</div></div>
       `;
     }
   }
@@ -805,7 +807,7 @@
       ctx.stroke();
 
       ctx.fillStyle = c.green;
-      ctx.font = '700 11px "Segoe UI", sans-serif';
+      ctx.font = '700 11px "Inter", system-ui, sans-serif';
       ctx.textAlign = 'right';
       ctx.fillText('Re (Gerçel)', w - 10, cy - 7);
       ctx.fillStyle = c.pink;
@@ -912,7 +914,7 @@
       ctx.stroke();
 
       ctx.fillStyle = c.green;
-      ctx.font = '700 11px Consolas, monospace';
+      ctx.font = '700 11px "JetBrains Mono", monospace';
       ctx.textAlign = 'left';
       ctx.fillText(`x(t) = Re{uç} = ${fmtNum(curRe, 3)}`, 10, 14);
       ctx.fillStyle = c.muted;
@@ -1076,7 +1078,7 @@
   function togglePlay() {
     state.playing = !state.playing;
     const btn = document.getElementById('phPlayBtn');
-    if (btn) btn.textContent = state.playing ? '⏸ Duraklat' : '▶ Oynat';
+    if (btn) btn.textContent = state.playing ? 'Duraklat' : 'Oynat';
   }
 
   function setupDragging() {
@@ -1145,7 +1147,7 @@
     document.getElementById('phResetBtn').addEventListener('click', () => { state.t = 0; render(); });
     document.getElementById('phStepBtn').addEventListener('click', () => {
       state.playing = false;
-      document.getElementById('phPlayBtn').textContent = '▶ Oynat';
+      document.getElementById('phPlayBtn').textContent = 'Oynat';
       const wRef = state.mode === 'single' ? state.w1.omega : state.euler.omega;
       state.t = (state.t + deg2rad(15) / Math.max(0.5, wRef)) % TWO_PI;
       render();

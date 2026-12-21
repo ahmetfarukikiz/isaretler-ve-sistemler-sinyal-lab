@@ -121,11 +121,13 @@ assert(
 section('3. Katı KaTeX (throwOnError: true) Doğrulaması');
 const katexSrc = fs.readFileSync(path.join(ROOT, 'vendor', 'katex', 'katex.min.js'), 'utf8');
 const mathSrc = fs.readFileSync(path.join(jsDir, 'math-engine.js'), 'utf8');
+const vizSrc = fs.readFileSync(path.join(jsDir, 'viz3d.js'), 'utf8');
 const solverSrc = fs.readFileSync(path.join(jsDir, 'custom-solver.js'), 'utf8');
+const examplesSrc = fs.readFileSync(path.join(jsDir, 'examples-lab.js'), 'utf8');
 
 const sandbox = {
   window: {},
-  document: { compatMode: 'CSS1Compat', querySelectorAll: () => [] },
+  document: { compatMode: 'CSS1Compat', querySelectorAll: () => [], getElementById: () => null },
   console,
   Math,
   Number,
@@ -136,7 +138,8 @@ const sandbox = {
   Float64Array,
   parseFloat,
   parseInt,
-  isFinite
+  isFinite,
+  requestAnimationFrame: () => {}
 };
 sandbox.window = sandbox;
 sandbox.self = sandbox;
@@ -176,7 +179,13 @@ while ((m = staticTexRegex.exec(indexHtml)) !== null) {
 assert(staticTexCount > 0 && staticTexFail === 0, `${staticTexCount} adet statik HTML KaTeX formülü doğrulandı`);
 
 vm.runInContext(mathSrc, sandbox, { filename: 'js/math-engine.js' });
+vm.runInContext(vizSrc, sandbox, { filename: 'js/viz3d.js' });
 vm.runInContext(solverSrc, sandbox, { filename: 'js/custom-solver.js' });
+const patchedExamplesSrc = examplesSrc.replace(
+  'SL.ExamplesLab = { init, render };',
+  'SL.ExamplesLab = { init, render, EXAMPLES };'
+);
+vm.runInContext(patchedExamplesSrc, sandbox, { filename: 'js/examples-lab.js' });
 
 const SL = sandbox.SinyalLab;
 const { fmtFrac, texFrac, fmtPiFrac, texPiFrac, texComplexFrac } = SL.Math;
@@ -343,9 +352,52 @@ assert(
 );
 
 // ============================================================================
-// 6. Kritik Geçmiş Hata Regresyon Korumaları
+// 6. Slayt 10 Örnekleri (Örnek 1–10) Katı KaTeX Doğrulaması
 // ============================================================================
-section('6. Geçmiş Hata Regresyon Korumaları');
+section('6. Slayt 10 Örnekleri (Örnek 1–10) Katı KaTeX Doğrulaması');
+const fakeColors = {
+  blue: '#38bdf8', amber: '#fbbf24', green: '#34d399',
+  pink: '#f472b6', purple: '#a78bfa', red: '#fb7185'
+};
+let exampleRuns = 0;
+const exErrBefore = strictKatexErrors.length;
+for (const ex of SL.ExamplesLab.EXAMPLES) {
+  if (ex.shortTex) SL.Math.texInline(ex.shortTex);
+  const paramSets = [{ ...ex.defaults }];
+  if (ex.defaults.phaseDeg !== undefined) {
+    paramSets.push({ ...ex.defaults, phaseDeg: 45, A: 1 }, { ...ex.defaults, phaseDeg: -60, A: 1.5 });
+  }
+  if (ex.defaults.phi1 !== undefined) {
+    paramSets.push({ ...ex.defaults, phi1: 45, phi2: 30, A1: 1, A2: 1 }, { ...ex.defaults, w1: 4, w2: 4 });
+  }
+  if (ex.defaults.t0 !== undefined) {
+    paramSets.push({ ...ex.defaults, t0: 0.5 }, { ...ex.defaults, t0: -0.75 });
+  }
+  if (ex.defaults.ph4 !== undefined) {
+    paramSets.push({ ...ex.defaults, ph4: 45 });
+  }
+  if (ex.isCustom) {
+    paramSets.push({ expr: 'cos(2*pi*t) + 1/2*sin(6*pi*t - 30°)' });
+  }
+  for (const p of paramSets) {
+    exampleRuns++;
+    SL.Math.texInline(ex.titleTex(p));
+    ex.steps(p);
+    ex.getData(p, fakeColors);
+  }
+}
+const exErrCount = strictKatexErrors.length - exErrBefore;
+assert(
+  exErrCount === 0,
+  exErrCount === 0
+    ? `Örnek 1–10 (${exampleRuns} parametre kombinasyonu) katı KaTeX testinden geçti`
+    : `Örnek 1–10 KaTeX hataları: ${strictKatexErrors.slice(exErrBefore).join(' | ')}`
+);
+
+// ============================================================================
+// 7. Kritik Geçmiş Hata & Arayüz Temizliği Regresyon Korumaları
+// ============================================================================
+section('7. Geçmiş Hata & Arayüz Temizliği Regresyon Korumaları');
 assert(
   mathSrc.includes('canvas.dataset.cssHeight') && mathSrc.includes('canvas.style.height'),
   'HiDPI canvas setupCanvas() dataset.cssHeight koruması yerinde'
@@ -353,6 +405,19 @@ assert(
 assert(
   /<input\s+type="checkbox"\s+id="phShowIm"\s*\/>/.test(indexHtml),
   'Fazör Lab Im{z₁} katmanı varsayılan olarak kapalı'
+);
+const emojiCheckRe = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{23E9}-\u{23FA}\u{21BA}\u{21BB}\u{2197}\u{25B6}\u{23F8}]/gu;
+const emojiHits = [];
+for (const rel of ['index.html', ...jsFiles.map((f) => `js/${f}`)]) {
+  const txt = fs.readFileSync(path.join(ROOT, rel), 'utf8');
+  const found = txt.match(emojiCheckRe);
+  if (found) emojiHits.push(`${rel}: ${[...new Set(found)].join(' ')}`);
+}
+assert(
+  emojiHits.length === 0,
+  emojiHits.length === 0
+    ? 'Arayüz ve JS modüllerinde gereksiz emoji/simge yok'
+    : `Kalan emoji/simgeler: ${emojiHits.join(', ')}`
 );
 
 // ============================================================================

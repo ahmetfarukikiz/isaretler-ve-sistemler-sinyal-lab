@@ -154,7 +154,7 @@
       drawLine3D(ctx, P(-xExtent, -yzExtent, 0), P(xExtent, -yzExtent, 0), c.pink + '55', 1.1, [4, 4]);
 
       // Wall labels
-      ctx.font = '700 10px "Segoe UI", sans-serif';
+      ctx.font = '700 10px "Inter", system-ui, sans-serif';
       const rwLbl = P(-xExtent * 0.96, yzExtent * 0.92, -yzExtent);
       ctx.fillStyle = c.green + 'cc';
       ctx.textAlign = 'left';
@@ -190,7 +190,7 @@
     drawArrow3D(ctx, axIm0, axIm1, c.pink, 1.8, 8);
 
     // Axis Labels
-    ctx.font = '700 12px "Segoe UI", sans-serif';
+    ctx.font = '700 12px "Inter", system-ui, sans-serif';
     ctx.fillStyle = c.text;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
@@ -207,12 +207,12 @@
     ctx.fillText('+Im (+j)', axIm1.sx, axIm1.sy + 6);
     const axImNeg = P(0, 0, -yzExtent * 1.12);
     ctx.fillStyle = c.pink + 'aa';
-    ctx.font = '600 10px Consolas, monospace';
+    ctx.font = '600 10px "JetBrains Mono", monospace';
     ctx.fillText('−Im (−j)', axImNeg.sx, axImNeg.sy - 4);
 
     // Frequency ticks along ω axis
     const ticks = data.wTicks || SL.Draw.niceTicks(-wLim, wLim, 6);
-    ctx.font = '10px Consolas, monospace';
+    ctx.font = '10px "JetBrains Mono", monospace';
     ctx.fillStyle = c.muted;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
@@ -314,7 +314,7 @@
       ctx.fill();
 
       if (imp.label) {
-        ctx.font = '700 11px Consolas, monospace';
+        ctx.font = '700 11px "JetBrains Mono", monospace';
         ctx.fillStyle = col;
         ctx.textAlign = 'center';
         ctx.textBaseline = tip.sy <= base.sy ? 'bottom' : 'top';
@@ -322,7 +322,7 @@
       }
     }
 
-    ctx.font = '11px "Segoe UI", sans-serif';
+    ctx.font = '11px "Inter", system-ui, sans-serif';
     ctx.fillStyle = c.dim;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'bottom';
@@ -375,7 +375,7 @@
     drawArrow3D(ctx, P(-xExtent, -yzExtent, 0), axRe1, c.green, 1.7, 7);
     drawArrow3D(ctx, P(-xExtent, 0, -yzExtent), axIm1, c.pink, 1.7, 7);
 
-    ctx.font = '700 11px "Segoe UI", sans-serif';
+    ctx.font = '700 11px "Inter", system-ui, sans-serif';
     ctx.fillStyle = c.text;
     ctx.textAlign = 'left';
     ctx.fillText('t (sn)', axT1.sx + 5, axT1.sy + 3);
@@ -460,7 +460,7 @@
       }
     }
 
-    ctx.font = '11px "Segoe UI", sans-serif';
+    ctx.font = '11px "Inter", system-ui, sans-serif';
     ctx.fillStyle = c.dim;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'bottom';
