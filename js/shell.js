@@ -18,55 +18,51 @@
     { id: 'graphite',      name: 'Sıcak Grafit',     desc: 'Nötr taş-gri gece okuma',        mode: 'dark',  bg: '#161513', accent: '#9c9487' }
   ];
 
-  // BSM307 Course & Studio Catalog (multi-page modular map)
+  // BSM307 Course & Studio Catalog (lecture-order multi-page TOC)
   const COURSE_SECTIONS = [
     {
       section: 'Etkileşimli Stüdyo',
       items: [
         {
           id: 'studio',
+          code: 'LAB',
           title: 'Sinyal & Fourier Stüdyosu',
-          meta: 'Fazör • Fourier Serisi • FT • Slayt 10 & Özel Motor',
           href: 'index.html',
           ready: true
         }
       ]
     },
     {
-      section: 'Ders Üniteleri ve Sınav Soruları',
+      section: 'Ders Üniteleri · L01–L10',
       items: [
         {
           id: 'unit-1',
-          code: 'L01–L03',
+          code: 'L01–03',
           title: 'İşaretler, Sistemler ve Konvolüsyon',
-          meta: 'Dönüşümler • Sistem Özellikleri • Canlı Konvolüsyon • Ara Sınav',
           href: 'signals-conv.html',
+          ready: false,
+          phase: 'Faz B'
+        },
+        {
+          id: 'unit-2',
+          code: 'L04–05',
+          title: 'Fark ve Durum Denklemleri',
+          href: 'diff-state.html',
           ready: false,
           phase: 'Faz C'
         },
         {
-          id: 'unit-2',
-          code: 'L04–L05',
-          title: 'Fark ve Durum Denklemleri',
-          meta: 'Homojen/Özel Çözüm • Durum Uzayı (A,B,C,D) • Ara Sınav',
-          href: 'diff-state.html',
-          ready: false,
-          phase: 'Faz D'
-        },
-        {
           id: 'unit-3',
-          code: 'L06–L09',
+          code: 'L06–09',
           title: 'z-Dönüşümü ve Sistem Analizi',
-          meta: 'Kutup-Sıfır • ROC • 3D |H(z)| • Ters Z • Blok Şema • Sınav',
           href: 'z-transform.html',
           ready: false,
-          phase: 'Sıradaki · Faz B'
+          phase: 'Faz D'
         },
         {
           id: 'unit-4',
           code: 'L10',
           title: 'Fourier Serisi Ders Notu ve Sorular',
-          meta: 'Çalışma Notu • Gerçek Hayat • Final Soruları',
           href: 'fourier-l10.html',
           ready: false,
           phase: 'Faz E'
@@ -74,13 +70,12 @@
       ]
     },
     {
-      section: 'İleri Konular (Derse Geçildiğinde)',
+      section: 'İleri Konular · L11–L13',
       items: [
         {
           id: 'unit-5',
           code: 'L11',
           title: 'Fourier Serisi Özellikleri',
-          meta: 'Öteleme • Türev • İntegral • Konvolüsyon • Parseval',
           href: 'fourier-props.html',
           ready: false,
           phase: 'Faz F'
@@ -89,7 +84,6 @@
           id: 'unit-6',
           code: 'L12',
           title: 'Sürekli-Zaman Fourier Dönüşümü',
-          meta: 'İleri/Ters FT • H(ω) Frekans Cevabı • Final Soruları',
           href: 'fourier-transform.html',
           ready: false,
           phase: 'Faz F'
@@ -98,7 +92,6 @@
           id: 'unit-7',
           code: 'L13',
           title: 'Örnekleme Teoremi ve Nyquist',
-          meta: 'Aliasing Animasyonu • Yeniden Oluşturma • Final Soruları',
           href: 'sampling.html',
           ready: false,
           phase: 'Faz F'
@@ -223,35 +216,31 @@
     const sectionsHtml = COURSE_SECTIONS.map((sec) => {
       const itemsHtml = sec.items.map((item) => {
         const isCurrent = item.id === currentId;
-        const badge = item.ready
-          ? (isCurrent ? '<span class="drawer-badge current">Aktif</span>' : '<span class="drawer-badge ready">Hazır</span>')
-          : `<span class="drawer-badge planned">${item.phase || 'Planlandı'}</span>`;
-        const codeHtml = item.code ? `<span class="drawer-code">${item.code}</span>` : '';
+        const codeHtml = item.code ? `<span class="toc-code">${item.code}</span>` : '';
+        const statusHtml = item.ready
+          ? (isCurrent ? '<span class="toc-dot active-dot" title="Aktif sayfa"></span>' : '')
+          : `<span class="toc-phase">${item.phase || ''}</span>`;
 
         if (item.ready) {
           return `
-            <a class="drawer-item ${isCurrent ? 'active' : ''}" href="${item.href}" data-unit-id="${item.id}">
-              <div class="drawer-item-top">
-                <span class="drawer-item-title">${codeHtml}${item.title}</span>
-                ${badge}
-              </div>
-              <div class="drawer-item-meta">${item.meta}</div>
+            <a class="toc-row ${isCurrent ? 'active' : ''}" href="${item.href}" data-unit-id="${item.id}">
+              ${codeHtml}
+              <span class="toc-title">${item.title}</span>
+              ${statusHtml}
             </a>`;
         }
         return `
-          <button type="button" class="drawer-item planned-item" data-planned-title="${item.title}" data-planned-phase="${item.phase || 'Yakında'}">
-            <div class="drawer-item-top">
-              <span class="drawer-item-title">${codeHtml}${item.title}</span>
-              ${badge}
-            </div>
-            <div class="drawer-item-meta">${item.meta}</div>
+          <button type="button" class="toc-row planned-item" data-planned-title="${item.title}" data-planned-phase="${item.phase || 'Yakında'}">
+            ${codeHtml}
+            <span class="toc-title">${item.title}</span>
+            ${statusHtml}
           </button>`;
       }).join('');
 
       return `
-        <div class="drawer-section">
-          <div class="drawer-section-title">${sec.section}</div>
-          <div class="drawer-list">${itemsHtml}</div>
+        <div class="toc-section">
+          <div class="toc-section-title">${sec.section}</div>
+          <div class="toc-list">${itemsHtml}</div>
         </div>`;
     }).join('');
 
@@ -259,13 +248,13 @@
       <div class="drawer-inner">
         <div class="drawer-header">
           <div>
-            <div class="drawer-heading">BSM307 İçindekiler</div>
-            <div class="drawer-sub">İşaretler ve Sistemler · Çalışma Kitabı</div>
+            <div class="drawer-heading">İçindekiler</div>
+            <div class="drawer-sub">BSM307 İşaretler ve Sistemler</div>
           </div>
           <button type="button" id="drawerCloseBtn" class="btn small drawer-close" aria-label="İçindekiler panelini kapat">×</button>
         </div>
         <div id="drawerNotice" class="drawer-notice" style="display:none;"></div>
-        <div class="drawer-body">${sectionsHtml}</div>
+        <nav class="drawer-body" aria-label="Ders Bölümleri">${sectionsHtml}</nav>
       </div>`;
 
     const closeBtn = document.getElementById('drawerCloseBtn');
@@ -273,7 +262,7 @@
       closeBtn.addEventListener('click', () => setDrawerOpen(false, true));
     }
 
-    drawer.querySelectorAll('a.drawer-item').forEach((link) => {
+    drawer.querySelectorAll('a.toc-row').forEach((link) => {
       link.addEventListener('click', (e) => {
         try { sessionStorage.setItem('bsm307_drawer_seen', '1'); } catch (_) {}
         if (link.dataset.unitId === currentId) {
@@ -283,12 +272,12 @@
       });
     });
 
-    drawer.querySelectorAll('button.planned-item').forEach((btn) => {
+    drawer.querySelectorAll('button.toc-row.planned-item').forEach((btn) => {
       btn.addEventListener('click', () => {
         const notice = document.getElementById('drawerNotice');
         if (!notice) return;
         notice.style.display = 'block';
-        notice.innerHTML = `<strong>${btn.dataset.plannedTitle}</strong> (${btn.dataset.plannedPhase}) henüz inşa edilmedi; sırası geldiğinde ayrı modül sayfası olarak eklenecek.`;
+        notice.innerHTML = `<strong>${btn.dataset.plannedTitle}</strong> (${btn.dataset.plannedPhase}) henüz eklenmedi; slayt sırasına göre ayrı modül sayfası olarak hazırlanacak.`;
       });
     });
   }
