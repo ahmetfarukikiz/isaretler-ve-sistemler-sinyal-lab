@@ -199,8 +199,8 @@
 
       <!-- MODE B: EULER CONJUGATE PHASOR PAIR -->
       <div id="phasorEulerView" class="mode-view">
-        <div class="card info-banner">
-          <strong>Slayt 10 Bağlantısı:</strong> Gerçel bir sinüsoid, zıt yönde dönen iki karmaşık üstel fazörün toplamıdır:
+        <div class="card info-banner key-formula-banner">
+          <strong class="key-label">Slayt 10 Bağlantısı · Euler Özdeşliği:</strong> Gerçel bir sinüsoid, zıt yönde dönen iki karmaşık üstel fazörün toplamıdır:
           <span data-tex="A\cos(\omega_0 t + \varphi) = \frac{A}{2}e^{j\varphi}e^{+j\omega_0 t} + \frac{A}{2}e^{-j\varphi}e^{-j\omega_0 t}"></span>.
           İki fazörün imajiner bileşenleri her <span data-tex="t"></span> anında birbirini yok eder; toplam vektör daima Reel eksen üzerinde kalır.
         </div>
@@ -329,17 +329,17 @@
 
       <!-- Reference Formulas Strip -->
       <div class="formula-strip-3">
-        <div class="card formula-card">
+        <div class="card formula-card key-formula">
           <div class="formula-tag">SENTEZ DENKLEMİ · SLAYT 10</div>
           <div class="math-display" data-tex-block="x(t) = \sum_{k=-\infty}^{\infty} a_k\,e^{jk\omega_0 t}"></div>
           <div class="formula-sub" data-tex="\omega_0 = \frac{2\pi}{T_0}\ \text{(rad/sn)}"></div>
         </div>
-        <div class="card formula-card">
+        <div class="card formula-card key-formula">
           <div class="formula-tag">ANALİZ DENKLEMİ · SLAYT 10</div>
           <div class="math-display" data-tex-block="a_k = \frac{1}{T_0}\int_{t_1}^{t_1+T_0} x(t)\,e^{-jk\omega_0 t}\,dt"></div>
           <div class="formula-sub" data-tex="a_0:\ \text{DC bileşen},\quad k \in \mathbb{Z}"></div>
         </div>
-        <div class="card formula-card">
+        <div class="card formula-card key-formula">
           <div class="formula-tag">FREKANS SPEKTRUMU · SLAYT 10</div>
           <div class="math-display" data-tex-block="X(\omega) = \sum_{k=-\infty}^{\infty} 2\pi a_k\,\delta(\omega - k\omega_0)"></div>
           <div class="formula-sub" data-tex="\omega = k\omega_0\ \text{noktalarında}\ 2\pi a_k\ \text{ağırlıklı dürtüler}"></div>
@@ -490,12 +490,12 @@
       </div>
 
       <div class="formula-strip-2">
-        <div class="card formula-card">
+        <div class="card formula-card key-formula">
           <div class="formula-tag">FOURİER DÖNÜŞÜMÜ (ANALİZ)</div>
           <div class="math-display" data-tex-block="X(\omega) = \mathcal{F}\{x(t)\} = \int_{-\infty}^{\infty} x(t)\,e^{-j\omega t}\,dt"></div>
           <div class="formula-sub">Zaman domaininden sürekli frekans yoğunluğuna geçiş</div>
         </div>
-        <div class="card formula-card">
+        <div class="card formula-card key-formula">
           <div class="formula-tag">TERS FOURİER DÖNÜŞÜMÜ (SENTEZ)</div>
           <div class="math-display" data-tex-block="x(t) = \mathcal{F}^{-1}\{X(\omega)\} = \frac{1}{2\pi}\int_{-\infty}^{\infty} X(\omega)\,e^{j\omega t}\,d\omega"></div>
           <div class="formula-sub">Frekans spektrumundan zaman işaretinin yeniden oluşturulması</div>

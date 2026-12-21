@@ -272,6 +272,39 @@
   --shadow: 0 2px 14px rgba(15, 23, 42, 0.05);
 }
 
+[data-theme="notebook"] {
+  /* Defter Teması — Hafif sarıya çalan kâğıt, kırmızı üst başlık, mavi alt başlık */
+  --bg: #f8f3e3;
+  --bg-elev: #fcf8eb;
+  --bg-card: #fffdf5;
+  --bg-soft: #f1ead4;
+  --eq-bg: #f7f0dc;
+  --eq-border: #e2d8bc;
+  --eq-accent: #1d4ed8;
+
+  --border: #e4dbc2;
+  --border-strong: #d1c5a5;
+  --text: #1c1917;
+  --text-muted: #4a443a;
+  --text-dim: #736a5b;
+
+  --blue: #1d4ed8;
+  --blue-soft: rgba(29, 78, 216, 0.09);
+  --amber: #b45309;
+  --amber-soft: rgba(180, 83, 9, 0.10);
+  --green: #15803d;
+  --green-soft: rgba(21, 128, 61, 0.10);
+  --pink: #be185d;
+  --pink-soft: rgba(190, 24, 93, 0.09);
+  --purple: #6d28d9;
+  --red: #b4232c;
+
+  --canvas-bg: #fffef8;
+  --grid-line: rgba(120, 105, 78, 0.15);
+  --axis-line: rgba(56, 48, 36, 0.65);
+  --shadow: 0 2px 12px rgba(74, 62, 38, 0.06);
+}
+
 *, *::before, *::after { box-sizing: border-box; }
 
 html, body {
@@ -908,6 +941,54 @@ input[type="range"] { accent-color: var(--blue); cursor: pointer; height: 5px; }
   margin-bottom: 8px;
 }
 
+/* Memorable red notebook marker on canonical key formulas (all themes) */
+.formula-card.key-formula {
+  border-left: 3.5px solid var(--red);
+}
+
+.formula-card.key-formula .formula-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  color: var(--red);
+}
+
+.formula-card.key-formula .formula-tag::before {
+  content: '';
+  display: inline-block;
+  width: 0;
+  height: 0;
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  border-left: 7px solid var(--red);
+  flex-shrink: 0;
+}
+
+.info-banner.key-formula-banner {
+  border-left: 3.5px solid var(--red);
+}
+
+.info-banner.key-formula-banner .key-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--red);
+  margin-right: 4px;
+}
+
+.info-banner.key-formula-banner .key-label::before {
+  content: '';
+  display: inline-block;
+  width: 0;
+  height: 0;
+  border-top: 4.5px solid transparent;
+  border-bottom: 4.5px solid transparent;
+  border-left: 6.5px solid var(--red);
+  flex-shrink: 0;
+}
+
 .math-display {
   min-height: 48px;
   display: flex;
@@ -1444,6 +1525,60 @@ kbd {
 [data-mode="dark"] .info-banner,
 [data-mode="dark"] .toolbar-3d.helix-bar {
   border-left-color: var(--eq-accent);
+}
+
+[data-mode="dark"] .info-banner.key-formula-banner {
+  border-left-color: var(--red);
+}
+
+/* ==========================================================================
+   Defter (Notebook) Theme Heading & Ink Accents
+   Kırmızı üst başlıklar (h1, h2), mavi alt başlıklar (h3, h4, adım başlıkları)
+   ========================================================================== */
+[data-theme="notebook"] .brand-badge {
+  background: #b4232c;
+  color: #fffdf5;
+}
+
+[data-theme="notebook"] .brand-text h1,
+[data-theme="notebook"] .panel-header h2 {
+  color: #b4232c;
+}
+
+[data-theme="notebook"] .card h3,
+[data-theme="notebook"] .steps-box h4,
+[data-theme="notebook"] .step-head {
+  color: #1d4ed8;
+}
+
+[data-theme="notebook"] .seg-btn.active {
+  background: #1d4ed8;
+  color: #fffdf5;
+}
+
+[data-theme="notebook"] .btn-primary {
+  background: #1d4ed8;
+  color: #fffdf5;
+}
+
+[data-theme="notebook"] .btn-primary:hover {
+  background: #1e40af;
+}
+
+[data-theme="notebook"] .nav-tab.active {
+  background: rgba(180, 35, 44, 0.09);
+  border-color: rgba(180, 35, 44, 0.34);
+  color: #b4232c;
+}
+
+[data-theme="notebook"] .nav-tab.active .tab-num {
+  background: #b4232c;
+  color: #fffdf5;
+}
+
+[data-theme="notebook"] .ex-card.active {
+  background: rgba(29, 78, 216, 0.08);
+  border-color: #1d4ed8;
 }
 
 [data-mode="dark"] .border-blue {

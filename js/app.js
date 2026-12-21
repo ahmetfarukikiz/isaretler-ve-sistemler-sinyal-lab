@@ -5,13 +5,14 @@
   const SL = (window.SinyalLab = window.SinyalLab || {});
 
   const THEMES = [
-    { id: 'light',      name: 'Aydınlık',         desc: 'Klasik beyaz ders kitabı',   mode: 'light', bg: '#f6f8fb', accent: '#0284c7' },
-    { id: 'ruby',       name: 'Yakut Koyu',       desc: 'Sıcak kömür ve yakut ton',   mode: 'dark',  bg: '#1c1518', accent: '#b84a62' },
-    { id: 'obsidian',   name: 'Obsidian',         desc: 'Koyu not defteri ve mor',    mode: 'dark',  bg: '#1e1e1e', accent: '#8b6cef' },
-    { id: 'vscode',     name: 'VS Code Dark+',    desc: 'Antrasit editör ve mavi',    mode: 'dark',  bg: '#1f1f1f', accent: '#0078d4' },
-    { id: 'catppuccin', name: 'Catppuccin Mocha', desc: 'Yumuşak pastel gece paleti', mode: 'dark',  bg: '#1e1e2e', accent: '#b492e8' },
-    { id: 'nord',       name: 'Nord',             desc: 'Ferah kutup grisi ve buzul', mode: 'dark',  bg: '#2e3440', accent: '#88c0d0' },
-    { id: 'graphite',   name: 'Sıcak Grafit',     desc: 'Nötr taş-gri gece okuma',    mode: 'dark',  bg: '#161513', accent: '#736d63' }
+    { id: 'light',      name: 'Aydınlık',         desc: 'Klasik beyaz ders kitabı',     mode: 'light', bg: '#f6f8fb', accent: '#0284c7' },
+    { id: 'notebook',   name: 'Defter',           desc: 'Krem kâğıt, kırmızı-mavi kalem', mode: 'light', bg: '#f8f3e3', accent: '#b4232c' },
+    { id: 'ruby',       name: 'Yakut Koyu',       desc: 'Sıcak kömür ve yakut ton',     mode: 'dark',  bg: '#1c1518', accent: '#d45874' },
+    { id: 'obsidian',   name: 'Obsidian',         desc: 'Koyu not defteri ve mor',      mode: 'dark',  bg: '#1e1e1e', accent: '#9e82f5' },
+    { id: 'vscode',     name: 'VS Code Dark+',    desc: 'Antrasit editör ve mavi',      mode: 'dark',  bg: '#1f1f1f', accent: '#0078d4' },
+    { id: 'catppuccin', name: 'Catppuccin Mocha', desc: 'Yumuşak pastel gece paleti',   mode: 'dark',  bg: '#1e1e2e', accent: '#cba6f7' },
+    { id: 'nord',       name: 'Nord',             desc: 'Ferah kutup grisi ve buzul',   mode: 'dark',  bg: '#2e3440', accent: '#88c0d0' },
+    { id: 'graphite',   name: 'Sıcak Grafit',     desc: 'Nötr taş-gri gece okuma',      mode: 'dark',  bg: '#161513', accent: '#9c9487' }
   ];
 
   let activeTab = 'phasor';
@@ -73,6 +74,7 @@
     const darkThemes = THEMES.filter((t) => t.mode === 'dark');
 
     menu.innerHTML =
+      '<div class="theme-menu-section">Açık Temalar</div>' +
       lightThemes.map(renderOpt).join('') +
       '<div class="theme-menu-sep"></div>' +
       '<div class="theme-menu-section">Koyu Temalar</div>' +
