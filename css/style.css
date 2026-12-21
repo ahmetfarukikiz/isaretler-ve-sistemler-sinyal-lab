@@ -1404,7 +1404,7 @@ kbd {
 .course-drawer {
   flex: 0 0 0;
   width: 0;
-  overflow: hidden;
+  overflow: clip;
   background: var(--bg-elev);
   border-left: 0 solid var(--border);
   transition: flex-basis 0.22s ease, width 0.22s ease;
@@ -1419,8 +1419,8 @@ kbd {
 .drawer-inner {
   width: 326px;
   position: sticky;
-  top: 58px;
-  max-height: calc(100vh - 58px);
+  top: 62px;
+  height: calc(100vh - 62px);
   overflow-y: auto;
   padding: 16px 14px 28px;
   scrollbar-width: thin;
