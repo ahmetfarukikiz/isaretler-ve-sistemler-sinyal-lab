@@ -183,7 +183,7 @@ vm.runInContext(vizSrc, sandbox, { filename: 'js/viz3d.js' });
 vm.runInContext(solverSrc, sandbox, { filename: 'js/custom-solver.js' });
 const patchedExamplesSrc = examplesSrc.replace(
   'SL.ExamplesLab = { init, render };',
-  'SL.ExamplesLab = { init, render, EXAMPLES };'
+  'SL.ExamplesLab = { init, render, EXAMPLES, buildHelixComponents, makeAnalyticFromImpulses };'
 );
 vm.runInContext(patchedExamplesSrc, sandbox, { filename: 'js/examples-lab.js' });
 
@@ -383,8 +383,31 @@ for (const ex of SL.ExamplesLab.EXAMPLES) {
     exampleRuns++;
     SL.Math.texInline(ex.titleTex(p));
     ex.steps(p);
-    ex.getData(p, fakeColors);
+    const data = ex.getData(p, fakeColors);
+    const comps = SL.ExamplesLab.buildHelixComponents(data.impulses, data, fakeColors);
+    for (const cp of comps) {
+      SL.Math.texInline(cp.labelTex);
+    }
   }
+}
+// Bileşen sarmallarının toplamı analitik sarmala eşit mi? (Örnek 4, 5, 6, 7)
+for (const exId of [4, 5, 6, 7]) {
+  const ex = SL.ExamplesLab.EXAMPLES.find((e) => e.id === exId);
+  const data = ex.getData({ ...ex.defaults }, fakeColors);
+  const comps = SL.ExamplesLab.buildHelixComponents(data.impulses, data, fakeColors);
+  const totalFn = SL.ExamplesLab.makeAnalyticFromImpulses(data.impulses);
+  let maxDiff = 0;
+  for (let i = 0; i <= 10; i++) {
+    const t = -Math.PI + (i / 10) * 2 * Math.PI;
+    const zTot = totalFn(t);
+    let sRe = 0, sIm = 0;
+    for (const cp of comps) {
+      const zc = cp.evalC(t);
+      sRe += zc.re; sIm += zc.im;
+    }
+    maxDiff = Math.max(maxDiff, Math.hypot(zTot.re - sRe, zTot.im - sIm));
+  }
+  assert(maxDiff < 1e-9, `Örnek ${exId}: ${comps.length} bileşen sarmalının toplamı z(t) ile birebir örtüşüyor`);
 }
 const exErrCount = strictKatexErrors.length - exErrBefore;
 assert(

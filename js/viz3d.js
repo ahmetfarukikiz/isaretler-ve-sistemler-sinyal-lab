@@ -386,8 +386,32 @@
     ctx.fillText('+Im (j)', axIm1.sx, axIm1.sy + 12);
 
     const samples = 240;
+    const helices = data.helices || [];
+    let hasCompHelices = false;
 
-    // Wall/Floor projections of Re & Im when showProj is ON
+    // Component wave projections on the back Re wall when showProj is ON
+    if (showProj) {
+      for (const hx of helices) {
+        if (!hx.projectRe) continue;
+        hasCompHelices = true;
+        ctx.save();
+        ctx.strokeStyle = hx.wallColor || hx.color || c.blue;
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash(hx.dash || [5, 4]);
+        ctx.beginPath();
+        for (let i = 0; i <= samples; i++) {
+          const t = tMin + (i / samples) * (tMax - tMin);
+          const reVal = hx.evalRe ? hx.evalRe(t) : hx.evalC(t).re;
+          const pt = P(toX(t), toV(reVal), -yzExtent);
+          if (i === 0) ctx.moveTo(pt.sx, pt.sy);
+          else ctx.lineTo(pt.sx, pt.sy);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    // Wall/Floor projections of total Re & Im when showProj is ON
     if (showProj && data.evalReal) {
       ctx.save();
       ctx.strokeStyle = c.green;
@@ -420,9 +444,9 @@
       ctx.restore();
     }
 
-    // 3D Helices
-    const helices = data.helices || [];
+    // 3D Helices (component dashed helices first, total solid helix on top)
     for (const hx of helices) {
+      if (hx.isComponent) hasCompHelices = true;
       ctx.save();
       ctx.strokeStyle = hx.color || c.blue;
       ctx.lineWidth = hx.width || 1.9;
@@ -466,8 +490,12 @@
     ctx.textBaseline = 'bottom';
     ctx.fillText(
       showProj
-        ? 'Mavi: 3D Karmaşık Sarmal z(t)  •  Arka Duvar (Yeşil): x(t)=Re{z(t)}  •  Taban (Pembe): Im{z(t)}'
-        : 'Sadece 3D Karmaşık Sarmal z(t) (Re/Im izdüşümleri kapalı)',
+        ? (hasCompHelices
+          ? 'Mavi: Toplam Sarmal z(t)  •  Kesikli Renkler: Bileşen Sarmalları  •  Arka Duvar: Re{z(t)}  •  Taban: Im{z(t)}'
+          : 'Mavi: 3D Karmaşık Sarmal z(t)  •  Arka Duvar (Yeşil): x(t)=Re{z(t)}  •  Taban (Pembe): Im{z(t)}')
+        : (hasCompHelices
+          ? 'Mavi: Toplam Sarmal z(t)  •  Kesikli Renkler: Bileşen Sarmalları (Re/Im izdüşümleri kapalı)'
+          : 'Sadece 3D Karmaşık Sarmal z(t) (Re/Im izdüşümleri kapalı)'),
       10, h - 7
     );
     ctx.restore();
