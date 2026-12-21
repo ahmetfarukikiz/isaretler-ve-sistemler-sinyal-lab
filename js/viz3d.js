@@ -387,6 +387,7 @@
 
     const samples = 240;
     const helices = data.helices || [];
+    const showTotal = data.showTotal !== false;
     let hasCompHelices = false;
 
     // Component wave projections on the back Re wall when showProj is ON
@@ -396,8 +397,8 @@
         hasCompHelices = true;
         ctx.save();
         ctx.strokeStyle = hx.wallColor || hx.color || c.blue;
-        ctx.lineWidth = 1.5;
-        ctx.setLineDash(hx.dash || [5, 4]);
+        ctx.lineWidth = 1.7;
+        ctx.setLineDash(hx.dash || []);
         ctx.beginPath();
         for (let i = 0; i <= samples; i++) {
           const t = tMin + (i / samples) * (tMax - tMin);
@@ -411,8 +412,8 @@
       }
     }
 
-    // Wall/Floor projections of total Re & Im when showProj is ON
-    if (showProj && data.evalReal) {
+    // Wall/Floor projections of total Re & Im when showProj & showTotal are ON
+    if (showProj && showTotal && data.evalReal) {
       ctx.save();
       ctx.strokeStyle = c.green;
       ctx.lineWidth = 2.4;
@@ -427,7 +428,7 @@
       ctx.restore();
     }
 
-    if (showProj && data.evalAnalytic) {
+    if (showProj && showTotal && data.evalAnalytic) {
       ctx.save();
       ctx.strokeStyle = c.pink + 'cc';
       ctx.lineWidth = 1.9;
@@ -444,12 +445,12 @@
       ctx.restore();
     }
 
-    // 3D Helices (component dashed helices first, total solid helix on top)
+    // 3D Helices (component helices first, total helix on top)
     for (const hx of helices) {
       if (hx.isComponent) hasCompHelices = true;
       ctx.save();
       ctx.strokeStyle = hx.color || c.blue;
-      ctx.lineWidth = hx.width || 1.9;
+      ctx.lineWidth = hx.width || 2.0;
       ctx.setLineDash(hx.dash || []);
       ctx.beginPath();
       for (let i = 0; i <= samples; i++) {
@@ -464,7 +465,7 @@
     }
 
     // Animated time slice vector at tNow
-    if (data.evalAnalytic && Number.isFinite(data.tNow)) {
+    if (showTotal && data.evalAnalytic && Number.isFinite(data.tNow)) {
       const tNow = data.tNow;
       const z = data.evalAnalytic(tNow);
       const tx = toX(tNow);
@@ -491,10 +492,10 @@
     ctx.fillText(
       showProj
         ? (hasCompHelices
-          ? 'Mavi: Toplam Sarmal z(t)  •  Kesikli Renkler: Bileşen Sarmalları  •  Arka Duvar: Re{z(t)}  •  Taban: Im{z(t)}'
+          ? 'Mavi: Toplam Sarmal z(t)  •  Diğer Renkler: Bileşen Sarmalları  •  Arka Duvar: Re{z(t)}  •  Taban: Im{z(t)}'
           : 'Mavi: 3D Karmaşık Sarmal z(t)  •  Arka Duvar (Yeşil): x(t)=Re{z(t)}  •  Taban (Pembe): Im{z(t)}')
         : (hasCompHelices
-          ? 'Mavi: Toplam Sarmal z(t)  •  Kesikli Renkler: Bileşen Sarmalları (Re/Im izdüşümleri kapalı)'
+          ? 'Mavi: Toplam Sarmal z(t)  •  Diğer Renkler: Bileşen Sarmalları (Re/Im izdüşümleri kapalı)'
           : 'Sadece 3D Karmaşık Sarmal z(t) (Re/Im izdüşümleri kapalı)'),
       10, h - 7
     );

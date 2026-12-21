@@ -81,7 +81,8 @@
   }
 
   function buildHelixComponents(impulses, data, c) {
-    const palette = [c.red, c.green, c.purple, c.pink, c.amber, '#22d3ee', c.blue];
+    // Reserve c.blue for the main total helix z(t) so solid component helices never blend into it
+    const palette = [c.red, c.purple, c.pink, c.amber, c.green, '#0891b2'];
     const comps = [];
     const usePiHint = Boolean(data.wFormat);
 
@@ -96,8 +97,8 @@
         wallColor: c.amber + 'cc',
         evalC: () => ({ re: a0, im: 0 }),
         evalRe: () => a0,
-        width: 1.6,
-        dash: [6, 4],
+        width: 1.9,
+        dash: [],
         isComponent: true,
         projectRe: true
       });
@@ -109,14 +110,14 @@
       .sort((a, b) => a.w - b.w)
       .slice(0, 6);
 
-    const usedColors = new Set(comps.map((x) => x.color));
+    const usedColors = new Set([c.blue, ...comps.map((x) => x.color)]);
     let palIdx = 0;
     for (const imp of posImps) {
       const akRe = imp.re / TWO_PI;
       const akIm = imp.im / TWO_PI;
       const w = imp.w;
 
-      // Prefer the impulse's own color if it's distinct from already-used colors; otherwise pick next distinct color
+      // Prefer the impulse's own color if distinct from total blue & other components
       let col = imp.color;
       if (!col || usedColors.has(col)) {
         while (usedColors.has(palette[palIdx % palette.length]) && palIdx < palette.length * 2) {
@@ -131,7 +132,7 @@
         key: `w_${w.toFixed(4)}`,
         labelTex: `\\omega = ${formatFreqTexForChip(w, usePiHint)}`,
         color: col,
-        wallColor: col + 'bb',
+        wallColor: col + 'cc',
         evalC: (t) => {
           const cs = Math.cos(w * t);
           const sn = Math.sin(w * t);
@@ -141,8 +142,8 @@
           };
         },
         evalRe: (t) => 2 * (akRe * Math.cos(w * t) - akIm * Math.sin(w * t)),
-        width: 1.75,
-        dash: [5, 4],
+        width: 2.0,
+        dash: [],
         isComponent: true,
         projectRe: true
       });
@@ -1025,6 +1026,7 @@
     mode: 'spectrum',
     cam: Viz3D.createCamera('iso'),
     showProj: true,
+    showTotalHelix: true,
     showComponents: true,
     hiddenCompKeys: new Set(),
     playing: true,
@@ -1050,6 +1052,7 @@
     wrap.querySelectorAll('.ex-card').forEach((btn) => {
       btn.addEventListener('click', () => {
         activeId = parseInt(btn.dataset.exId, 10);
+        state3d.showTotalHelix = true;
         state3d.hiddenCompKeys.clear();
         wrap.querySelectorAll('.ex-card').forEach((b) => b.classList.toggle('active', parseInt(b.dataset.exId, 10) === activeId));
         buildControls();
@@ -1197,34 +1200,49 @@
   function renderCompChips(data, c) {
     const bar = document.getElementById('ex3dCompChips');
     if (!bar) return;
-    if (state3d.mode !== 'helix' || !state3d.showComponents) {
+    if (state3d.mode !== 'helix') {
       bar.style.display = 'none';
       return;
     }
     const comps = buildHelixComponents(data.impulses, data, c);
-    if (comps.length < 2) {
-      bar.style.display = 'flex';
-      bar.innerHTML = `<span class="preset-label">Bileşen Sarmalları:</span><span class="hint">Bu örnek tek frekans bileşeninden oluşur (toplam sarmal ile aynıdır).</span>`;
-      return;
-    }
     bar.style.display = 'flex';
-    const totalPos = data.impulses.filter((im) => im.w > 1e-6 && Math.hypot(im.re, im.im) / TWO_PI > 1e-4).length;
-    const moreNote = totalPos > 6 ? `<span class="hint">(ilk 6 aktif harmonik)</span>` : '';
-    bar.innerHTML = `<span class="preset-label">Bileşen Sarmalları:</span>` +
-      comps.map((cp) => {
-        const isOff = state3d.hiddenCompKeys.has(cp.key);
-        return `<button type="button" class="comp-chip ${isOff ? 'off' : ''}" data-comp-key="${cp.key}">` +
-          `<span class="swatch" style="color:${cp.color}"></span>` +
-          `${texInline(cp.labelTex)}` +
-          `</button>`;
-      }).join('') + moreNote;
+
+    const totalChipHtml =
+      `<button type="button" class="comp-chip ${state3d.showTotalHelix ? '' : 'off'}" data-comp-key="__total__">` +
+      `<span class="swatch" style="color:${c.blue}"></span>` +
+      `Toplam ${texInline('z(t)')}` +
+      `</button>`;
+
+    let compHtml = '';
+    if (state3d.showComponents) {
+      if (comps.length < 2) {
+        compHtml = `<span class="hint">Tek frekans bileşeni (toplam sarmal ile aynı)</span>`;
+      } else {
+        const totalPos = data.impulses.filter((im) => im.w > 1e-6 && Math.hypot(im.re, im.im) / TWO_PI > 1e-4).length;
+        const moreNote = totalPos > 6 ? `<span class="hint">(ilk 6 aktif harmonik)</span>` : '';
+        compHtml = comps.map((cp) => {
+          const isOff = state3d.hiddenCompKeys.has(cp.key);
+          return `<button type="button" class="comp-chip ${isOff ? 'off' : ''}" data-comp-key="${cp.key}">` +
+            `<span class="swatch" style="color:${cp.color}"></span>` +
+            `${texInline(cp.labelTex)}` +
+            `</button>`;
+        }).join('') + moreNote;
+      }
+    }
+
+    bar.innerHTML = `<span class="preset-label">Sarmallar:</span>${totalChipHtml}${compHtml}`;
 
     bar.querySelectorAll('.comp-chip').forEach((btn) => {
       btn.addEventListener('click', () => {
         const key = btn.dataset.compKey;
-        if (state3d.hiddenCompKeys.has(key)) state3d.hiddenCompKeys.delete(key);
-        else state3d.hiddenCompKeys.add(key);
-        btn.classList.toggle('off', state3d.hiddenCompKeys.has(key));
+        if (key === '__total__') {
+          state3d.showTotalHelix = !state3d.showTotalHelix;
+          btn.classList.toggle('off', !state3d.showTotalHelix);
+        } else {
+          if (state3d.hiddenCompKeys.has(key)) state3d.hiddenCompKeys.delete(key);
+          else state3d.hiddenCompKeys.add(key);
+          btn.classList.toggle('off', state3d.hiddenCompKeys.has(key));
+        }
         render3DOnly();
       });
     });
@@ -1259,10 +1277,10 @@
         }
       }
 
-      const helices = [
-        ...compHelices,
-        { evalC: evalAnalytic, color: c.blue, width: 2.4 }
-      ];
+      const helices = [...compHelices];
+      if (state3d.showTotalHelix) {
+        helices.push({ evalC: evalAnalytic, color: c.blue, width: 2.5 });
+      }
       const tSpan = data.tMax - data.tMin;
       const tCur = data.tMin + state3d.tProgress * tSpan;
 
@@ -1275,6 +1293,7 @@
         tMin: data.tMin, tMax: data.tMax,
         yLim: Math.max(1.5, data.yLim * 1.05),
         showProjections: state3d.showProj,
+        showTotal: state3d.showTotalHelix,
         helices, evalReal, evalAnalytic, tNow: tCur
       });
     }
@@ -1346,6 +1365,7 @@
     document.getElementById('exResetBtn').addEventListener('click', () => {
       const ex = getActive();
       paramStore[ex.id] = { ...ex.defaults };
+      state3d.showTotalHelix = true;
       state3d.hiddenCompKeys.clear();
       buildControls();
       render();

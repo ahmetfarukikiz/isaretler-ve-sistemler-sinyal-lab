@@ -569,8 +569,8 @@ label .katex,
   display: inline-block;
   width: 16px;
   height: 0;
-  border-top: 2.5px dashed currentColor;
-  border-radius: 1px;
+  border-top: 3px solid currentColor;
+  border-radius: 2px;
 }
 
 .comp-chip .katex {
