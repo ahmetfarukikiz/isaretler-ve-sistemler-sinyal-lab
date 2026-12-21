@@ -273,23 +273,23 @@
 }
 
 [data-theme="notebook"] {
-  /* Defter Teması — Hafif sarıya çalan kâğıt, kırmızı üst başlık, mavi alt başlık */
+  /* Defter Teması — Hafif sarıya çalan kâğıt, kırmızı üst başlık, lacivert-mavi alt başlık */
   --bg: #f8f3e3;
   --bg-elev: #fcf8eb;
   --bg-card: #fffdf5;
   --bg-soft: #f1ead4;
-  --eq-bg: #f7f0dc;
-  --eq-border: #e2d8bc;
-  --eq-accent: #1d4ed8;
+  --eq-bg: #f6efda;
+  --eq-border: #e0d5b6;
+  --eq-accent: #8c7d62;
 
   --border: #e4dbc2;
-  --border-strong: #d1c5a5;
+  --border-strong: #cfc2a1;
   --text: #1c1917;
   --text-muted: #4a443a;
   --text-dim: #736a5b;
 
-  --blue: #1d4ed8;
-  --blue-soft: rgba(29, 78, 216, 0.09);
+  --blue: #2554a8;
+  --blue-soft: rgba(37, 84, 168, 0.08);
   --amber: #b45309;
   --amber-soft: rgba(180, 83, 9, 0.10);
   --green: #15803d;
@@ -300,7 +300,7 @@
   --red: #b4232c;
 
   --canvas-bg: #fffef8;
-  --grid-line: rgba(120, 105, 78, 0.15);
+  --grid-line: rgba(120, 105, 78, 0.14);
   --axis-line: rgba(56, 48, 36, 0.65);
   --shadow: 0 2px 12px rgba(74, 62, 38, 0.06);
 }
@@ -646,14 +646,13 @@ label .katex,
 .slider-inline input[type="range"] { flex: 1; }
 
 .badge-val {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
+  display: inline-block;
   padding: 4px 10px;
   border-radius: 7px;
   background: var(--bg-soft);
   font-size: 0.88rem;
   font-weight: 600;
+  line-height: 1.35;
   font-variant-numeric: tabular-nums;
   color: var(--blue);
   white-space: nowrap;
@@ -1532,8 +1531,9 @@ kbd {
 }
 
 /* ==========================================================================
-   Defter (Notebook) Theme Heading & Ink Accents
-   Kırmızı üst başlıklar (h1, h2), mavi alt başlıklar (h3, h4, adım başlıkları)
+   Defter (Notebook) Theme Heading & Paper-Tone Accents
+   Kırmızı üst başlıklar (h1, h2), tok lacivert-mavi alt başlıklar (h3, h4),
+   rozet ve seçili butonlarda mavi tekrarı yerine sıcak kâğıt/kurşun ton farkı
    ========================================================================== */
 [data-theme="notebook"] .brand-badge {
   background: #b4232c;
@@ -1548,27 +1548,50 @@ kbd {
 [data-theme="notebook"] .card h3,
 [data-theme="notebook"] .steps-box h4,
 [data-theme="notebook"] .step-head {
-  color: #1d4ed8;
+  color: #1e3a8a;
+}
+
+[data-theme="notebook"] .badge-val {
+  background: #efe7cf;
+  border: 1px solid #ddd1b2;
+  color: #2c2620;
+}
+
+[data-theme="notebook"] .control-row .val,
+[data-theme="notebook"] .harm-k {
+  color: #2c2620;
+}
+
+[data-theme="notebook"] .segmented {
+  background: #efe8d2;
+  border-color: #dcd0b0;
 }
 
 [data-theme="notebook"] .seg-btn.active {
-  background: #1d4ed8;
-  color: #fffdf5;
+  background: #fffdf5;
+  color: #1c1917;
+  box-shadow: 0 1px 3px rgba(74, 62, 38, 0.14);
 }
 
 [data-theme="notebook"] .btn-primary {
-  background: #1d4ed8;
+  background: #2c2620;
+  border-color: #2c2620;
   color: #fffdf5;
 }
 
 [data-theme="notebook"] .btn-primary:hover {
-  background: #1e40af;
+  background: #3f372f;
 }
 
 [data-theme="notebook"] .nav-tab.active {
-  background: rgba(180, 35, 44, 0.09);
-  border-color: rgba(180, 35, 44, 0.34);
+  background: #efe7cf;
+  border-color: #cfc19e;
   color: #b4232c;
+}
+
+[data-theme="notebook"] .tab-num {
+  background: #ebe2c7;
+  color: #5c5243;
 }
 
 [data-theme="notebook"] .nav-tab.active .tab-num {
@@ -1576,9 +1599,39 @@ kbd {
   color: #fffdf5;
 }
 
+[data-theme="notebook"] .chip:hover,
+[data-theme="notebook"] .chip.active-chip,
+[data-theme="notebook"] .comp-chip:hover {
+  background: #efe7cf;
+  border-color: #bfb18d;
+  color: #1c1917;
+}
+
 [data-theme="notebook"] .ex-card.active {
-  background: rgba(29, 78, 216, 0.08);
-  border-color: #1d4ed8;
+  background: #f2ebd4;
+  border-color: #b8a882;
+}
+
+[data-theme="notebook"] .ex-card.active .ex-num {
+  color: #b4232c;
+}
+
+[data-theme="notebook"] .info-banner,
+[data-theme="notebook"] .toolbar-3d.helix-bar {
+  border-left-color: #8c7d62;
+}
+
+[data-theme="notebook"] .info-banner.key-formula-banner {
+  border-left-color: var(--red);
+}
+
+[data-theme="notebook"] input[type="range"],
+[data-theme="notebook"] .chk input {
+  accent-color: #5c5243;
+}
+
+[data-theme="notebook"] .data-table tbody tr.selected-row {
+  background: #f2ebd4;
 }
 
 [data-mode="dark"] .border-blue {
