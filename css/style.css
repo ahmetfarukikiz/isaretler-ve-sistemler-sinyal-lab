@@ -240,6 +240,45 @@
   --shadow: 0 2px 8px rgba(0, 0, 0, 0.24);
 }
 
+[data-theme="notebook-dark"] {
+  /* Defter (Koyu) — Koyu sıcak sepya kâğıt, kırmızı üst başlık, mavi alt başlık */
+  --bg: #191611;
+  --bg-elev: #211d16;
+  --bg-card: #262119;
+  --bg-soft: #322b21;
+  --eq-bg: #1e1a14;
+  --eq-border: #41382b;
+  --eq-accent: #a8997e;
+
+  --ui-accent: #473e2f;
+  --ui-accent-hover: #574c3a;
+  --ui-accent-soft: #362f23;
+  --ui-accent-border: #695c46;
+  --ui-accent-text: #f7f1e3;
+
+  --border: #3a3226;
+  --border-strong: #524736;
+  --text: #f4eee0;
+  --text-muted: #cfc5b0;
+  --text-dim: #a39780;
+
+  --blue: #7ab6f2;
+  --blue-soft: rgba(122, 182, 242, 0.14);
+  --amber: #eab85e;
+  --amber-soft: rgba(234, 184, 94, 0.15);
+  --green: #6cc997;
+  --green-soft: rgba(108, 201, 151, 0.15);
+  --pink: #e28bb5;
+  --pink-soft: rgba(226, 139, 181, 0.15);
+  --purple: #b59ee8;
+  --red: #e8646e;
+
+  --canvas-bg: #1c1812;
+  --grid-line: rgba(244, 238, 224, 0.095);
+  --axis-line: rgba(244, 238, 224, 0.46);
+  --shadow: 0 2px 8px rgba(0, 0, 0, 0.30);
+}
+
 [data-theme="light"] {
   --bg: #f6f8fb;
   --bg-elev: #ffffff;
@@ -1632,6 +1671,50 @@ kbd {
 
 [data-theme="notebook"] .data-table tbody tr.selected-row {
   background: #f2ebd4;
+}
+
+/* Defter (Koyu) — Kırmızı üst başlıklar, mavi alt başlıklar, sıcak sepya ton farkları */
+[data-theme="notebook-dark"] .brand-badge {
+  background: #9e2a33;
+  border-color: #c2424d;
+  color: #fdf6eb;
+}
+
+[data-theme="notebook-dark"] .brand-text h1,
+[data-theme="notebook-dark"] .panel-header h2 {
+  color: #ee6e78;
+}
+
+[data-theme="notebook-dark"] .card h3,
+[data-theme="notebook-dark"] .steps-box h4,
+[data-theme="notebook-dark"] .step-head {
+  color: #7ab6f2;
+}
+
+[data-theme="notebook-dark"] .nav-tab.active {
+  background: #362f23;
+  border-color: #6b5d47;
+  color: #f4eee0;
+}
+
+[data-theme="notebook-dark"] .nav-tab.active .tab-num {
+  background: #9e2a33;
+  color: #fdf6eb;
+}
+
+[data-theme="notebook-dark"] .ex-card.active .ex-num {
+  color: #ee6e78;
+}
+
+[data-theme="notebook-dark"] .seg-btn.active {
+  background: #473e2f;
+  color: #f7f1e3;
+}
+
+[data-theme="notebook-dark"] .badge-val {
+  background: #322b21;
+  border: 1px solid #4a4031;
+  color: #f4eee0;
 }
 
 [data-mode="dark"] .border-blue {
