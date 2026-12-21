@@ -204,6 +204,8 @@ const patchedExamplesSrc = examplesSrc.replace(
 vm.runInContext(patchedExamplesSrc, sandbox, { filename: 'js/examples-lab.js' });
 const signalsConvSrc = fs.readFileSync(path.join(jsDir, 'signals-conv-lab.js'), 'utf8');
 vm.runInContext(signalsConvSrc, sandbox, { filename: 'js/signals-conv-lab.js' });
+const diffStateSrc = fs.readFileSync(path.join(jsDir, 'diff-state-lab.js'), 'utf8');
+vm.runInContext(diffStateSrc, sandbox, { filename: 'js/diff-state-lab.js' });
 const formulasPageSrc = fs.readFileSync(path.join(jsDir, 'formulas-page.js'), 'utf8');
 vm.runInContext(formulasPageSrc, sandbox, { filename: 'js/formulas-page.js' });
 
@@ -507,9 +509,89 @@ assert(
 );
 
 // ============================================================================
-// 9. Kritik Geçmiş Hata & Arayüz Temizliği Regresyon Korumaları
+// 9. Ünite 2 (L04–L05) Fark & Durum Denklemleri + Katı KaTeX Doğrulaması
 // ============================================================================
-section('9. Geçmiş Hata & Arayüz Temizliği Regresyon Korumaları');
+section('9. Ünite 2 (L04–L05) Fark & Durum Denklemleri + Katı KaTeX');
+const u2 = SL.DiffStateLab;
+const u2ErrBefore = strictKatexErrors.length;
+const u2NotesHtml = u2.renderNotesHtml();
+assert(u2NotesHtml.includes('key-formula') && u2NotesHtml.includes('notes-toc'), 'Ünite 2 Çalışma Notu # içindekiler ve kırmızı yıldızlı formüller üretiyor');
+
+for (const [id, p] of Object.entries(u2.DE_PRESETS)) {
+  u2.solveSymbolicLCCDE({ ...p, showYd: true, showYz: true, showYt: true });
+}
+for (const q of u2.PROBLEMS) {
+  if (q.promptTex) SL.Math.texBlock(q.promptTex);
+  for (const st of q.steps) {
+    if (st.tex) SL.Math.texBlock(st.tex);
+  }
+}
+
+// L04 & Ara Sınav S4–S8 kapalı form çözümlerinin özyinelemeli doğrulaması
+const deChecks = [
+  {
+    name: 'Ara Sınav S4 (Çift kök λ=1 + çakışma)',
+    sim: u2.simulateDiffEq({ order: 2, a1: -2, a2: 1, b0: 1, b1: 0, ym1: 1, ym2: 0, xFn: () => 1, nMax: 8 }),
+    exact: (n) => 3 + 2.5 * n + 0.5 * n * n
+  },
+  {
+    name: 'Ara Sınav S5 (1. derece akümülatör)',
+    sim: u2.simulateDiffEq({ order: 1, a1: -1, b0: 1, ym1: 1, xFn: () => 1, nMax: 8 }),
+    exact: (n) => 2 + n
+  },
+  {
+    name: 'Ara Sınav S6 (Çift kök λ=2)',
+    sim: u2.simulateDiffEq({ order: 2, a1: -4, a2: 4, b0: 1, b1: 0, ym1: 0, ym2: 0, xFn: () => 1, nMax: 8 }),
+    exact: (n) => n * Math.pow(2, n + 1) + 1
+  },
+  {
+    name: 'Ara Sınav S7 (h[n] = (1+2n)u[n])',
+    sim: u2.simulateDiffEq({ order: 2, a1: -2, a2: 1, b0: 1, b1: 1, ym1: 0, ym2: 0, xFn: (n) => (n === 0 ? 1 : 0), nMax: 8 }),
+    exact: (n) => 1 + 2 * n
+  },
+  {
+    name: 'Ara Sınav S8 (M=N, irrasyonel kökler 2±2√2)',
+    sim: u2.simulateDiffEq({ order: 2, a1: -4, a2: -4, b0: 1, b1: 0, b2: 2, ym1: 0, ym2: 0, xFn: (n) => (n === 0 ? 1 : 0), nMax: 7 }),
+    exact: (n) => {
+      const r1 = 2 + 2 * Math.SQRT2, r2 = 2 - 2 * Math.SQRT2;
+      const c1 = 0.75 + Math.SQRT2 / 8, c2 = 0.75 - Math.SQRT2 / 8;
+      return (n === 0 ? -0.5 : 0) + c1 * Math.pow(r1, n) + c2 * Math.pow(r2, n);
+    }
+  },
+  {
+    name: 'L04 Örnek 11 (Kök çakışması 4^n u[n])',
+    sim: u2.simulateDiffEq({ order: 2, a1: -3, a2: -4, b0: 1, b1: 2, ym1: 5, ym2: 0, xFn: (n) => Math.pow(4, n), nMax: 6 }),
+    exact: (n) => (-26 / 25) * Math.pow(-1, n) + (426 / 25) * Math.pow(4, n) + (6 / 5) * n * Math.pow(4, n)
+  }
+];
+for (const tc of deChecks) {
+  let maxErr = 0;
+  for (let n = 0; n < tc.sim.length; n++) maxErr = Math.max(maxErr, Math.abs(tc.sim[n] - tc.exact(n)));
+  assert(maxErr < 1e-8, `Fark denklemi doğrulama (${tc.name}): maxErr=${maxErr.toExponential(1)}`);
+}
+
+// L05 Durum Denklemleri vs Orijinal Fark Denklemi birebir eşleşme
+for (const [key, p] of Object.entries(u2.SS_PRESETS)) {
+  const xStep = () => 1;
+  const ss = u2.simulateStateSpace2({ ...p, xFn: xStep, nMax: 8 });
+  const de = u2.simulateDiffEq({ order: 2, ...p, ym1: 0, ym2: 0, xFn: xStep, nMax: 8 });
+  let maxErr = 0;
+  for (let i = 0; i < de.length; i++) maxErr = Math.max(maxErr, Math.abs(ss.y[i] - de[i]));
+  assert(maxErr < 1e-11, `Durum uzayı ≡ Fark denklemi (${key}): maxErr=${maxErr.toExponential(1)}`);
+}
+
+const u2ErrCount = strictKatexErrors.length - u2ErrBefore;
+assert(
+  u2ErrCount === 0,
+  u2ErrCount === 0
+    ? 'Ünite 2 (Çalışma Notu, Fark Çözücü, Durum Lab, Slayt/Ara Sınav Soruları) katı KaTeX testinden geçti'
+    : `Ünite 2 KaTeX hataları: ${strictKatexErrors.slice(u2ErrBefore).join(' | ')}`
+);
+
+// ============================================================================
+// 10. Kritik Geçmiş Hata & Arayüz Temizliği Regresyon Korumaları
+// ============================================================================
+section('10. Geçmiş Hata & Arayüz Temizliği Regresyon Korumaları');
 assert(
   mathSrc.includes('canvas.dataset.cssHeight') && mathSrc.includes('canvas.style.height'),
   'HiDPI canvas setupCanvas() dataset.cssHeight koruması yerinde'

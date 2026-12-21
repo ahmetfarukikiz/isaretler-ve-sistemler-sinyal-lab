@@ -54,8 +54,7 @@
           code: 'L04–05',
           title: 'Fark ve Durum Denklemleri',
           href: 'diff-state.html',
-          ready: false,
-          phase: 'Faz C'
+          ready: true
         },
         {
           id: 'unit-3',
