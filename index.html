@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr" data-theme="dark">
+<html lang="tr" data-theme="light" data-mode="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -40,9 +40,17 @@
     </nav>
 
     <div class="topbar-actions">
-      <button id="themeToggle" class="btn-icon" title="Koyu / Açık Tema Değiştir" aria-label="Tema Değiştir">
-        <span id="themeLabel">Açık Tema</span>
-      </button>
+      <div class="theme-picker" id="themePicker">
+        <button id="themeMenuBtn" class="btn-icon theme-trigger" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Tema Seç">
+          <span class="theme-dots" id="themeTriggerDots">
+            <i class="t-dot" style="background:#f6f8fb;border-color:#cbd5e1"></i>
+            <i class="t-dot" style="background:#0284c7"></i>
+          </span>
+          <span id="themeLabel">Aydınlık</span>
+          <span class="theme-caret" aria-hidden="true">▾</span>
+        </button>
+        <div id="themeMenu" class="theme-menu" role="menu" aria-label="Tema Listesi"></div>
+      </div>
     </div>
   </header>
 

@@ -3,8 +3,9 @@
    Minimalist, Spacious, Decluttered Textbook Layout + KaTeX Typography
    ========================================================================== */
 
-:root {
-  /* Warm Graphite / Night Reading Dark Theme (low blue-light, neutral UI chrome) */
+:root,
+[data-theme="graphite"] {
+  /* Sıcak Grafit — Gece okuma / Claude tarzı sakin taş-grafit */
   --bg: #161513;
   --bg-elev: #1b1a17;
   --bg-card: #1f1e1b;
@@ -13,13 +14,18 @@
   --eq-border: #2f2d28;
   --eq-accent: #736d63;
 
+  --ui-accent: #444039;
+  --ui-accent-hover: #524d45;
+  --ui-accent-soft: #2a2824;
+  --ui-accent-border: #5c574e;
+  --ui-accent-text: #f0ede6;
+
   --border: #2c2a26;
   --border-strong: #3e3b35;
   --text: #e7e4dc;
   --text-muted: #a6a095;
   --text-dim: #7d776d;
 
-  /* Matte academic signal colors (reserved for plots & curves) */
   --blue: #6ba3d6;
   --blue-soft: rgba(107, 163, 214, 0.11);
   --amber: #d4a14c;
@@ -37,6 +43,201 @@
   --shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
   --radius: 14px;
   --radius-sm: 9px;
+}
+
+[data-theme="ruby"] {
+  /* Yakut Koyu — Sıcak bordo-kömür zemin + zarif yakut vurgular */
+  --bg: #161113;
+  --bg-elev: #1c1518;
+  --bg-card: #21191d;
+  --bg-soft: #2b2025;
+  --eq-bg: #1a1417;
+  --eq-border: #36272e;
+  --eq-accent: #b84a62;
+
+  --ui-accent: #a63d55;
+  --ui-accent-hover: #bc4963;
+  --ui-accent-soft: rgba(184, 74, 98, 0.16);
+  --ui-accent-border: rgba(201, 90, 114, 0.48);
+  --ui-accent-text: #fdf2f4;
+
+  --border: #32242a;
+  --border-strong: #47333c;
+  --text: #f0e6e9;
+  --text-muted: #b39da4;
+  --text-dim: #867178;
+
+  --blue: #70a7db;
+  --blue-soft: rgba(112, 167, 219, 0.12);
+  --amber: #dfa754;
+  --amber-soft: rgba(223, 167, 84, 0.12);
+  --green: #64b894;
+  --green-soft: rgba(100, 184, 148, 0.12);
+  --pink: #df82ab;
+  --pink-soft: rgba(223, 130, 171, 0.12);
+  --purple: #b193de;
+  --red: #d96478;
+
+  --canvas-bg: #191316;
+  --grid-line: rgba(240, 230, 233, 0.08);
+  --axis-line: rgba(240, 230, 233, 0.38);
+  --shadow: 0 2px 6px rgba(0, 0, 0, 0.30);
+}
+
+[data-theme="obsidian"] {
+  /* Obsidian — Klasik Obsidian koyu not defteri + mat lavanta vurgu */
+  --bg: #1e1e1e;
+  --bg-elev: #232323;
+  --bg-card: #262626;
+  --bg-soft: #2f2f2f;
+  --eq-bg: #202020;
+  --eq-border: #363636;
+  --eq-accent: #8b6cef;
+
+  --ui-accent: #7a5ce0;
+  --ui-accent-hover: #8b6cef;
+  --ui-accent-soft: rgba(139, 108, 239, 0.15);
+  --ui-accent-border: rgba(155, 128, 244, 0.45);
+  --ui-accent-text: #f5f3ff;
+
+  --border: #333333;
+  --border-strong: #464646;
+  --text: #dcddde;
+  --text-muted: #9e9e9e;
+  --text-dim: #757575;
+
+  --blue: #6aa9e0;
+  --blue-soft: rgba(106, 169, 224, 0.12);
+  --amber: #e0ad57;
+  --amber-soft: rgba(224, 173, 87, 0.12);
+  --green: #61b88f;
+  --green-soft: rgba(97, 184, 143, 0.12);
+  --pink: #d87fa8;
+  --pink-soft: rgba(216, 127, 168, 0.12);
+  --purple: #a58cf0;
+  --red: #dc707b;
+
+  --canvas-bg: #1b1b1b;
+  --grid-line: rgba(220, 221, 222, 0.075);
+  --axis-line: rgba(220, 221, 222, 0.36);
+  --shadow: 0 2px 6px rgba(0, 0, 0, 0.30);
+}
+
+[data-theme="vscode"] {
+  /* VS Code Dark+ — Klasik editör antrasit + sakin VS Code mavisi */
+  --bg: #181818;
+  --bg-elev: #1f1f1f;
+  --bg-card: #222222;
+  --bg-soft: #2a2d2e;
+  --eq-bg: #1b1b1b;
+  --eq-border: #333333;
+  --eq-accent: #3794ff;
+
+  --ui-accent: #0078d4;
+  --ui-accent-hover: #1a86d8;
+  --ui-accent-soft: rgba(55, 148, 255, 0.14);
+  --ui-accent-border: rgba(55, 148, 255, 0.45);
+  --ui-accent-text: #ffffff;
+
+  --border: #2e2e2e;
+  --border-strong: #424242;
+  --text: #d4d4d4;
+  --text-muted: #9a9a9a;
+  --text-dim: #737373;
+
+  --blue: #569cd6;
+  --blue-soft: rgba(86, 156, 214, 0.13);
+  --amber: #dcdcaa;
+  --amber-soft: rgba(220, 220, 170, 0.12);
+  --green: #4ec9b0;
+  --green-soft: rgba(78, 201, 176, 0.12);
+  --pink: #c586c0;
+  --pink-soft: rgba(197, 134, 192, 0.12);
+  --purple: #9cdcfe;
+  --red: #f16c6c;
+
+  --canvas-bg: #1a1a1a;
+  --grid-line: rgba(212, 212, 212, 0.08);
+  --axis-line: rgba(212, 212, 212, 0.38);
+  --shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+}
+
+[data-theme="catppuccin"] {
+  /* Catppuccin Mocha — Yumuşak pastel-mat geliştirici paleti */
+  --bg: #1e1e2e;
+  --bg-elev: #232334;
+  --bg-card: #262638;
+  --bg-soft: #313244;
+  --eq-bg: #1b1b29;
+  --eq-border: #3b3d54;
+  --eq-accent: #b492e8;
+
+  --ui-accent: #8c6fd1;
+  --ui-accent-hover: #9e82e0;
+  --ui-accent-soft: rgba(180, 146, 232, 0.15);
+  --ui-accent-border: rgba(180, 146, 232, 0.45);
+  --ui-accent-text: #f5f0ff;
+
+  --border: #36384d;
+  --border-strong: #4a4d68;
+  --text: #cdd6f4;
+  --text-muted: #a6adc8;
+  --text-dim: #7f849c;
+
+  --blue: #89b4fa;
+  --blue-soft: rgba(137, 180, 250, 0.13);
+  --amber: #f9e2af;
+  --amber-soft: rgba(249, 226, 175, 0.12);
+  --green: #a6e3a1;
+  --green-soft: rgba(166, 227, 161, 0.12);
+  --pink: #f5c2e7;
+  --pink-soft: rgba(245, 194, 231, 0.12);
+  --purple: #cba6f7;
+  --red: #f38ba8;
+
+  --canvas-bg: #1b1b2a;
+  --grid-line: rgba(205, 214, 244, 0.08);
+  --axis-line: rgba(205, 214, 244, 0.38);
+  --shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+}
+
+[data-theme="nord"] {
+  /* Nord — Ferah İskandinav kutup grisi + buzul mavisi */
+  --bg: #242933;
+  --bg-elev: #2a303c;
+  --bg-card: #2e3440;
+  --bg-soft: #3b4252;
+  --eq-bg: #262c36;
+  --eq-border: #434c5e;
+  --eq-accent: #81a1c1;
+
+  --ui-accent: #5e81ac;
+  --ui-accent-hover: #6c90bc;
+  --ui-accent-soft: rgba(129, 161, 193, 0.16);
+  --ui-accent-border: rgba(136, 192, 208, 0.45);
+  --ui-accent-text: #eceff4;
+
+  --border: #3d4556;
+  --border-strong: #4c566a;
+  --text: #eceff4;
+  --text-muted: #b8c2d1;
+  --text-dim: #8a95a8;
+
+  --blue: #88c0d0;
+  --blue-soft: rgba(136, 192, 208, 0.14);
+  --amber: #ebcb8b;
+  --amber-soft: rgba(235, 203, 139, 0.13);
+  --green: #a3be8c;
+  --green-soft: rgba(163, 190, 140, 0.13);
+  --pink: #d08770;
+  --pink-soft: rgba(208, 135, 112, 0.13);
+  --purple: #b48ead;
+  --red: #bf616a;
+
+  --canvas-bg: #262b36;
+  --grid-line: rgba(236, 239, 244, 0.085);
+  --axis-line: rgba(236, 239, 244, 0.40);
+  --shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
 }
 
 [data-theme="light"] {
@@ -998,132 +1199,256 @@ kbd {
 }
 
 /* ==========================================================================
-   Dark Mode Neutral Chrome Overrides (Light theme remains 100% untouched)
-   Keeps controls, tabs, badges & cards calm so eyes focus on math & plots
+   Theme Switcher Popover Menu
    ========================================================================== */
-[data-theme="dark"] .brand-badge {
-  background: #2c2a26;
-  border: 1px solid #45413a;
+.theme-picker {
+  position: relative;
+}
+
+.theme-trigger {
+  gap: 8px;
+}
+
+.theme-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.t-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1px solid rgba(128, 128, 128, 0.35);
+}
+
+.theme-caret {
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  margin-left: 1px;
+}
+
+.theme-menu {
+  display: none;
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  width: 248px;
+  padding: 6px;
+  border-radius: 12px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.26);
+  z-index: 80;
+}
+
+.theme-menu.open {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.theme-menu-section {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-dim);
+  padding: 6px 10px 4px;
+}
+
+.theme-menu-sep {
+  height: 1px;
+  background: var(--border);
+  margin: 4px 6px;
+}
+
+.theme-opt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.theme-opt:hover {
+  background: var(--bg-soft);
+}
+
+.theme-opt.active {
+  background: var(--bg-soft);
+  border-color: var(--border-strong);
+}
+
+.theme-opt-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.theme-opt-name {
+  display: block;
+  font-size: 0.87rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.theme-opt-desc {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  line-height: 1.25;
+}
+
+.theme-opt-check {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--eq-accent);
+  flex-shrink: 0;
+  opacity: 0;
+}
+
+.theme-opt.active .theme-opt-check {
+  opacity: 1;
+}
+
+/* ==========================================================================
+   Dark Mode Chrome Overrides (Light theme remains 100% untouched)
+   Applies calm, non-glowy styling across all dark themes via CSS variables
+   ========================================================================== */
+[data-mode="dark"] .brand-badge {
+  background: var(--ui-accent);
+  border: 1px solid var(--ui-accent-border);
+  color: var(--ui-accent-text);
+}
+
+[data-mode="dark"] .nav-tab.active {
+  background: var(--ui-accent-soft);
+  border-color: var(--ui-accent-border);
   color: var(--text);
 }
 
-[data-theme="dark"] .nav-tab.active {
-  background: #2b2925;
-  border-color: #4a463f;
-  color: var(--text);
-}
-
-[data-theme="dark"] .tab-num {
-  background: #2a2824;
+[data-mode="dark"] .tab-num {
+  background: var(--bg-soft);
   color: var(--text-muted);
 }
 
-[data-theme="dark"] .nav-tab.active .tab-num {
-  background: #3d3a34;
-  color: var(--text);
+[data-mode="dark"] .nav-tab.active .tab-num {
+  background: var(--ui-accent);
+  color: var(--ui-accent-text);
 }
 
-[data-theme="dark"] .pill-l10,
-[data-theme="dark"] .pill-adv {
-  background: #2c2a26;
+[data-mode="dark"] .pill-l10,
+[data-mode="dark"] .pill-adv {
+  background: var(--bg-soft);
   color: var(--text-muted);
-  border: 1px solid #3c3933;
+  border: 1px solid var(--border-strong);
 }
 
-[data-theme="dark"] .btn:hover,
-[data-theme="dark"] .btn-icon:hover {
-  border-color: #5c574e;
-  background: #2f2d29;
+[data-mode="dark"] .btn:hover,
+[data-mode="dark"] .btn-icon:hover {
+  border-color: var(--ui-accent-border);
+  background: var(--bg-soft);
 }
 
-[data-theme="dark"] .btn-primary {
-  background: #37342e;
-  border-color: #544f47;
-  color: #f0ede6;
+[data-mode="dark"] .btn-primary {
+  background: var(--ui-accent);
+  border-color: var(--ui-accent-border);
+  color: var(--ui-accent-text);
 }
 
-[data-theme="dark"] .btn-primary:hover {
-  background: #444039;
-  border-color: #666056;
+[data-mode="dark"] .btn-primary:hover {
+  background: var(--ui-accent-hover);
 }
 
-[data-theme="dark"] .seg-btn.active {
-  background: #3a3731;
-  color: #f2efe8;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+[data-mode="dark"] .seg-btn.active {
+  background: var(--ui-accent);
+  color: var(--ui-accent-text);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
 }
 
-[data-theme="dark"] .badge-val {
-  background: #262420;
-  border: 1px solid #35322d;
+[data-mode="dark"] .badge-val {
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
   color: var(--text);
 }
 
-[data-theme="dark"] .control-row .val,
-[data-theme="dark"] .harm-k {
+[data-mode="dark"] .control-row .val,
+[data-mode="dark"] .harm-k {
   color: var(--text);
 }
 
-[data-theme="dark"] .chip:hover,
-[data-theme="dark"] .comp-chip:hover {
-  border-color: #5c574e;
-  background: #2b2925;
+[data-mode="dark"] .chip:hover,
+[data-mode="dark"] .comp-chip:hover {
+  border-color: var(--ui-accent-border);
+  background: var(--ui-accent-soft);
   color: var(--text);
 }
 
-[data-theme="dark"] .chip.active-chip {
-  background: #2f2d28;
-  border-color: #5a554c;
+[data-mode="dark"] .chip.active-chip {
+  background: var(--ui-accent-soft);
+  border-color: var(--ui-accent-border);
   color: var(--text);
 }
 
-[data-theme="dark"] .ex-card.active {
-  background: #292723;
-  border-color: #696359;
+[data-mode="dark"] .ex-card.active {
+  background: var(--ui-accent-soft);
+  border-color: var(--ui-accent-border);
 }
 
-[data-theme="dark"] .ex-card.active .ex-num {
+[data-mode="dark"] .ex-card.active .ex-num {
   color: var(--text);
 }
 
-[data-theme="dark"] .ex-card.ex-custom {
-  border-color: #524c42;
+[data-mode="dark"] .ex-card.ex-custom {
+  border-color: var(--border-strong);
 }
 
-[data-theme="dark"] .ex-card.ex-custom .ex-num {
+[data-mode="dark"] .ex-card.ex-custom .ex-num {
   color: var(--amber);
 }
 
-[data-theme="dark"] .info-banner,
-[data-theme="dark"] .toolbar-3d.helix-bar {
-  border-left-color: #59544b;
+[data-mode="dark"] .info-banner,
+[data-mode="dark"] .toolbar-3d.helix-bar {
+  border-left-color: var(--eq-accent);
 }
 
-[data-theme="dark"] .border-blue {
-  border-top-color: rgba(107, 163, 214, 0.48);
+[data-mode="dark"] .border-blue {
+  border-top-color: rgba(112, 167, 219, 0.48);
 }
 
-[data-theme="dark"] .border-amber {
+[data-mode="dark"] .border-amber {
   border-top-color: rgba(212, 161, 76, 0.48);
 }
 
-[data-theme="dark"] input[type="range"],
-[data-theme="dark"] .chk input {
-  accent-color: #9e978b;
+[data-mode="dark"] input[type="range"],
+[data-mode="dark"] .chk input {
+  accent-color: var(--eq-accent);
 }
 
-[data-theme="dark"] .text-input:focus {
-  border-color: #706a60;
-  box-shadow: 0 0 0 2px rgba(231, 228, 220, 0.08);
+[data-mode="dark"] .text-input:focus {
+  border-color: var(--ui-accent-border);
+  box-shadow: 0 0 0 2px var(--ui-accent-soft);
 }
 
-[data-theme="dark"] .data-table tbody tr.selected-row {
-  background: #2b2925;
+[data-mode="dark"] .data-table tbody tr.selected-row {
+  background: var(--ui-accent-soft);
 }
 
-[data-theme="dark"] .error-box {
-  background: rgba(212, 114, 124, 0.10);
-  border-color: rgba(212, 114, 124, 0.45);
+[data-mode="dark"] .error-box {
+  background: rgba(212, 114, 124, 0.12);
+  border-color: rgba(212, 114, 124, 0.48);
 }
 
 @media (max-width: 1080px) {
