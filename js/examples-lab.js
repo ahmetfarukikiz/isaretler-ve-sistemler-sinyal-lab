@@ -460,10 +460,6 @@
           wLim: Math.max(p.w1, p.w2) + 2, valLim: Math.max(PI * 1.45, Math.max(p.A1, p.A2) * PI * 1.4),
           impulses,
           evalReal: (t) => evalCos(t) + evalSin(t),
-          extraTimeCurves: [
-            { fn: evalCos, color: c.blue + '88' },
-            { fn: evalSin, color: c.red + '88' }
-          ],
           timeMeta: `EBOB ω₀ = ${w0} rad/sn`,
           specMeta: `k=±${p.w1 / w0} (Re), l=±${p.w2 / w0} (Im)`,
           caption3d: `Arka <strong>Re duvarında</strong> yalnızca mavi ${texInline('\\cos(' + p.w1 + 't)')} izdüşümleri, alt <strong>Im tabanında</strong> yalnızca kırmızı ${texInline('\\sin(' + p.w2 + 't)')} izdüşümleri görünür.`
@@ -623,11 +619,6 @@
           wFormat: (v) => v === 0 ? '0' : `${Math.round(v / PI)}π`,
           impulses,
           evalReal: (t) => p.a0 + c1(t) + c2(t) + c4(t),
-          extraTimeCurves: [
-            { fn: c1, color: c.red + '77' },
-            { fn: c2, color: c.green + '77' },
-            { fn: c4, color: c.blue + '77' }
-          ],
           timeMeta: `T₀ = 1 sn, ω₀ = 2π rad/sn`,
           specMeta: `k = 0, ±1, ±2, ±4`,
           caption3d: `Tüm katsayılar reelken spektrum arka Re duvarındadır. ${texInline('\\angle a_4')} fazını değiştirdiğinizde ${texInline('\\pm 8\\pi')} vektörleri 3D uzayda döner.`
@@ -1019,6 +1010,7 @@
   ];
 
   let activeId = 1;
+  let show2dComponents = true;
   const paramStore = {};
   EXAMPLES.forEach((ex) => { paramStore[ex.id] = { ...ex.defaults }; });
 
@@ -1155,6 +1147,10 @@
         xLabel: 't (sn)', yLabel: 'x(t)'
       });
 
+      const comps2d = !data.isImpulseTrainTime ? buildHelixComponents(data.impulses, data, c) : [];
+      const comp2dWrap = document.getElementById('ex2dCompWrap');
+      if (comp2dWrap) comp2dWrap.style.display = comps2d.length >= 2 ? 'inline-flex' : 'none';
+
       if (data.isImpulseTrainTime) {
         const tItems = [];
         const nImp = Math.ceil((data.tMax - data.tMin) / data.T) + 1;
@@ -1167,9 +1163,14 @@
         plotImpulses(tc.ctx, tg.mapX, tg.mapY, tItems, { dotsOnly: true });
         if (data.showSum) plotCurve(tc.ctx, tg.mapX, tg.mapY, data.tMin, data.tMax, data.evalReal, c.amber, 1.9, 520);
       } else {
-        if (data.evalRef) plotCurve(tc.ctx, tg.mapX, tg.mapY, data.tMin, data.tMax, data.evalRef, c.muted, 1.5, 420, [4, 3]);
-        if (data.extraTimeCurves) {
-          for (const ec of data.extraTimeCurves) plotCurve(tc.ctx, tg.mapX, tg.mapY, data.tMin, data.tMax, ec.fn, ec.color, 1.4, 360, [4, 3]);
+        const hasDcComp = show2dComponents && comps2d.some((cp) => cp.key === 'dc');
+        if (data.evalRef && !(activeId === 5 && hasDcComp)) {
+          plotCurve(tc.ctx, tg.mapX, tg.mapY, data.tMin, data.tMax, data.evalRef, c.muted, 1.5, 420, [4, 3]);
+        }
+        if (show2dComponents && comps2d.length >= 2) {
+          for (const cp of comps2d) {
+            plotCurve(tc.ctx, tg.mapX, tg.mapY, data.tMin, data.tMax, cp.evalRe, cp.color + 'cc', 1.6, 380, [5, 4]);
+          }
         }
         plotCurve(tc.ctx, tg.mapX, tg.mapY, data.tMin, data.tMax, data.evalReal, activeId === 8 ? c.red : c.blue, 2.5, 520);
       }
@@ -1393,6 +1394,11 @@
         document.querySelectorAll('[data-ex3d-cam]').forEach((x) => x.classList.toggle('active-chip', x === btn));
         Viz3D.animateCameraTo(state3d.cam, btn.dataset.ex3dCam, render3DOnly);
       });
+    });
+
+    document.getElementById('ex2dShowComp').addEventListener('change', (e) => {
+      show2dComponents = e.target.checked;
+      render();
     });
 
     document.getElementById('ex3dProj').addEventListener('change', (e) => {
