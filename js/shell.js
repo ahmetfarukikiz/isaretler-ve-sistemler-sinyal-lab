@@ -21,13 +21,20 @@
   // BSM307 Course & Studio Catalog (lecture-order multi-page TOC)
   const COURSE_SECTIONS = [
     {
-      section: 'Etkileşimli Stüdyo',
+      section: 'Stüdyo & Hızlı Özet',
       items: [
         {
           id: 'studio',
           code: 'LAB',
           title: 'Sinyal & Fourier Stüdyosu',
           href: 'index.html',
+          ready: true
+        },
+        {
+          id: 'formulas',
+          code: 'ÖZT',
+          title: 'Formül Kağıdı (Hızlı Özet)',
+          href: 'formulas.html',
           ready: true
         }
       ]
@@ -40,8 +47,7 @@
           code: 'L01–03',
           title: 'İşaretler, Sistemler ve Konvolüsyon',
           href: 'signals-conv.html',
-          ready: false,
-          phase: 'Faz B'
+          ready: true
         },
         {
           id: 'unit-2',

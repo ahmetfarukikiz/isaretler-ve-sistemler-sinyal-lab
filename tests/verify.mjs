@@ -66,27 +66,37 @@ for (const file of jsFiles) {
 }
 
 // ============================================================================
-// 2. HTML Varlık & DOM ID Tutarlılığı
+// 2. HTML Varlık & DOM ID Tutarlılığı (Tüm HTML Sayfaları)
 // ============================================================================
 section('2. HTML Varlık & DOM ID Tutarlılığı');
-const indexHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+const htmlFiles = fs.readdirSync(ROOT).filter((f) => f.endsWith('.html')).sort();
+const htmlContents = htmlFiles.map((f) => ({ name: f, src: fs.readFileSync(path.join(ROOT, f), 'utf8') }));
+const indexHtml = htmlContents.find((h) => h.name === 'index.html').src;
 
 // Yerel <script src="..."> ve <link href="..."> dosyaları mevcut mu?
 const assetRegex = /<(?:script|link)\b[^>]*\b(?:src|href)="([^"]+)"/g;
-let assetMatch;
-while ((assetMatch = assetRegex.exec(indexHtml)) !== null) {
-  const ref = assetMatch[1];
-  if (/^https?:\/\//i.test(ref)) continue;
-  const target = path.join(ROOT, ref);
-  assert(fs.existsSync(target), `Yerel varlık mevcut: ${ref}`);
+const checkedAssets = new Set();
+for (const hf of htmlContents) {
+  let assetMatch;
+  while ((assetMatch = assetRegex.exec(hf.src)) !== null) {
+    const ref = assetMatch[1];
+    if (/^https?:\/\//i.test(ref)) continue;
+    const key = `${hf.name}:${ref}`;
+    if (checkedAssets.has(key)) continue;
+    checkedAssets.add(key);
+    const target = path.join(ROOT, ref);
+    assert(fs.existsSync(target), `Yerel varlık mevcut (${hf.name}): ${ref}`);
+  }
 }
 
 // HTML ve JS içinde oluşturulan tüm ID'leri topla
 const definedIds = new Set();
 const idDefRegex = /\bid\s*=\s*["']([A-Za-z0-9_-]+)["']/g;
 let m;
-while ((m = idDefRegex.exec(indexHtml)) !== null) {
-  definedIds.add(m[1]);
+for (const hf of htmlContents) {
+  while ((m = idDefRegex.exec(hf.src)) !== null) {
+    definedIds.add(m[1]);
+  }
 }
 for (const file of jsFiles) {
   const src = fs.readFileSync(path.join(jsDir, file), 'utf8');
@@ -163,22 +173,24 @@ sandbox.katex.renderToString = (expr, opts = {}) => {
   }
 };
 
-// Statik HTML data-tex ve data-tex-block özniteliklerini doğrula
+// Statik HTML data-tex ve data-tex-block özniteliklerini doğrula (tüm HTML sayfaları)
 const staticTexRegex = /\bdata-tex(-block)?="([^"]+)"/g;
 let staticTexCount = 0;
 let staticTexFail = 0;
-while ((m = staticTexRegex.exec(indexHtml)) !== null) {
-  staticTexCount++;
-  const isBlock = Boolean(m[1]);
-  const expr = m[2];
-  try {
-    origRenderToString(expr, { displayMode: isBlock, throwOnError: true, strict: 'ignore' });
-  } catch (err) {
-    staticTexFail++;
-    fail(`Statik HTML KaTeX hatası (${expr}): ${err.message}`);
+for (const hf of htmlContents) {
+  while ((m = staticTexRegex.exec(hf.src)) !== null) {
+    staticTexCount++;
+    const isBlock = Boolean(m[1]);
+    const expr = m[2];
+    try {
+      origRenderToString(expr, { displayMode: isBlock, throwOnError: true, strict: 'ignore' });
+    } catch (err) {
+      staticTexFail++;
+      fail(`Statik HTML KaTeX hatası (${hf.name}: ${expr}): ${err.message}`);
+    }
   }
 }
-assert(staticTexCount > 0 && staticTexFail === 0, `${staticTexCount} adet statik HTML KaTeX formülü doğrulandı`);
+assert(staticTexCount > 0 && staticTexFail === 0, `${staticTexCount} adet statik HTML KaTeX formülü doğrulandı (${htmlFiles.join(', ')})`);
 
 vm.runInContext(mathSrc, sandbox, { filename: 'js/math-engine.js' });
 vm.runInContext(shellSrc, sandbox, { filename: 'js/shell.js' });
@@ -190,6 +202,10 @@ const patchedExamplesSrc = examplesSrc.replace(
   'SL.ExamplesLab = { init, render, EXAMPLES, buildHelixComponents, makeAnalyticFromImpulses };'
 );
 vm.runInContext(patchedExamplesSrc, sandbox, { filename: 'js/examples-lab.js' });
+const signalsConvSrc = fs.readFileSync(path.join(jsDir, 'signals-conv-lab.js'), 'utf8');
+vm.runInContext(signalsConvSrc, sandbox, { filename: 'js/signals-conv-lab.js' });
+const formulasPageSrc = fs.readFileSync(path.join(jsDir, 'formulas-page.js'), 'utf8');
+vm.runInContext(formulasPageSrc, sandbox, { filename: 'js/formulas-page.js' });
 
 const SL = sandbox.SinyalLab;
 const { fmtFrac, texFrac, fmtPiFrac, texPiFrac, texComplexFrac } = SL.Math;
@@ -427,8 +443,13 @@ assert(
 section('7. Ortak Shell & Çalışma Notu Motoru Doğrulaması');
 assert(SL.Shell && SL.Shell.THEMES.length === 9, `9 tema tanımlı (gelen: ${SL.Shell?.THEMES?.length})`);
 assert(
-  SL.Shell.COURSE_SECTIONS.length === 3 && SL.Shell.COURSE_SECTIONS.flatMap((s) => s.items).length === 8,
-  'İçindekiler kataloğu (Stüdyo + 7 Ders Ünitesi) eksiksiz'
+  SL.Shell.COURSE_SECTIONS.length === 3 && SL.Shell.COURSE_SECTIONS.flatMap((s) => s.items).length === 9,
+  'İçindekiler kataloğu (Stüdyo + Formül Kağıdı + 7 Ders Ünitesi) eksiksiz'
+);
+const formulasHtml = SL.FormulasPage.renderFormulasHtml();
+assert(
+  formulasHtml.includes('formula-sheet-grid') && formulasHtml.includes('katex'),
+  'Formül Kağıdı (formulas.html) katı KaTeX ile eksiksiz üretiliyor'
 );
 const sampleFormulasHtml = SL.Notes.renderKeyFormulas([
   { tag: 'Z-DÖNÜŞÜMÜ', tex: 'X(z) = \\sum_{n=-\\infty}^{\\infty} x[n]\\,z^{-n}', sub: 'ROC: yakınsama bölgesi' }
@@ -439,9 +460,56 @@ assert(
 );
 
 // ============================================================================
-// 8. Kritik Geçmiş Hata & Arayüz Temizliği Regresyon Korumaları
+// 8. Ünite 1 (L01–L03) Konvolüsyon Doğruluğu & Katı KaTeX Testleri
 // ============================================================================
-section('8. Geçmiş Hata & Arayüz Temizliği Regresyon Korumaları');
+section('8. Ünite 1 (L01–L03) Konvolüsyon & Katı KaTeX Doğrulaması');
+const u1 = SL.SignalsConvLab;
+const u1ErrBefore = strictKatexErrors.length;
+const u1NotesHtml = u1.renderNotesHtml();
+assert(u1NotesHtml.includes('key-formula') && u1NotesHtml.includes('katex'), 'Ünite 1 Çalışma Notu kırmızı oklu KaTeX formüllerini üretiyor');
+
+for (const [key, sys] of Object.entries(u1.SYSTEMS)) {
+  SL.Math.texBlock(sys.eqTex);
+  sys.props(sys.param ? sys.param.def : 0);
+}
+for (const q of u1.PROBLEMS) {
+  if (q.promptTex) SL.Math.texBlock(q.promptTex);
+  for (const st of q.steps) {
+    if (st.tex) SL.Math.texBlock(st.tex);
+  }
+}
+for (const [key, p] of Object.entries(u1.CONV_PRESETS)) {
+  const a = p.defaultAlpha ?? 0.5;
+  SL.Math.texBlock(p.defTex(a));
+  SL.Math.texBlock(p.analyticTex(a));
+  if (key === 'custom') continue;
+  const xFn = p.xFn(a);
+  const hFn = p.hFn(a);
+  const exactFn = p.exactFn(a);
+  let maxErr = 0;
+  for (let n = p.nRange[0]; n <= p.nRange[1]; n++) {
+    const numY = u1.computeDiscreteConv(xFn, hFn, n, p.kSum[0], p.kSum[1]);
+    maxErr = Math.max(maxErr, Math.abs(numY - exactFn(n)));
+  }
+  assert(maxErr < 1e-9, `Konvolüsyon sayısal-analitik eşleşme (${key}): maxErr=${maxErr.toExponential(1)}`);
+}
+
+const seqOk = u1.parseSeqText('1/2, 2, -3/4');
+assert(!seqOk.error && seqOk.arr.length === 3 && Math.abs(seqOk.arr[0] - 0.5) < 1e-9, 'parseSeqText kesirli dizi okuyor');
+assert(Boolean(u1.parseSeqText('1/0, 2').error), 'parseSeqText sıfıra bölmeyi reddediyor');
+
+const u1ErrCount = strictKatexErrors.length - u1ErrBefore;
+assert(
+  u1ErrCount === 0,
+  u1ErrCount === 0
+    ? 'Ünite 1 (Çalışma Notu, Sistemler, Konvolüsyon, Slayt/Ara Sınav Soruları) katı KaTeX testinden geçti'
+    : `Ünite 1 KaTeX hataları: ${strictKatexErrors.slice(u1ErrBefore).join(' | ')}`
+);
+
+// ============================================================================
+// 9. Kritik Geçmiş Hata & Arayüz Temizliği Regresyon Korumaları
+// ============================================================================
+section('9. Geçmiş Hata & Arayüz Temizliği Regresyon Korumaları');
 assert(
   mathSrc.includes('canvas.dataset.cssHeight') && mathSrc.includes('canvas.style.height'),
   'HiDPI canvas setupCanvas() dataset.cssHeight koruması yerinde'
@@ -453,7 +521,7 @@ assert(
 // Dekoratif emojiler yasak; oynat/duraklat/sıfırla gibi işlevsel simgeler (▶ ⏸ ↺ ⏭ ↗) serbest
 const decorativeEmojiRe = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]/gu;
 const emojiHits = [];
-for (const rel of ['index.html', ...jsFiles.map((f) => `js/${f}`)]) {
+for (const rel of [...htmlFiles, ...jsFiles.map((f) => `js/${f}`)]) {
   const txt = fs.readFileSync(path.join(ROOT, rel), 'utf8');
   const found = txt.match(decorativeEmojiRe);
   if (found) emojiHits.push(`${rel}: ${[...new Set(found)].join(' ')}`);
