@@ -1153,19 +1153,89 @@ input[type="range"] { accent-color: var(--blue); cursor: pointer; height: 5px; }
 }
 
 .notes-doc .eq-block {
-  overflow-x: visible;
+  overflow: visible;
   padding: 14px 18px;
 }
 
 .notes-doc .math-display {
-  overflow-x: visible;
+  overflow: visible;
   padding: 4px 0;
 }
 
 .notes-doc .katex-display {
+  overflow: visible;
+  padding: 2px 0;
+}
+
+.notes-doc .table-wrap {
   overflow-x: auto;
   overflow-y: hidden;
-  padding: 2px 0;
+}
+
+.notes-doc .data-table th {
+  white-space: nowrap;
+}
+
+.notes-doc .data-table td {
+  vertical-align: top;
+  line-height: 1.62;
+}
+
+.notes-doc .data-table td:first-child {
+  white-space: nowrap;
+  min-width: 170px;
+}
+
+.table-rationales {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.9rem;
+  line-height: 1.66;
+  color: var(--text-muted);
+}
+
+.table-rationales .rat-item strong {
+  color: var(--text);
+}
+
+/* Compact Formula Sheet (formulas.html) */
+.formula-sheet-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.formula-sheet-grid .formula-card {
+  padding: 15px 18px;
+}
+
+.formula-sheet-grid .formula-card.full-span {
+  grid-column: 1 / -1;
+}
+
+.formula-sheet-grid .math-display {
+  min-height: 44px;
+  overflow: visible;
+}
+
+.formula-sheet-grid .katex-display {
+  overflow: visible;
+  margin: 0.1em 0;
+}
+
+.formula-sheet-grid .formula-sub {
+  margin-top: 6px;
+  font-size: 0.85rem;
+}
+
+@media (max-width: 980px) {
+  .formula-sheet-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .note-rationale {
@@ -1739,15 +1809,6 @@ kbd {
   font-size: 0.94rem;
   line-height: 1.72;
   color: var(--text-muted);
-}
-
-.notes-doc .data-table td {
-  vertical-align: top;
-  line-height: 1.62;
-}
-
-.notes-doc .data-table td:last-child {
-  min-width: 280px;
 }
 
 .exam-q-list {

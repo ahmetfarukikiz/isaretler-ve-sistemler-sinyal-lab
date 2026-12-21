@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BSM307 Formül Kağıdı — Temel Sınav Formülleri Özeti</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="vendor/katex/katex.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-page="formulas">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">BSM307</div>
+      <div class="brand-text">
+        <h1>Formül Kağıdı — Temel Sınav Formülleri</h1>
+        <p>Sadece kritik denklemler, koşullar ve seri toplamları (hızlı tekrar)</p>
+      </div>
+    </div>
+
+    <nav class="main-nav" aria-label="Hızlı Geçiş">
+      <a class="nav-tab" href="signals-conv.html" style="text-decoration:none;">
+        <span>← Ünite 1 (L01–03)</span>
+      </a>
+      <a class="nav-tab" href="index.html" style="text-decoration:none;">
+        <span>Sinyal &amp; Fourier Stüdyosu</span>
+      </a>
+    </nav>
+
+    <div class="topbar-actions">
+      <div class="theme-picker" id="themePicker">
+        <button id="themeMenuBtn" class="btn-icon theme-trigger" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Tema Seç">
+          <span class="theme-dots" id="themeTriggerDots">
+            <i class="t-dot" style="background:#f6f8fb;border-color:#cbd5e1"></i>
+            <i class="t-dot" style="background:#0284c7"></i>
+          </span>
+          <span id="themeLabel">Aydınlık</span>
+          <span class="theme-caret" aria-hidden="true">▾</span>
+        </button>
+        <div id="themeMenu" class="theme-menu" role="menu" aria-label="Tema Listesi"></div>
+      </div>
+      <button id="drawerToggleBtn" class="btn-icon drawer-toggle-btn" type="button" aria-expanded="false" aria-controls="courseDrawer" title="Ders İçindekiler Paneli (M)">
+        <span aria-hidden="true">≡</span>
+        <span>İçindekiler</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="app-shell" id="appShell">
+    <div class="page-main">
+      <main class="container">
+        <div class="panel-header">
+          <div>
+            <h2>BSM307 Temel Formül Kağıdı</h2>
+            <p class="subtitle">
+              Uzun açıklamalar olmadan yalnızca sınavda doğrudan kullanılan formüller, yakınsama şartları ve geometrik seri toplamları. Yeni üniteler eklendikçe burası otomatik güncellenir.
+            </p>
+          </div>
+          <div class="action-group">
+            <button type="button" class="btn small" id="formulaPrintBtn">Yazdır / PDF</button>
+          </div>
+        </div>
+
+        <div id="formulasRoot" class="notes-doc"></div>
+      </main>
+
+      <footer class="footer">
+        <span>BSM307 İşaretler ve Sistemler — Formül Kağıdı (Dr. Seçkin Arı müfredatı)</span>
+        <span class="hint">Kısayol: <kbd>M</kbd> İçindekiler</span>
+      </footer>
+    </div>
+    <aside id="courseDrawer" class="course-drawer" aria-label="Ders İçindekiler Paneli" aria-hidden="true"></aside>
+  </div>
+
+  <script defer src="vendor/katex/katex.min.js"></script>
+  <script defer src="js/math-engine.js"></script>
+  <script defer src="js/shell.js"></script>
+  <script defer src="js/notes-renderer.js"></script>
+  <script defer src="js/formulas-page.js"></script>
+</body>
+</html>

@@ -137,71 +137,93 @@
     ]);
     html += '</section>';
 
-    // Section 5: Summary Comparison Tables with Expanded Justifications
+    // Section 5: Summary Comparison Tables with Clean Columns + Expanded Rationales Underneath
     html += '<section id="u1-tablolar" class="notes-section">';
     html += '<h3 class="notes-section-title">5. Özet Karşılaştırma Tabloları ve Ayrıntılı Gerekçeler</h3>';
     html += N.renderPropertyTable(
       'Slayt L02 — 6 Sistem Özelliği ve Örnek 1–18 Karşılaştırma Tablosu',
-      ['Sistem / Denklem', 'Hafızalı', 'Ters Çevrilebilir', 'Nedensel', 'Kararlı', 'Zamanla Değişmez', 'Doğrusal', 'Ayrıntılı Gerekçe'],
+      ['Sistem / Denklem', 'Hafızalı', 'Ters Çevrilebilir', 'Nedensel', 'Kararlı', 'Zamanla Değişmez', 'Doğrusal'],
       [
         [
-          '<strong>Sistem A</strong><br/>' + texInline('y[n] = 2x[n] + 3'),
+          '<strong>Sistem A:</strong> ' + texInline('y[n] = 2x[n] + 3'),
           '<span class="prop-badge no">Hafızasız</span>',
           '<span class="prop-badge yes">Evet</span>',
           '<span class="prop-badge yes">Evet</span>',
           '<span class="prop-badge yes">Evet</span>',
           '<span class="prop-badge yes">Evet</span>',
-          '<span class="prop-badge no">Hayır</span>',
-          'Yalnızca anlık ' + texInline('x[n]') + ' kullanır (hafızasız ve nedensel). Tersi ' + texInline('x[n]=(y[n]-3)/2') + ' tekildir. ' + texInline('|x[n]| \\le N \\implies |y[n]| \\le 2N+3') + ' (kararlı). Sabit ' + texInline('+3') + ' terimi yüzünden ' + texInline('T\\{0\\}=3 \\neq 0') + ' olduğundan <strong>doğrusal değildir</strong>.'
+          '<span class="prop-badge no">Hayır</span>'
         ],
         [
-          '<strong>Sistem B</strong><br/>' + texInline('y[n] = 6(x[n-3])^2'),
+          '<strong>Sistem B:</strong> ' + texInline('y[n] = 6(x[n-3])^2'),
           '<span class="prop-badge yes">Hafızalı</span>',
           '<span class="prop-badge no">Hayır</span>',
           '<span class="prop-badge yes">Evet</span>',
           '<span class="prop-badge yes">Evet</span>',
           '<span class="prop-badge yes">Evet</span>',
-          '<span class="prop-badge no">Hayır</span>',
-          'Geçmişteki ' + texInline('x[n-3]') + ' örneğini saklar (hafızalı, nedensel). Kare işlemi işareti yok eder: ' + texInline('x[n] = \\pm\\sqrt{y[n+3]/6}') + ' tekil değildir (ters çevrilemez) ve ' + texInline('(ax_1+bx_2)^2 \\neq ax_1^2+bx_2^2') + ' (doğrusal değil). Sınırlı girişe ' + texInline('6N^2') + ' sınırı kalır (kararlı).'
+          '<span class="prop-badge no">Hayır</span>'
         ],
         [
-          '<strong>Sistem C</strong><br/>' + texInline('y[n] = n^2 x[n+2]'),
+          '<strong>Sistem C:</strong> ' + texInline('y[n] = n^2 x[n+2]'),
           '<span class="prop-badge yes">Hafızalı</span>',
           '<span class="prop-badge no">Hayır</span>',
           '<span class="prop-badge no">Hayır</span>',
           '<span class="prop-badge no">Hayır</span>',
           '<span class="prop-badge no">Hayır</span>',
-          '<span class="prop-badge yes">Evet</span>',
-          'Gelecekteki ' + texInline('x[n+2]') + ' örneğine baktığı için nedensel değil ve hafızalıdır. ' + texInline('x[n]=y[n-2]/(n-2)^2') + ' ifadesi ' + texInline('n=2') + '\'de tanımsızdır. ' + texInline('x[n]=1') + ' için ' + texInline('y[n]=n^2 \\to \\infty') + ' (kararsız). Katsayı ' + texInline('n^2') + ' zamana bağlı olduğundan zamanla değişir ama süperpozisyonu koruduğu için <strong>doğrusaldır</strong>.'
+          '<span class="prop-badge yes">Evet</span>'
         ]
+      ],
+      [
+        {
+          label: 'Sistem A Gerekçesi (' + texInline('y[n]=2x[n]+3') + ')',
+          html: 'Yalnızca anlık ' + texInline('x[n]') + ' kullanır (hafızasız ve nedensel). Tersi ' + texInline('x[n]=(y[n]-3)/2') + ' tekildir. ' + texInline('|x[n]| \\le N \\implies |y[n]| \\le 2N+3') + ' olduğundan kararlıdır. Giriş kaydırıldığında çıkış aynı miktar kayar (zamanla değişmez). Ancak sabit ' + texInline('+3') + ' terimi yüzünden ' + texInline('T\\{0\\}=3 \\neq 0') + ' olduğu için <strong>doğrusal değildir</strong>.'
+        },
+        {
+          label: 'Sistem B Gerekçesi (' + texInline('y[n]=6(x[n-3])^2') + ')',
+          html: '3 adım önceki ' + texInline('x[n-3]') + ' değerini sakladığı için hafızalı ve nedenseldir. Kare alma işlemi işareti yok ettiğinden ' + texInline('x[n] = \\pm\\sqrt{y[n+3]/6}') + ' tekil değildir (ters çevrilemez) ve ' + texInline('(ax_1+bx_2)^2 \\neq a x_1^2 + b x_2^2') + ' (doğrusal değildir). Sınırlı girişte ' + texInline('|y[n]| \\le 6N^2') + ' kaldığı için kararlı ve katsayılar sabit olduğundan zamanla değişmezdir.'
+        },
+        {
+          label: 'Sistem C Gerekçesi (' + texInline('y[n]=n^2 x[n+2]') + ')',
+          html: 'Gelecekteki ' + texInline('x[n+2]') + ' örneğine ihtiyaç duyduğu için nedensel değil ve hafızalıdır. Ters formülü ' + texInline('x[n]=y[n-2]/(n-2)^2') + ' ifadesi ' + texInline('n=2') + ' noktasında sıfıra bölme hatası verir (ters çevrilemez). Sınırlı ' + texInline('x[n]=1') + ' girişi için ' + texInline('y[n]=n^2 \\to \\infty') + ' olduğundan kararsızdır. Dış katsayı ' + texInline('n^2') + ' zamana bağlı olduğundan zamanla değişir; ancak süperpozisyonu bozmadığı için <strong>doğrusaldır</strong>.'
+        }
       ]
     );
 
     html += N.renderPropertyTable(
       'Slayt L03 — Birim Darbe Cevabından (h[n]) DZD Sistem Özellikleri (Örnek 4–12)',
-      ['Birim Darbe Cevabı ' + texInline('h[n]'), 'Hafızalı mı?', 'Nedensel mi?', 'Kararlı (BIBO) mı?', 'Ayrıntılı Gerekçe'],
+      ['Birim Darbe Cevabı ' + texInline('h[n]'), 'Hafızalı mı?', 'Nedensel mi?', 'Kararlı (BIBO) mı?'],
       [
         [
           texInline('h[n] = a^n u[n]'),
           '<span class="prop-badge yes">Hafızalı</span>',
           '<span class="prop-badge yes">Nedensel</span>',
-          '<span class="prop-badge cond">' + texInline('|a| < 1') + ' ise Kararlı</span>',
-          texInline('n \\ge 1') + ' için ' + texInline('h[n] = a^n \\neq 0') + ' olduğundan geçmiş girişlere bağlıdır (hafızalı). ' + texInline('n < 0') + ' bölgesinde ' + texInline('u[n]=0') + ' olduğu için nedenseldir. Mutlak toplam ' + texInline('\\sum_{n=0}^{\\infty}|a|^n') + ' yalnızca ' + texInline('|a|<1') + ' iken ' + texInline('\\frac{1}{1-|a|}') + ' değerine yakınsar; ' + texInline('|a| \\ge 1') + ' iken sonsuza gider (kararsız).'
+          '<span class="prop-badge cond">' + texInline('|a| < 1') + ' ise Kararlı</span>'
         ],
         [
           texInline('h[n] = \\delta[n - n_0]'),
           '<span class="prop-badge cond">' + texInline('n_0 = 0') + ' ise Hafızasız</span>',
           '<span class="prop-badge cond">' + texInline('n_0 \\ge 0') + ' ise Nedensel</span>',
-          '<span class="prop-badge yes">Her zaman Kararlı</span>',
-          'Bu sistem saf bir kaydırıcıdır (' + texInline('y[n] = x[n-n_0]') + '). ' + texInline('n_0=0') + ' iken anlık çalışır (hafızasız); ' + texInline('n_0>0') + ' gecikme (hafızalı ve nedensel), ' + texInline('n_0<0') + ' ise gelecekten okuma (nedensel değil) demektir. Tek bir darbe olduğu için ' + texInline('\\sum |h[n]| = 1 < \\infty') + ' her ' + texInline('n_0') + ' için kararlıdır.'
+          '<span class="prop-badge yes">Her zaman Kararlı</span>'
         ],
         [
           texInline('h[n] = u[n]') + ' veya ' + texInline('u[n-1]'),
           '<span class="prop-badge yes">Hafızalı</span>',
           '<span class="prop-badge yes">Nedensel</span>',
-          '<span class="prop-badge no">Kararsız</span>',
-          'Sistem bir akümülatör (toplayıcı) gibi çalışır: ' + texInline('y[n] = \\sum_{k=-\\infty}^{n} x[k]') + '. Geçmiş tüm örnekleri topladığı için hafızalı, ' + texInline('n<0') + ' için ' + texInline('h[n]=0') + ' olduğundan nedenseldir. Ancak ' + texInline('\\sum |h[n]| = 1+1+1+\\cdots = \\infty') + ' olduğundan sınırlı ' + texInline('x[n]=u[n]') + ' girişine sınırsız artan rampa çıkışı üretir (kararsız).'
+          '<span class="prop-badge no">Kararsız</span>'
         ]
+      ],
+      [
+        {
+          label: texInline('h[n] = a^n u[n]') + ' Gerekçesi',
+          html: texInline('n \\ge 1') + ' için ' + texInline('h[n] = a^n \\neq 0') + ' olduğundan geçmiş girişlere bağlıdır (hafızalı). ' + texInline('n < 0') + ' bölgesinde ' + texInline('u[n]=0') + ' olduğu için nedenseldir. Mutlak toplam ' + texInline('\\sum_{n=0}^{\\infty}|a|^n') + ' yalnızca ' + texInline('|a|<1') + ' iken ' + texInline('\\frac{1}{1-|a|}') + ' değerine yakınsar; ' + texInline('|a| \\ge 1') + ' iken sonsuza gider (kararsız).'
+        },
+        {
+          label: texInline('h[n] = \\delta[n - n_0]') + ' Gerekçesi',
+          html: 'Saf zaman kaydırıcıdır (' + texInline('y[n] = x[n-n_0]') + '). ' + texInline('n_0=0') + ' iken anlık çalışır (hafızasız); ' + texInline('n_0>0') + ' gecikme (hafızalı ve nedensel), ' + texInline('n_0<0') + ' ise gelecekten okuma (nedensel değil) demektir. Tek bir darbe olduğu için ' + texInline('\\sum |h[n]| = 1 < \\infty') + ' her ' + texInline('n_0') + ' değerinde kararlıdır.'
+        },
+        {
+          label: texInline('h[n] = u[n]') + ' / ' + texInline('u[n-1]') + ' Gerekçesi',
+          html: 'Akümülatör (toplayıcı) sistemdir: ' + texInline('y[n] = \\sum_{k=-\\infty}^{n} x[k]') + '. Geçmiş tüm örnekleri biriktirdiği için hafızalı, ' + texInline('n<0') + ' için ' + texInline('h[n]=0') + ' olduğundan nedenseldir. Ancak ' + texInline('\\sum |h[n]| = 1+1+1+\\cdots = \\infty') + ' olduğundan sınırlı ' + texInline('x[n]=u[n]') + ' girişine sınırsız artan rampa çıkışı üretir (kararsız).'
+        }
       ]
     );
     html += '</section>';

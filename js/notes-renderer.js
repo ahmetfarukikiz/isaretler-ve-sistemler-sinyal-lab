@@ -46,9 +46,14 @@
       `</div>`;
   }
 
-  function renderPropertyTable(title, headers, rows) {
+  function renderPropertyTable(title, headers, rows, rationales = []) {
     const thHtml = headers.map((h) => `<th>${h}</th>`).join('');
     const trHtml = rows.map((r) => `<tr>${r.map((cell) => `<td>${cell}</td>`).join('')}</tr>`).join('');
+    const ratHtml = rationales.length
+      ? `<div class="table-rationales">` +
+        rationales.map((it) => `<div class="rat-item"><strong>${it.label}:</strong> ${it.html}</div>`).join('') +
+        `</div>`
+      : '';
     return `
       <div class="card mt-16">
         <div class="card-title-row"><h3>${title}</h3></div>
@@ -58,6 +63,7 @@
             <tbody>${trHtml}</tbody>
           </table>
         </div>
+        ${ratHtml}
       </div>`;
   }
 

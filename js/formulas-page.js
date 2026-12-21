@@ -1,0 +1,161 @@
+/* ==========================================================================
+   Formül Kağıdı (formulas.html) — SinyalLab.FormulasPage
+   Pure exam-ready essential formulas grouped by unit, zero fluff.
+   ========================================================================== */
+(function () {
+  const SL = (window.SinyalLab = window.SinyalLab || {});
+  const { tex, texInline } = SL.Math;
+
+  const FORMULA_GROUPS = [
+    {
+      id: 'f-l01',
+      label: 'L01 · Temel İşaretler',
+      title: '1. L01 — Temel İşaretler, Euler ve Ayrık Periyodiklik',
+      items: [
+        {
+          tag: 'BİRİM DARBE & BASAMAK',
+          tex: '\\delta[n] = u[n] - u[n-1], \\qquad u[n] = \\sum_{k=0}^{\\infty} \\delta[n-k] = \\sum_{k=-\\infty}^{n} \\delta[k]',
+          sub: 'Birim darbe ile ayrıştırma: ' + texInline('x[n] = \\sum_{k=-\\infty}^{\\infty} x[k]\\,\\delta[n-k]'),
+          fullSpan: true
+        },
+        {
+          tag: 'AYRIK PERİYODİKLİK',
+          tex: 'N = \\frac{2\\pi}{\\omega_0}\\,k \\in \\mathbb{Z}^+',
+          sub: 'Toplam işaret: ' + texInline('N = \\operatorname{EKOK}(N_1, N_2)') + ' • Sabit işaret: ' + texInline('N = 1')
+        },
+        {
+          tag: 'EULER ÖZDEŞLİKLERİ',
+          tex: '\\cos\\theta = \\frac{e^{j\\theta}+e^{-j\\theta}}{2}, \\qquad \\sin\\theta = \\frac{e^{j\\theta}-e^{-j\\theta}}{2j}',
+          sub: texInline('e^{\\pm j\\theta} = \\cos\\theta \\pm j\\sin\\theta, \\quad \\sigma + j\\omega = r e^{j\\theta}')
+        }
+      ]
+    },
+    {
+      id: 'f-l02',
+      label: 'L02 · Sistem Özellikleri',
+      title: '2. L02 — Temel Sistem Özellikleri Koşulları',
+      items: [
+        {
+          tag: 'DOĞRUSALLIK (SÜPERPOZİSYON)',
+          tex: '\\mathbf{T}\\{a x_1[n] + b x_2[n]\\} = a\\mathbf{T}\\{x_1[n]\\} + b\\mathbf{T}\\{x_2[n]\\}',
+          sub: 'Gerekli koşul (hızlı eleme): ' + texInline('\\mathbf{T}\\{0\\} = 0')
+        },
+        {
+          tag: 'ZAMANLA DEĞİŞMEZLİK',
+          tex: '\\mathbf{T}\\{x[n - k]\\} = y[n - k]',
+          sub: 'Giriş ' + texInline('k') + ' kayınca çıkış da birebir ' + texInline('k') + ' kaymalıdır.'
+        },
+        {
+          tag: 'BIBO KARARLILIK',
+          tex: '\\forall n,\\;|x[n]| < N \\implies \\forall n,\\;|y[n]| < M',
+          sub: 'Sınırlı girişe sınırlı çıkış (Bounded-Input Bounded-Output).'
+        },
+        {
+          tag: 'NEDENSELLİK & HAFIZA',
+          tex: '\\text{Nedensel: yalnızca } x[n], x[n-1], \\dots \\quad|\\quad \\text{Hafızasız: yalnız } x[n]',
+          sub: 'Ters çevrilebilirlik: ' + texInline('y[n]') + '\'den ' + texInline('x[n]') + ' tekil olarak elde edilebilmeli.'
+        }
+      ]
+    },
+    {
+      id: 'f-l03',
+      label: 'L03 · Konvolüsyon & DZD',
+      title: '3. L03 — Ayrık Konvolüsyon, Geometrik Seriler ve DZD Testleri',
+      items: [
+        {
+          tag: 'KONVOLÜSYON TOPLAMI',
+          tex: 'y[n] = x[n] * h[n] = \\sum_{k=-\\infty}^{\\infty} x[k]\\,h[n-k] = \\sum_{k=-\\infty}^{\\infty} h[k]\\,x[n-k]',
+          sub: 'Birim darbe cevabı: ' + texInline('h[n] = \\mathbf{T}\\{\\delta[n]\\}') + ' • Öteleme: ' + texInline('x[n] * \\delta[n-n_0] = x[n-n_0]'),
+          fullSpan: true
+        },
+        {
+          tag: 'DZD HAFIZA, NEDENSELLİK VE KARARLILIK',
+          tex: '\\begin{aligned} \\text{Hafızasız} &\\iff h[n] = A\\,\\delta[n] \\\\[3pt] \\text{Nedensel} &\\iff h[n] = 0 \\quad (\\forall n < 0) \\\\[3pt] \\text{Kararlı} &\\iff \\sum_{n=-\\infty}^{\\infty} |h[n]| < \\infty \\end{aligned}',
+          sub: 'Doğrudan ' + texInline('h[n]') + ' üzerinden karar verilir.'
+        },
+        {
+          tag: 'GEOMETRİK SERİ TOPLAMLARI',
+          tex: '\\begin{aligned} \\sum_{k=0}^{N} r^k &= \\frac{1 - r^{N+1}}{1 - r} &&(r \\neq 1) \\\\[4pt] \\sum_{k=m}^{N} r^k &= \\frac{r^m - r^{N+1}}{1 - r} &&(r \\neq 1) \\\\[4pt] \\sum_{k=0}^{\\infty} r^k &= \\frac{1}{1 - r} &&(|r| < 1) \\end{aligned}',
+          sub: 'Konvolüsyon toplamlarının %90\'ında kullanılır.'
+        },
+        {
+          tag: 'PARALEL & KASKAT BAĞLANTI',
+          tex: 'h_{\\text{paralel}}[n] = h_1[n] + h_2[n], \\qquad h_{\\text{kaskat}}[n] = h_1[n] * h_2[n]',
+          sub: 'Dağılma, birleşme ve değişme özellikleri.',
+          fullSpan: true
+        }
+      ]
+    },
+    {
+      id: 'f-l10',
+      label: 'L10 · Fourier Serisi',
+      title: '4. L10 — Sürekli-Zaman Fourier Serisi (Stüdyo)',
+      items: [
+        {
+          tag: 'SENTEZ DENKLEMİ',
+          tex: 'x(t) = \\sum_{k=-\\infty}^{\\infty} a_k\\,e^{j k \\omega_0 t}',
+          sub: texInline('\\omega_0 = \\frac{2\\pi}{T_0}') + ' (temel açısal frekans)'
+        },
+        {
+          tag: 'ANALİZ DENKLEMİ',
+          tex: 'a_k = \\frac{1}{T_0} \\int_{T_0} x(t)\\,e^{-j k \\omega_0 t}\\,dt',
+          sub: 'DC bileşen: ' + texInline('a_0 = \\frac{1}{T_0}\\int_{T_0} x(t)\\,dt')
+        },
+        {
+          tag: 'PERİYODİK İŞARET FOURIER SPEKTRUMU',
+          tex: 'X(\\omega) = \\sum_{k=-\\infty}^{\\infty} 2\\pi a_k\\,\\delta(\\omega - k\\omega_0)',
+          sub: 'Her harmonik ' + texInline('\\omega = k\\omega_0') + ' noktasında ağırlığı ' + texInline('2\\pi a_k') + ' olan dürtü üretir.',
+          fullSpan: true
+        }
+      ]
+    }
+  ];
+
+  function renderFormulasHtml() {
+    let html = SL.Notes.renderSectionToc(FORMULA_GROUPS.map((g) => ({ id: g.id, label: g.label })));
+
+    for (const grp of FORMULA_GROUPS) {
+      html += `<section id="${grp.id}" class="notes-section">`;
+      html += `<h3 class="notes-section-title">${grp.title}</h3>`;
+      html += `<div class="formula-sheet-grid">`;
+      for (const it of grp.items) {
+        html += `
+          <div class="card formula-card key-formula ${it.fullSpan ? 'full-span' : ''}">
+            <div class="formula-tag">${it.tag}</div>
+            <div class="math-display">${tex(it.tex, true)}</div>
+            ${it.sub ? `<div class="formula-sub">${it.sub}</div>` : ''}
+          </div>`;
+      }
+      html += `</div></section>`;
+    }
+
+    return html;
+  }
+
+  function init() {
+    if (SL.Shell) SL.Shell.init();
+    const root = document.getElementById('formulasRoot');
+    if (root) root.innerHTML = renderFormulasHtml();
+
+    const printBtn = document.getElementById('formulaPrintBtn');
+    if (printBtn) printBtn.addEventListener('click', () => window.print());
+
+    window.addEventListener('keydown', (e) => {
+      const tag = (e.target && e.target.tagName) || '';
+      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+      if ((e.key === 'm' || e.key === 'M') && SL.Shell) {
+        SL.Shell.setDrawerOpen(!SL.Shell.isDrawerOpen(), true);
+      }
+    });
+  }
+
+  SL.FormulasPage = { init, FORMULA_GROUPS, renderFormulasHtml };
+
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else if (document.body && document.body.dataset && document.body.dataset.page === 'formulas') {
+      init();
+    }
+  }
+})();

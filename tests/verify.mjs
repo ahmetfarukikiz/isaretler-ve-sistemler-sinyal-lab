@@ -204,6 +204,8 @@ const patchedExamplesSrc = examplesSrc.replace(
 vm.runInContext(patchedExamplesSrc, sandbox, { filename: 'js/examples-lab.js' });
 const signalsConvSrc = fs.readFileSync(path.join(jsDir, 'signals-conv-lab.js'), 'utf8');
 vm.runInContext(signalsConvSrc, sandbox, { filename: 'js/signals-conv-lab.js' });
+const formulasPageSrc = fs.readFileSync(path.join(jsDir, 'formulas-page.js'), 'utf8');
+vm.runInContext(formulasPageSrc, sandbox, { filename: 'js/formulas-page.js' });
 
 const SL = sandbox.SinyalLab;
 const { fmtFrac, texFrac, fmtPiFrac, texPiFrac, texComplexFrac } = SL.Math;
@@ -441,8 +443,13 @@ assert(
 section('7. Ortak Shell & Çalışma Notu Motoru Doğrulaması');
 assert(SL.Shell && SL.Shell.THEMES.length === 9, `9 tema tanımlı (gelen: ${SL.Shell?.THEMES?.length})`);
 assert(
-  SL.Shell.COURSE_SECTIONS.length === 3 && SL.Shell.COURSE_SECTIONS.flatMap((s) => s.items).length === 8,
-  'İçindekiler kataloğu (Stüdyo + 7 Ders Ünitesi) eksiksiz'
+  SL.Shell.COURSE_SECTIONS.length === 3 && SL.Shell.COURSE_SECTIONS.flatMap((s) => s.items).length === 9,
+  'İçindekiler kataloğu (Stüdyo + Formül Kağıdı + 7 Ders Ünitesi) eksiksiz'
+);
+const formulasHtml = SL.FormulasPage.renderFormulasHtml();
+assert(
+  formulasHtml.includes('formula-sheet-grid') && formulasHtml.includes('katex'),
+  'Formül Kağıdı (formulas.html) katı KaTeX ile eksiksiz üretiliyor'
 );
 const sampleFormulasHtml = SL.Notes.renderKeyFormulas([
   { tag: 'Z-DÖNÜŞÜMÜ', tex: 'X(z) = \\sum_{n=-\\infty}^{\\infty} x[n]\\,z^{-n}', sub: 'ROC: yakınsama bölgesi' }
