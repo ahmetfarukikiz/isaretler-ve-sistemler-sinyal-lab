@@ -14,156 +14,199 @@
 
   // ==========================================================================
   // TAB 1 DATA: STUDY NOTES (ÇALIŞMA NOTU — L01–L03)
+  // Vertical textbook flow, in-page #anchor TOC, no horizontal scrollbars,
+  // rich rationales ("Gerekçe ve Sınav Notu") on every key concept & table.
   // ==========================================================================
   function renderNotesHtml() {
     const N = SL.Notes;
-    let html = '';
+    let html = '<div class="notes-doc">';
 
-    html += '<div class="section-subhead">Temel Formüller — L01, L02 ve L03</div>';
+    html += N.renderSectionToc([
+      { id: 'u1-formuller', label: 'Temel Formüller (L01–L03)' },
+      { id: 'u1-isaretler', label: 'İşaretler, Öteleme ve Periyodiklik (L01)' },
+      { id: 'u1-sistemler', label: 'Sistem Özellikleri ve Banka Örneği (L02)' },
+      { id: 'u1-konvolusyon', label: 'Konvolüsyon Sezgisi ve 4 Adım (L03)' },
+      { id: 'u1-tablolar', label: 'Karşılaştırma Tabloları ve Gerekçeler' }
+    ]);
+
+    // Section 1: Key Formulas (stacked vertically so every equation is fully visible)
+    html += '<section id="u1-formuller" class="notes-section">';
+    html += '<h3 class="notes-section-title">1. Temel Formüller (L01, L02 ve L03)</h3>';
     html += N.renderKeyFormulas([
       {
-        tag: 'BİRİM DARBE & BASAMAK · L01',
-        tex: '\\delta[n] = u[n] - u[n-1], \\qquad u[n] = \\sum_{k=0}^{\\infty} \\delta[n-k] = \\sum_{k=-\\infty}^{n} \\delta[k]',
-        sub: 'Herhangi bir ayrık işaret birim darbelerin ağırlıklı toplamıdır: ' + texInline('x[n] = \\sum_{k=-\\infty}^{\\infty} x[k]\\,\\delta[n-k]')
+        tag: 'BİRİM DARBE VE BİRİM BASAMAK İLİŞKİSİ · L01',
+        tex: '\\begin{aligned} \\delta[n] &= u[n] - u[n-1] \\\\[6pt] u[n] &= \\sum_{k=0}^{\\infty} \\delta[n-k] = \\sum_{k=-\\infty}^{n} \\delta[k] \\\\[6pt] x[n] &= \\sum_{k=-\\infty}^{\\infty} x[k]\\,\\delta[n-k] \\end{aligned}',
+        sub: 'Ayrık zamanlı herhangi bir işaret, her ' + texInline('k') + ' anındaki değerin o noktadaki birim darbeyle çarpılıp toplanmasıyla yazılabilir.',
+        rationale: 'Bu ayrıştırma tüm DZD (LTI) sistem teorisinin temelidir. Birim basamak birikimli toplamdır (integralin ayrık karşılığı), birim darbe ise ardışık farktır (türevin ayrık karşılığı). Sınavlarda sonlu bir dikdörtgen darbeyi ' + texInline('u[n] - u[n-M]') + ' biçiminde yazmak konvolüsyon sınırlarını belirlemede büyük kolaylık sağlar.'
       },
       {
-        tag: 'AYRIK ZAMAN PERİYODİKLİK · L01',
+        tag: 'AYRIK ZAMAN PERİYODİKLİK KOŞULU · L01',
         tex: 'x[n] = e^{j\\omega_0 n} \\text{ periyodik} \\iff N = \\frac{2\\pi}{\\omega_0}\\,k \\in \\mathbb{Z}^+',
-        sub: 'En küçük pozitif tam sayı ' + texInline('k') + ' için temel periyot ' + texInline('N') + ' bulunur. İki periyodik işaretin toplamında ' + texInline('N = \\operatorname{EKOK}(N_1, N_2)') + '.'
+        sub: 'En küçük pozitif tam sayı ' + texInline('k') + ' için elde edilen tam sayı ' + texInline('N') + ' temel periyottur. İki periyodik işaretin toplamı için ' + texInline('N = \\operatorname{EKOK}(N_1, N_2)') + ' kullanılır.',
+        rationale: 'Sürekli zamanda her sinüs/kosinüs periyodiktir; ancak ayrık zamanda ' + texInline('n') + ' yalnızca tam sayılar alabildiği için ' + texInline('\\omega_0 / (2\\pi)') + ' oranı rasyonel değilse örnekler hiçbir zaman aynı faza geri dönmez. Bu yüzden ' + texInline('\\cos(n/6)') + ' ayrık zamanda periyodik değildir. Sabit (DC) bir işaretin temel periyodu ise ' + texInline('N = 1') + ' alınır.'
       },
       {
-        tag: 'KONVOLÜSYON TOPLAMI · L02–L03',
+        tag: 'KONVOLÜSYON TOPLAMI (DZD / LTI SİSTEM ÇIKIŞI) · L02–L03',
         tex: 'y[n] = x[n] * h[n] = \\sum_{k=-\\infty}^{\\infty} x[k]\\,h[n-k] = \\sum_{k=-\\infty}^{\\infty} h[k]\\,x[n-k]',
-        sub: 'Doğrusal ve Zamanla Değişmez (DZD / LTI) bir sistemin davranışı yalnızca birim darbe cevabı ' + texInline('h[n] = \\mathbf{T}\\{\\delta[n]\\}') + ' ile tamamen belirlenir.'
-      }
-    ]);
-
-    html += '<div class="mt-16"></div>';
-    html += N.renderKeyFormulas([
-      {
-        tag: 'DZD SİSTEM TESTLERİ (h[n]) · L03',
-        tex: '\\text{Hafızasız: } h[n]=A\\delta[n] \\quad|\\quad \\text{Nedensel: } h[n]=0\\ (n<0) \\quad|\\quad \\text{Kararlı: } \\sum_{n=-\\infty}^{\\infty}|h[n]| < \\infty',
-        sub: 'Sınavlarda en sık sorulan üç koşul: ' + texInline('h[n]') + ' verilince DZD sistemin hafıza, nedensellik ve BIBO kararlılık kararı doğrudan okunur.'
+        sub: 'Doğrusal ve Zamanla Değişmez (DZD) bir sistemin giriş-çıkış ilişkisi yalnızca birim darbe cevabı ' + texInline('h[n] = \\mathbf{T}\\{\\delta[n]\\}') + ' ile eksiksiz tanımlanır.',
+        rationale: 'Giriş işareti ' + texInline('x[n] = \\sum x[k]\\delta[n-k]') + ' biçiminde yazıldığında, doğrusallık toplamı ve ' + texInline('x[k]') + ' katsayılarını dışarı alır; zamanla değişmezlik ise ' + texInline('\\mathbf{T}\\{\\delta[n-k]\\} = h[n-k]') + ' olmasını sağlar. Değişme özelliği (' + texInline('x*h = h*x') + ') sayesinde sınavda hangi işaret daha kısaysa onu katlayıp kaydırmak işlem hatasını azaltır.'
       },
       {
-        tag: 'PARALEL & KASKAT BAĞLANTI · L03',
-        tex: 'h_{\\text{paralel}}[n] = h_1[n] + h_2[n], \\qquad h_{\\text{kaskat}}[n] = h_1[n] * h_2[n]',
-        sub: 'Dağılma özelliği paralel blokları toplar; birleşme ve değişme özellikleri kaskat (seri) blokların sırasını değiştirilebilir kılar.'
+        tag: 'DZD SİSTEM ÖZELLİKLERİNİN h[n] ÜZERİNDEN TESTİ · L03',
+        tex: '\\begin{aligned} \\text{Hafızasız} &\\iff h[n] = 0 \\quad (\\forall n \\neq 0) \\quad \\text{yani } h[n] = A\\,\\delta[n] \\\\[5pt] \\text{Nedensel} &\\iff h[n] = 0 \\quad (\\forall n < 0) \\\\[5pt] \\text{Kararlı (BIBO)} &\\iff \\sum_{n=-\\infty}^{\\infty} |h[n]| < \\infty \\end{aligned}',
+        sub: 'Çıkış açılımı ' + texInline('y[n] = \\cdots + h[-1]x[n+1] + h[0]x[n] + h[1]x[n-1] + \\cdots') + ' olduğundan her katsayının fiziksel anlamı doğrudan görülür.',
+        rationale: texInline('h[-1], h[-2], \\dots') + ' katsayıları gelecekteki girişleri (' + texInline('x[n+1], x[n+2]') + ') çarptığı için bunlardan biri bile sıfırdan farklıysa sistem nedensel olamaz. Mutlak toplam sonluysa (' + texInline('\\sum |h[n]| = M < \\infty') + '), sınırlı her giriş (' + texInline('|x[n]| \\le B') + ') için çıkış ' + texInline('|y[n]| \\le B \\cdot M') + ' sınırını aşamaz; toplam sonsuza ıraksarsa sistem kararsızdır.'
+      },
+      {
+        tag: 'PARALEL VE KASKAT (SERİ) DZD SİSTEM BAĞLANTILARI · L03',
+        tex: '\\begin{aligned} h_{\\text{paralel}}[n] &= h_1[n] + h_2[n] \\quad (\\text{Dağılma özelliği}) \\\\[5pt] h_{\\text{kaskat}}[n] &= h_1[n] * h_2[n] \\quad (\\text{Birleşme ve değişme özelliği}) \\end{aligned}',
+        sub: 'Paralel bağlı sistemlerin çıkışları toplanır; kaskat bağlı sistemlerde birincinin çıkışı ikincinin girişi olur.',
+        rationale: 'Konvolüsyonun birleşme ve değişme özellikleri sayesinde kaskat bağlı iki DZD filtrenin sırası değiştirildiğinde genel çıkış değişmez (' + texInline('h_1 * h_2 = h_2 * h_1') + '). Ancak bu özellik yalnızca her iki sistem de DZD ise geçerlidir; doğrusal olmayan bloklarda sıra değiştirilemez.'
       }
-    ]);
+    ], { layout: 'stack' });
+    html += '</section>';
 
-    html += '<div class="section-subhead">Sezgi ve Gerçek Dünya Bağlantıları</div>';
+    // Section 2: L01 Signals & Transformations
+    html += '<section id="u1-isaretler" class="notes-section">';
+    html += '<h3 class="notes-section-title">2. İşaretler, Bağımsız Değişken Dönüşümleri ve Periyodiklik (L01)</h3>';
     html += N.renderConceptCards([
       {
-        eyebrow: 'L01 · İŞARET VE DÖNÜŞÜM MANTIĞI',
-        title: 'İşaret Nedir? Öteleme Neden Ters Yöndedir?',
+        eyebrow: 'L01 · İŞARET TÜRLERİ VE ÖTELEME MANTIĞI',
+        title: 'Bağımsız Değişken Dönüşümlerinde Yön Neden Ters Görünür?',
         bodyHtml:
-          'İşaret; zaman (veya konum) değiştikçe bilgi taşıyan fiziksel büyüklüktür: RC devresindeki gerilim sürekli-zamanlı ' +
-          texInline('x(t)') + ', günlük BIST kapanış verisi ayrık-zamanlı ' + texInline('x[n]') +
-          ', dijital ses/görüntü ise kuantalanmış sayısal işarettir. ' +
-          texInline('x[n-n_0]') + ' ifadesinde ' + texInline('n_0 > 0') +
-          ' işareti <strong>sağa (geçmişe geciktirerek)</strong> kaydırır; çünkü orijinal ' +
-          texInline('n=0') + ' örneği artık ' + texInline('n=n_0') + ' anında görünür.',
-        formulaTex: 'x[n-2] \\;(\\text{2 örnek gecikme}), \\qquad x[n+3] \\;(\\text{3 örnek ileri}), \\qquad x[-n] \\;(\\text{ayna yansıması})'
-      },
+          'İşaret; fiziksel bir büyüklüğün zaman veya konuma bağlı değişimidir: RC devresindeki kapasitör gerilimi sürekli-zamanlı ' +
+          texInline('x(t)') + ', günlük BIST kapanış endeksi ayrık-zamanlı ' + texInline('x[n]') +
+          ', bitlere ayrılmış ses/görüntü ise kuantalanmış sayısal işarettir. Bağımsız değişken dönüşümlerinde parantez içini sıfırlayan ' +
+          texInline('n') + ' noktasına bakmak en güvenli yöntemdir:',
+        formulaTex: '\\begin{aligned} x_1[n] &= x[n - 2] &&\\text{(2 örnek sağa — gecikme / geçmiş)} \\\\[4pt] x_2[n] &= x[n + 3] &&\\text{(3 örnek sola — ileri alma / gelecek)} \\\\[4pt] x_3[n] &= x[-n] &&\\text{(n = 0 eksenine göre ayna yansıması)} \\end{aligned}',
+        rationale: texInline('x[n-2]') + ' ifadesinde orijinal ' + texInline('x[0]') + ' örneğini görmek için ' + texInline('n-2=0 \\implies n=2') + ' yazılmalıdır. Yani olay 2 adım daha geç gerçekleştiği için grafik sağa kayar. Benzer şekilde ' + texInline('x[n] = (1/2)^n u[n]') + ' ters çevrildiğinde ' + texInline('x[-n] = (1/2)^{-n} u[-n] = 2^n u[-n]') + ' olur ve ' + texInline('n \\le 0') + ' bölgesinde sola doğru azalır.'
+      }
+    ]);
+    html += '</section>';
+
+    // Section 3: L02 Systems & Bank Example
+    html += '<section id="u1-sistemler" class="notes-section">';
+    html += '<h3 class="notes-section-title">3. Temel Sistem Özellikleri ve Gerçek Dünya Modeli (L02)</h3>';
+    html += N.renderConceptCards([
       {
-        eyebrow: 'GERÇEK DÜNYA · L02 GİRİŞ ÖRNEĞİ',
+        eyebrow: 'GERÇEK DÜNYA · L02 AÇILIŞ ÖRNEĞİ',
         kind: 'realworld',
         title: 'Banka Faiz Hesabı Bir Ayrık-Zaman Sistemidir',
         bodyHtml:
-          'L02 slaytlarının açılış örneği: Her yıl ' + texInline('x[n]') +
-          ' kadar para yatırılan ve %10 faiz işleyen hesaptaki toplam bakiye ' + texInline('y[n]') +
-          ', bir önceki yılın bakiyesine bağlıdır. Sistem <strong>hafızalı</strong> (önceki yıla bağlı), <strong>nedensel</strong> (gelecek yatırıma bağlı değil), <strong>doğrusal</strong>, ancak her yıl 1,1 ile çarpıldığı için <strong>kararsızdır</strong> (bakiye sınırsız büyür).',
-        formulaTex: 'y[n] = y[n-1] + 0{,}1\\,y[n-1] + x[n] = 1{,}1\\,y[n-1] + x[n]'
+          'Dr. Seçkin Arı\'nın L02 slaytlarındaki giriş örneği: Her yıl yatırılan para ' + texInline('x[n]') +
+          ', yıl sonu toplam bakiye ' + texInline('y[n]') + ' ve yıllık faiz %10 olsun. Bu sistem bir önceki yılın bakiyesini hatırladığı için <strong>hafızalı</strong>, gelecek yatırımları bilmediği için <strong>nedensel</strong>, faiz oranı yıllara göre değişmediği için <strong>zamanla değişmez</strong> ve sıfır başlangıç bakiyesiyle (' + texInline('y[-1]=0') + ') <strong>doğrusal</strong>dır.',
+        formulaTex: 'y[n] = y[n-1] + 0{,}1\\,y[n-1] + x[n] = 1{,}1\\,y[n-1] + x[n]',
+        rationale: 'Sadece ' + texInline('n=0') + ' anında 1 TL yatırılsa bile (birim darbe girişi) bakiye her yıl ' + texInline('(1{,}1)^n') + ' şeklinde katlanarak sonsuza büyür. Sınırlı bir giriş sınırsız çıkış ürettiği için banka faiz sistemi <strong>BIBO kararsızdır</strong> — finansal olarak sevindirici, kontrol mühendisliğinde ise tehlikeli (kararsız) bir davranıştır.'
       },
+      {
+        eyebrow: 'L02 · SINAVDA HIZLI KONTROL MANTIĞI',
+        title: '6 Sistem Özelliğini Test Ederken Yapılan En Yaygın Hatalar',
+        bodyHtml:
+          '<strong>1) Doğrusallık:</strong> İlk bakışta ' + texInline('y[n] = 2x[n] + 3') + ' doğrusal bir doğru denklemi gibi görünür ama <strong>doğrusal sistem değildir</strong>; çünkü sıfır girişe sıfır çıkış (' + texInline('\\mathbf{T}\\{0\\}=0') + ') şartını bozar.<br/>' +
+          '<strong>2) Zamanla Değişmezlik:</strong> Sistem katsayısı açıkça ' + texInline('n') + ' içeriyorsa (ör. ' + texInline('n^2 x[n+2]') + ') girişi kaydırdığınızda katsayı kaymaz; dolayısıyla sistem zamanla değişir.<br/>' +
+          '<strong>3) Ters Çevrilebilirlik:</strong> ' + texInline('x[n]') + '\'yi ' + texInline('y[n]') + ' cinsinden tekil çözebilmelisiniz. Kare alma (' + texInline('\\pm\\sqrt{\\cdot}') + ') veya belli bir ' + texInline('n') + ' anında sıfırla çarpma (' + texInline('n^2') + ' için ' + texInline('n=0') + ') bilgiyi kalıcı olarak yok eder.',
+        rationale: 'Doğrusallık ve zamanla değişmezlik birbirinden tamamen bağımsızdır: Sistem A zamanla değişmez ama doğrusal değildir; Sistem C ise doğrusal ama zamanla değişir. Konvolüsyon yalnızca ikisinin de sağlandığı DZD (LTI) sistemlerde geçerlidir.'
+      }
+    ]);
+    html += '</section>';
+
+    // Section 4: L03 Convolution
+    html += '<section id="u1-konvolusyon" class="notes-section">';
+    html += '<h3 class="notes-section-title">4. Konvolüsyon Sezgisi ve 4 Adımlı Çözüm Stratejisi (L03)</h3>';
+    html += N.renderConceptCards([
       {
         eyebrow: 'GERÇEK DÜNYA · L03 KONVOLÜSYON',
         kind: 'realworld',
         title: 'Konvolüsyon Gerçek Dünyada Ne Anlatır?',
         bodyHtml:
-          'Boş bir salonda tek bir el çırptığınızda (birim darbe ' + texInline('\\delta[n]') +
-          ') duyduğunuz yankı profili o odanın <strong>birim darbe cevabı ' + texInline('h[n]') +
-          '</strong>\'dir. O odada müzik çaldığınızda (' + texInline('x[n]') +
-          '), her anki nota kendi gecikmiş yankısını üretir ve kulak hepsinin toplamını duyar: işte bu <strong>konvolüsyon</strong>dur. Aynı matematik; ses ekosu, sensör gürültüsü temizleyen hareketli ortalama filtresi ve görüntü bulanıklaştırmanın temelidir.',
-        formulaTex: '\\text{Çıkış} = \\sum_{k} \\underbrace{x[k]}_{\\text{k anındaki darbe}} \\cdot \\underbrace{h[n-k]}_{\\text{k kadar gecikmiş yankı}}'
+          'Boş bir salonda tek bir el çırptığınızda (' + texInline('\\delta[n]') + ') kulağınıza ulaşan sönümlenen yankı profili o odanın <strong>birim darbe cevabı ' + texInline('h[n]') + '</strong>\'dir. Salonda konuşurken veya müzik çalarken (' + texInline('x[n]') + '), sesin her anlık örneği kendi şiddetiyle orantılı gecikmiş bir yankı bırakır ve mevcut anda duyduğunuz ses tüm geçmiş darbelerin üst üste binmiş toplamıdır. Ses ekosu, gürültü azaltan hareketli ortalama filtreleri ve görüntü bulanıklaştırma aynı konvolüsyon toplamıyla çalışır.',
+        formulaTex: 'y[n] = \\sum_{k=-\\infty}^{\\infty} \\underbrace{x[k]}_{k\\text{ anındaki darbe}} \\cdot \\underbrace{h[n-k]}_{k\\text{ adım gecikmiş sistem cevabı}}',
+        rationale: 'İfadedeki ' + texInline('h[n-k]') + ' teriminin ters dönmüş görünmesinin fiziksel sebebi şudur: ' + texInline('n') + ' anındaki çıktıyı hesaplarken daha eski bir girişin (' + texInline('k') + ' küçük) üzerinden daha uzun süre (' + texInline('n-k') + ' büyük) geçmiştir; dolayısıyla eski girişler darbe cevabının kuyruğuyla, en yeni girişler ise darbe cevabının başıyla çarpılır.'
       },
       {
         eyebrow: 'SINAV STRATEJİSİ · L03',
-        title: 'Konvolüsyonda 4 Adımlı Katla–Kaydır Yöntemi',
+        title: 'Katla → Kaydır → Çarp → Topla (4 Adımlı Yöntem)',
         bodyHtml:
-          '1) İndisi ' + texInline('n \\to k') + ' yapın: ' + texInline('x[k]') + ' sabit dursun, ' +
-          texInline('h[k]') + '\'yi ' + texInline('k=0') + ' etrafında ters çevirin (' + texInline('h[-k]') +
-          ').<br/>2) ' + texInline('h[-k]') + '\'yi ' + texInline('n') + ' kadar kaydırıp ' +
-          texInline('h[n-k]') + ' elde edin.<br/>3) Çakışma sınırlarını belirleyerek ' + texInline('n') +
-          ' için kritik bölgeleri ayırın (ör. ' + texInline('n<0') + ', ' + texInline('0\\le n\\le 4') +
-          ' gibi).<br/>4) Her bölgede sonlu/sonsuz geometrik seri formülünü uygulayın.',
-        formulaTex: '\\sum_{k=0}^{N} r^k = \\frac{1 - r^{N+1}}{1 - r} \\ (r \\neq 1), \\qquad \\sum_{k=0}^{\\infty} r^k = \\frac{1}{1 - r} \\ (|r| < 1)'
+          '<strong>Adım 1 (Değişken değişimi ve katlama):</strong> ' + texInline('n \\to k') + ' yazın; ' + texInline('x[k]') + ' sabit dursun, ' + texInline('h[k]') + '\'yi ' + texInline('k=0') + ' eksenine göre katlayıp ' + texInline('h[-k]') + ' çizin.<br/>' +
+          '<strong>Adım 2 (Kaydırma):</strong> ' + texInline('h[-k]') + ' grafiğini ' + texInline('n') + ' birim sağa kaydırarak ' + texInline('h[n-k]') + ' elde edin (' + texInline('n<0') + ' ise sola kayar).<br/>' +
+          '<strong>Adım 3 (Kritik çakışma bölgeleri):</strong> ' + texInline('x[k]') + ' ile ' + texInline('h[n-k]') + '\'nin başlangıç/bitiş noktalarının kesiştiği ' + texInline('n') + ' sınırlarını ayrı bölgeler hâlinde belirleyin.<br/>' +
+          '<strong>Adım 4 (Geometrik seri):</strong> Her bölgede ortak ' + texInline('n') + ' çarpanını toplam dışına çekip aşağıdaki seri formüllerini uygulayın:',
+        formulaTex: '\\begin{aligned} \\sum_{k=0}^{N} r^k &= \\frac{1 - r^{N+1}}{1 - r} &&(r \\neq 1) \\\\[6pt] \\sum_{k=0}^{\\infty} r^k &= \\frac{1}{1 - r} &&(|r| < 1) \\end{aligned}',
+        rationale: 'Toplam alt sınırı ' + texInline('k = 0') + ' yerine ' + texInline('k = m') + ' olduğunda, ' + texInline('l = k - m') + ' değişken değişimi yaparak toplamı sıfırdan başlatmak veya ' + texInline('\\sum_{k=m}^{N} r^k = \\frac{r^m - r^{N+1}}{1 - r}') + ' formülünü doğrudan kullanmak işaret ve üs hatalarını önler.'
       }
     ]);
+    html += '</section>';
 
-    html += '<div class="section-subhead">Özet Referans Tabloları</div>';
+    // Section 5: Summary Comparison Tables with Expanded Justifications
+    html += '<section id="u1-tablolar" class="notes-section">';
+    html += '<h3 class="notes-section-title">5. Özet Karşılaştırma Tabloları ve Ayrıntılı Gerekçeler</h3>';
     html += N.renderPropertyTable(
-      'Slayt L02 — 6 Temel Sistem Özelliği ve Örnek 1–18 Karşılaştırma Tablosu',
-      ['Sistem / Denklem', 'Hafızalı', 'Ters Çevrilebilir', 'Nedensel', 'Kararlı (BIBO)', 'Zamanla Değişmez', 'Doğrusal'],
+      'Slayt L02 — 6 Sistem Özelliği ve Örnek 1–18 Karşılaştırma Tablosu',
+      ['Sistem / Denklem', 'Hafızalı', 'Ters Çevrilebilir', 'Nedensel', 'Kararlı', 'Zamanla Değişmez', 'Doğrusal', 'Ayrıntılı Gerekçe'],
       [
         [
-          '<strong>Sistem A:</strong> ' + texInline('y[n] = 2x[n] + 3'),
+          '<strong>Sistem A</strong><br/>' + texInline('y[n] = 2x[n] + 3'),
           '<span class="prop-badge no">Hafızasız</span>',
           '<span class="prop-badge yes">Evet</span>',
           '<span class="prop-badge yes">Evet</span>',
           '<span class="prop-badge yes">Evet</span>',
           '<span class="prop-badge yes">Evet</span>',
-          '<span class="prop-badge no">Hayır (+3)</span>'
+          '<span class="prop-badge no">Hayır</span>',
+          'Yalnızca anlık ' + texInline('x[n]') + ' kullanır (hafızasız ve nedensel). Tersi ' + texInline('x[n]=(y[n]-3)/2') + ' tekildir. ' + texInline('|x[n]| \\le N \\implies |y[n]| \\le 2N+3') + ' (kararlı). Sabit ' + texInline('+3') + ' terimi yüzünden ' + texInline('T\\{0\\}=3 \\neq 0') + ' olduğundan <strong>doğrusal değildir</strong>.'
         ],
         [
-          '<strong>Sistem B:</strong> ' + texInline('y[n] = 6(x[n-3])^2'),
+          '<strong>Sistem B</strong><br/>' + texInline('y[n] = 6(x[n-3])^2'),
           '<span class="prop-badge yes">Hafızalı</span>',
-          '<span class="prop-badge no">Hayır (±√)</span>',
+          '<span class="prop-badge no">Hayır</span>',
           '<span class="prop-badge yes">Evet</span>',
           '<span class="prop-badge yes">Evet</span>',
           '<span class="prop-badge yes">Evet</span>',
-          '<span class="prop-badge no">Hayır (kare)</span>'
+          '<span class="prop-badge no">Hayır</span>',
+          'Geçmişteki ' + texInline('x[n-3]') + ' örneğini saklar (hafızalı, nedensel). Kare işlemi işareti yok eder: ' + texInline('x[n] = \\pm\\sqrt{y[n+3]/6}') + ' tekil değildir (ters çevrilemez) ve ' + texInline('(ax_1+bx_2)^2 \\neq ax_1^2+bx_2^2') + ' (doğrusal değil). Sınırlı girişe ' + texInline('6N^2') + ' sınırı kalır (kararlı).'
         ],
         [
-          '<strong>Sistem C:</strong> ' + texInline('y[n] = n^2 x[n+2]'),
+          '<strong>Sistem C</strong><br/>' + texInline('y[n] = n^2 x[n+2]'),
           '<span class="prop-badge yes">Hafızalı</span>',
-          '<span class="prop-badge no">Hayır (n=2)</span>',
-          '<span class="prop-badge no">Hayır (+2)</span>',
-          '<span class="prop-badge no">Hayır (n²→∞)</span>',
-          '<span class="prop-badge no">Hayır (n²)</span>',
-          '<span class="prop-badge yes">Evet</span>'
+          '<span class="prop-badge no">Hayır</span>',
+          '<span class="prop-badge no">Hayır</span>',
+          '<span class="prop-badge no">Hayır</span>',
+          '<span class="prop-badge no">Hayır</span>',
+          '<span class="prop-badge yes">Evet</span>',
+          'Gelecekteki ' + texInline('x[n+2]') + ' örneğine baktığı için nedensel değil ve hafızalıdır. ' + texInline('x[n]=y[n-2]/(n-2)^2') + ' ifadesi ' + texInline('n=2') + '\'de tanımsızdır. ' + texInline('x[n]=1') + ' için ' + texInline('y[n]=n^2 \\to \\infty') + ' (kararsız). Katsayı ' + texInline('n^2') + ' zamana bağlı olduğundan zamanla değişir ama süperpozisyonu koruduğu için <strong>doğrusaldır</strong>.'
         ]
       ]
     );
 
     html += N.renderPropertyTable(
       'Slayt L03 — Birim Darbe Cevabından (h[n]) DZD Sistem Özellikleri (Örnek 4–12)',
-      ['Birim Darbe Cevabı ' + texInline('h[n]'), 'Hafızalı mı?', 'Nedensel mi?', 'Kararlı (BIBO) mı?', 'Gerekçe'],
+      ['Birim Darbe Cevabı ' + texInline('h[n]'), 'Hafızalı mı?', 'Nedensel mi?', 'Kararlı (BIBO) mı?', 'Ayrıntılı Gerekçe'],
       [
         [
           texInline('h[n] = a^n u[n]'),
           '<span class="prop-badge yes">Hafızalı</span>',
           '<span class="prop-badge yes">Nedensel</span>',
           '<span class="prop-badge cond">' + texInline('|a| < 1') + ' ise Kararlı</span>',
-          texInline('\\sum_{n=0}^{\\infty}|a|^n = \\frac{1}{1-|a|} < \\infty \\iff |a| < 1')
+          texInline('n \\ge 1') + ' için ' + texInline('h[n] = a^n \\neq 0') + ' olduğundan geçmiş girişlere bağlıdır (hafızalı). ' + texInline('n < 0') + ' bölgesinde ' + texInline('u[n]=0') + ' olduğu için nedenseldir. Mutlak toplam ' + texInline('\\sum_{n=0}^{\\infty}|a|^n') + ' yalnızca ' + texInline('|a|<1') + ' iken ' + texInline('\\frac{1}{1-|a|}') + ' değerine yakınsar; ' + texInline('|a| \\ge 1') + ' iken sonsuza gider (kararsız).'
         ],
         [
           texInline('h[n] = \\delta[n - n_0]'),
           '<span class="prop-badge cond">' + texInline('n_0 = 0') + ' ise Hafızasız</span>',
           '<span class="prop-badge cond">' + texInline('n_0 \\ge 0') + ' ise Nedensel</span>',
           '<span class="prop-badge yes">Her zaman Kararlı</span>',
-          texInline('\\sum_{n=-\\infty}^{\\infty}|\\delta[n-n_0]| = 1 < \\infty')
+          'Bu sistem saf bir kaydırıcıdır (' + texInline('y[n] = x[n-n_0]') + '). ' + texInline('n_0=0') + ' iken anlık çalışır (hafızasız); ' + texInline('n_0>0') + ' gecikme (hafızalı ve nedensel), ' + texInline('n_0<0') + ' ise gelecekten okuma (nedensel değil) demektir. Tek bir darbe olduğu için ' + texInline('\\sum |h[n]| = 1 < \\infty') + ' her ' + texInline('n_0') + ' için kararlıdır.'
         ],
         [
           texInline('h[n] = u[n]') + ' veya ' + texInline('u[n-1]'),
           '<span class="prop-badge yes">Hafızalı</span>',
           '<span class="prop-badge yes">Nedensel</span>',
           '<span class="prop-badge no">Kararsız</span>',
-          texInline('\\sum_{n=0}^{\\infty} 1 = \\infty') + ' (sınırlı girişe sınırsız çıkış)'
+          'Sistem bir akümülatör (toplayıcı) gibi çalışır: ' + texInline('y[n] = \\sum_{k=-\\infty}^{n} x[k]') + '. Geçmiş tüm örnekleri topladığı için hafızalı, ' + texInline('n<0') + ' için ' + texInline('h[n]=0') + ' olduğundan nedenseldir. Ancak ' + texInline('\\sum |h[n]| = 1+1+1+\\cdots = \\infty') + ' olduğundan sınırlı ' + texInline('x[n]=u[n]') + ' girişine sınırsız artan rampa çıkışı üretir (kararsız).'
         ]
       ]
     );
+    html += '</section>';
 
+    html += '</div>';
     return html;
   }
 

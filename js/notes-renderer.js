@@ -5,28 +5,43 @@
    ========================================================================== */
 (function () {
   const SL = (window.SinyalLab = window.SinyalLab || {});
-  const { texInline, texBlock } = SL.Math;
+  const { tex, texInline, texBlock } = SL.Math;
 
-  function renderKeyFormulas(items) {
-    const cls = items.length === 2 ? 'formula-strip-2' : 'formula-strip-3';
+  function renderSectionToc(sections) {
+    return `<nav class="notes-toc" aria-label="Sayfa İçi Bölümler">` +
+      `<span class="notes-toc-label">Bölümler:</span>` +
+      sections.map((s, idx) =>
+        `<a class="notes-toc-link" href="#${s.id}"><span class="notes-toc-num">${idx + 1}.</span><span>${s.label}</span></a>`
+      ).join('') +
+      `</nav>`;
+  }
+
+  function renderKeyFormulas(items, opts = {}) {
+    const layout = opts.layout || 'stack';
+    const cls = layout === 'grid'
+      ? (items.length === 2 ? 'formula-strip-2' : 'formula-strip-3')
+      : 'formula-stack';
     return `<div class="${cls}">` +
       items.map((it) => `
         <div class="card formula-card key-formula">
           <div class="formula-tag">${it.tag}</div>
-          <div class="math-display">${texBlock(it.tex)}</div>
+          <div class="math-display">${tex(it.tex, true)}</div>
           ${it.sub ? `<div class="formula-sub">${it.sub}</div>` : ''}
+          ${it.rationale ? `<div class="note-rationale"><strong>Gerekçe ve Sınav Notu:</strong> ${it.rationale}</div>` : ''}
         </div>`).join('') +
       `</div>`;
   }
 
-  function renderConceptCards(items) {
-    return `<div class="note-grid">` +
+  function renderConceptCards(items, opts = {}) {
+    const cls = opts.layout === 'grid' ? 'note-grid' : 'notes-stack';
+    return `<div class="${cls}">` +
       items.map((it) => `
         <article class="card note-card ${it.kind === 'realworld' ? 'realworld-card' : ''}">
           ${it.eyebrow ? `<div class="note-eyebrow">${it.eyebrow}</div>` : ''}
           <h3>${it.title}</h3>
           <div class="note-body">${it.bodyHtml}</div>
           ${it.formulaTex ? texBlock(it.formulaTex) : ''}
+          ${it.rationale ? `<div class="note-rationale"><strong>Gerekçe:</strong> ${it.rationale}</div>` : ''}
         </article>`).join('') +
       `</div>`;
   }
@@ -107,6 +122,7 @@
   }
 
   SL.Notes = {
+    renderSectionToc,
     renderKeyFormulas,
     renderConceptCards,
     renderPropertyTable,
