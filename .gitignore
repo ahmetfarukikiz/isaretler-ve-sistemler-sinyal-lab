@@ -1,7 +1,8 @@
-# Ders PDF'leri ve slayt arşivleri (depoyu hafif ve telif-güvenli tutmak için)
+# Ders PDF'leri, slaytlar ve soru arşivleri (depoyu hafif ve telif-güvenli tutmak için)
 *.pdf
 slaytlar/
 slides/
+ders-sorular/
 
 # İşletim sistemi & editör artıkları
 .DS_Store

@@ -1,128 +1,129 @@
-# BSM307 Sinyal Lab — Proje Planı ve Yol Haritası
+# BSM307 İşaretler ve Sistemler — İnteraktif Ders Kitabı ve Çalışma Laboratuvarı
+## Yeni Proje Planı ve Modüler Yol Haritası (v2.0)
 
 **Ders:** BSM307 İşaretler ve Sistemler (Sakarya Üniversitesi Bilgisayar Mühendisliği — Dr. Seçkin Arı)  
-**Referans Notasyon:** Oppenheim & Willsky sürekli-zaman radyan frekans standardı  
-**Hedef:** Fazör gösterimi, Fourier serisi, Fourier dönüşümü ve ders slaytı örneklerini yüksek okunurlukla (KaTeX + etkileşimli 2D/3D grafikler + ses sentezi) incelemeye yarayan modüler web laboratuvarı.
+**Vizyon:** Uygulamayı tek bir Fourier analiz aracından çıkarıp, **L01–L13 ders slaytlarının tamamını**, **`ders-sorular/` sınav soru setlerini**, **ders kitabı kalitesinde çalışma notlarını** ve **etkileşimli 2D/3D laboratuvarları** tek çatı altında birleştiren, modüler bir **İnteraktif Çalışma Kitabı** haline getirmek.
+
+> **Temel İlkeler:**
+> 1. **Mevcut Çalışan Panel Korunur:** Şu anki 4 sekme (Fazör, Fourier Serisi L10, FT/Ters FT, Slayt 10 Örnekleri), 9 tema (`Aydınlık`, `Defter`, `Defter (Koyu)`, `Yakut`, `Obsidian`, `VS Code`, `Catppuccin`, `Nord`, `Sıcak Grafit`) ve özel 2D/3D Canvas motorumuz (`viz3d.js`) bozulmadan korunur.
+> 2. **Önce Onay, Sonra Tasarım:** Her yeni ünite ve görsel düzen değişikliğine başlamadan önce seçenekler kullanıcıya sunulup netleştirilir.
+> 3. **Matematiksel Standart:** Tüm formüller katı KaTeX dizgisinde (`throwOnError: true`), sayılar mümkün olduğunca kesirli/köklü, ana denklemler kırmızı defter okuyla işaretli, Dr. Seçkin Arı / Oppenheim notasyonuna %100 uyumlu olur.
+> 4. **Temiz Git Akışı:** Her faz/ünite ayrı bir `feat/...` dalında geliştirilir, Türkçe anlaşılır commit mesajlarıyla ilerlenir, görsel onay ve `node tests/verify.mjs` sonrası `main` dalına birleştirilir.
 
 ---
 
-## 1. Mevcut Durum Envanteri (v1.0 — Tamamlananlar)
+## 1. Kaynak Envanteri (Ders Slaytları ve Sınav Soruları)
 
-Proje şu an kurulum gerektirmeyen (tarayıcıda `index.html` açılarak doğrudan `file://` üzerinden de çalışabilen) modüler HTML/CSS/Vanilla JS yapısındadır. Tüm JS modülleri `window.SinyalLab` ad alanı altında classic `<script defer>` ile yüklenir (yerel `file://` CORS engeli oluşmaz).
+Klasördeki yerel kaynaklar `.gitignore` ile Git dışı tutulur, ancak geliştirme sırasında birebir referans alınır:
 
-### Dosya Haritası
-| Dosya | Boyut / Satır | Sorumluluk |
-| :--- | ---: | :--- |
-| `index.html` | 708 satır | 4 sekmeli ana iskelet, KaTeX + Google Fonts (`Inter`, `JetBrains Mono`), statik `data-tex` formülleri, 3D sarmal hız/zaman kontrolleri |
-| `css/style.css` | 780 satır | Sadeleştirilmiş ders kitabı teması (Koyu & Açık tema), 2 sütunlu yerleşim, `.eq-block` sol çizgili denklem blokları, numaralı `.solution-steps` |
-| `js/math-engine.js` | 574 satır | Karmaşık sayı aritmetiği, sayısal Fourier serisi, HiDPI canvas yardımcısı, kesirli/köklü formatlayıcılar (`fmtFrac`, `texFrac`, `texComplexFrac`), KaTeX render yardımcıları |
-| `js/phasor-lab.js` | 1140 satır | **Sekme 1:** Tek/Çift Fazör & Faz Farkı (`Re` eksenine tutarlı izdüşüm, sürükle-bırak fazör ucu), Euler Eşlenik Çifti, Çoklu Harmonik Fazör Zinciri / Episikl (Örnek 1–9 + özel ifade) |
-| `js/fourier-series-lab.js` | 477 satır | **Sekme 2:** Slayt 10 Analiz ($a_k$ integrali, integrand grafiği, RMSE, katsayı tablosu, $2\pi a_k$ spektrumu) ve Sentez harmonik oluşturucu |
-| `js/fourier-transform-lab.js` | 339 satır | **Sekme 3:** İleri FT, Ters FT ve Periyodik → Periyodik Olmayan ($T \to \infty$) geçiş köprüsü (`L12+`) |
-| `js/examples-lab.js` | 1200 satır | **Sekme 4:** `BSM307_L10.pdf` içindeki **9 örneğin tamamı** + 10. kart (`Kendi İşaretini Çöz`), dinamik parametreli KaTeX adım adım çözümler, 2D zaman/spektrum, tüm örneklerde `Fazör Lab'da Aç` köprüsü |
-| `js/viz3d.js` | 481 satır | 2D Canvas tabanlı 3D projeksiyon motoru: **3D Karmaşık Spektrum** $(\omega, \text{Re}, \text{Im})$ ve **3D Zaman Sarmalı** $(t, \text{Re}, \text{Im})$, açılıp kapanabilen Re arka duvar & Im taban izdüşümleri |
-| `js/custom-solver.js` | 438 satır | Gömülü sembolik sinüzoidal Fourier serisi çözücü (DC, `cos`, `sin`, `cos^2`, `sin^2`, kesirler, `pi`, derece `°`/`deg` desteği) ve KaTeX ders kitabı adımları |
-| `js/app.js` | 85 satır | Sekme yönetimi, tema kalıcılığı, pencere boyutu yenileme, klavye kısayolları ve başlangıçta `renderStaticMath()` |
-| `vendor/katex/` | KaTeX 0.16.11 | `katex.min.js`, `katex.min.css` ve `fonts/` (hızlı açılış ve ağ kesintisine dayanıklılık için yerel kopya) |
-
-### Akademik Notasyon Standardı (BSM307)
-- Sentez: $x(t) = \sum_{k=-\infty}^{\infty} a_k e^{jk\omega_0 t}$
-- Analiz: $a_k = \frac{1}{T_0} \int_{T_0} x(t) e^{-jk\omega_0 t} \, dt$
-- Periyodik işaretin FT spektrumu: $X(\omega) = \sum_{k=-\infty}^{\infty} 2\pi a_k \, \delta(\omega - k\omega_0)$
-- Fazör gösterimi: Hem $\cos$ hem $\sin$ (`cos - 90°`) fazörleri ortak **Re** eksenine izdüşürülür; `Im{z₁}` isteğe bağlı ve varsayılan olarak kapalıdır.
-- Sayısal çıktı tercihi: Ondalık küsürat yerine mümkün olduğunca **tam kesirli / köklü** gösterim ($\frac{1}{2}, -\frac{\sqrt{2}}{4}, \frac{2\pi}{3}$).
+| Klasör | Dosyalar | Kapsam |
+| :--- | :--- | :--- |
+| `slaytlar/` | `BSM307_L01.pdf` – `BSM307_L13.pdf` | 13 haftalık tüm ders anlatımı ve slayt içi örnekler |
+| `ders-sorular/` | `BSM307_AraSınav_ÖrnekSorular(_2, _3).pdf` | 3 set ara sınav çalışma sorusu (`L01–L09`) |
+| `ders-sorular/` | `BSM307_OrnekFinalSorulari(_1, _2).pdf` | 2 set final çalışma sorusu (`L06–L13`) |
 
 ---
 
-## 2. Yeni Repository ve Git İş Akışı (Faz 0)
+## 2. Her Ünite İçin Standart 4 Sütunlu Ders Kitabı Yapısı
 
-Projenin ders PDF'lerinin bulunduğu klasörden ayrılıp bağımsız bir Git deposuna taşınması planlanmıştır.
+Eklenen her yeni konu/ünite aynı sade, tutarlı ve öğrenme odaklı 4 parçadan oluşur:
 
-### Önerilen Dizin Yapısı
+1. **Çalışma Notu & Temel Formüller:**
+   - Konunun sezgisel mantığı ("Bu kavram neden var?", "Gerçek dünyada/mühendislikte ne anlatır?").
+   - Kırmızı defter oklarıyla vurgulanan temel denklemler ve özellik tabloları.
+   - Sık yapılan sınav hataları ve hızlı kontrol ipuçları.
+2. **Etkileşimli Laboratuvar:**
+   - Sürükle-bırak 2D/3D grafikler, canlı parametre sürgüleri, anlık tepki simülasyonları.
+3. **Slayt Örnekleri (`BSM307_Lxx.pdf`):**
+   - Slaytlardaki çözümlü örneklerin dinamik parametreli KaTeX adım adım çözümleri + senkronize grafikleri.
+4. **Çözümlü Sınav Soruları (`ders-sorular/`):**
+   - Ara sınav ve final soru havuzundan o üniteye ait sorular; **İpucu / Adım Adım KaTeX Çözüm / Etkileşimli Görsel Doğrulama** ile birlikte.
+
+---
+
+## 3. BSM307 Ders Haritası — 6 Modüler Ünite
+
+| Ünite | Slaytlar | Konular | Öne Çıkan Etkileşimli Görselleştirmeler |
+| :--- | :--- | :--- | :--- |
+| **Ünite 1** | `L01–L03` | Temel İşaretler, Sistem Özellikleri, Konvolüsyon | $x(at+b)$ dönüşüm animasyonu, Çift/Tek ayrışımı, "Ters çevir–Kaydır–Çarp–Topla" canlı konvolüsyon bandı |
+| **Ünite 2** | `L04–L05` | Fark Denklemleri & Durum Denklemleri | Homojen + özel çözüm adımları, başlangıç koşulu tepkisi, durum uzayı ($A, B, C, D$) yörünge & blok şema |
+| **Ünite 3** | `L06–L09` | **z-Dönüşümü & z-Domeninde Sistem Analizi** | Sürükle-bırak Kutup–Sıfır ($z$-düzlemi), canlı ROC halkaları, **3D $|H(z)|$ yüzeyi & birim çember kesiti = $|H(e^{j\omega})|$**, Ters Z kısmi kesir çözücü, Direkt Form I/II blok diyagramı |
+| **Ünite 4** | `L10–L11` | **Fourier Serisi & Özellikleri** *(L10 Mevcut!)* | Mevcut Fazör + Analiz/Sentez + 9 Slayt Örneği + Özel Motor; üzerine Çalışma Notu + `L11` özellikleri (öteleme, türev, konvolüsyon) + Final Soruları |
+| **Ünite 5** | `L12` | **Sürekli-Zaman Fourier Dönüşümü (FT & Ters FT)** | Mevcut FT/Ters FT/$T\to\infty$ köprüsü + Çalışma Notu + `L12` slayt örnekleri + LTI frekans cevabı $H(\omega)$ + Final Soruları |
+| **Ünite 6** | `L13` | **Örnekleme Teoremi & Nyquist Kriteri** | Canlı $f_s$ sürgüsü ile spektrum kopyaları, **Aliasing (örtüşme)** ve hayalet sinüs oluşumu, ideal alçak geçiren yeniden oluşturma |
+
+---
+
+## 4. Hedef Dosya ve Modül Mimarisi
+
 ```text
-bsm307-sinyal-lab/
-├── .gitignore
-├── README.md
-├── PROJECT_PLAN.md
-├── HANDOFF_PROMPT.md
-├── index.html
+sas-signal-graph-motoru/
+├── index.html                  # Ana kabuk + Ünite navigasyonu + mevcut paneller
 ├── css/
-│   └── style.css
+│   └── style.css               # 9 tema + ders kitabı çalışma notu & soru kartı stilleri
 ├── js/
-│   ├── app.js
-│   ├── math-engine.js
-│   ├── phasor-lab.js
-│   ├── fourier-series-lab.js
-│   ├── fourier-transform-lab.js
-│   ├── examples-lab.js
-│   ├── custom-solver.js
-│   └── viz3d.js
-├── vendor/
-│   └── katex/
-└── tests/                  # (Yeni) Node tabanlı otomatik doğrulama scriptleri
-    └── verify.mjs
+│   ├── app.js                  # Ünite yöneticisi, sekme yönetimi, tema seçici, kısayollar
+│   ├── math-engine.js          # Ortak karmaşık sayı, KaTeX, kesirli formatlayıcı, 2D çizim
+│   ├── viz3d.js                # Ortak 3D Canvas projeksiyon, sarmal, 3D |H(z)| yüzey motoru
+│   ├── notes-renderer.js       # (Yeni) Çalışma notu, özellik tablosu ve sınav soru kartı yardımcısı
+│   ├── custom-solver.js        # Sinüzoidal Fourier sembolik çözücü
+│   ├── phasor-lab.js           # Ünite 4: Fazör Lab
+│   ├── fourier-series-lab.js   # Ünite 4: Fourier Serisi (L10) + L11 Özellikleri
+│   ├── fourier-transform-lab.js# Ünite 5: FT & Ters FT (L12)
+│   ├── examples-lab.js         # Ünite 4: Slayt 10 Örnekleri + Özel Motor
+│   ├── z-transform-lab.js      # (Yeni) Ünite 3: z-Dönüşümü, Kutup-Sıfır, ROC, 3D |H(z)|, Ters Z
+│   ├── sampling-lab.js         # (Yeni) Ünite 6: Örnekleme, Nyquist & Aliasing (L13)
+│   ├── signals-conv-lab.js     # (Yeni) Ünite 1: İşaret Dönüşümleri, Sistem Özellikleri, Konvolüsyon
+│   └── diff-state-lab.js       # (Yeni) Ünite 2: Fark Denklemleri & Durum Uzayı
+├── vendor/katex/               # Yerel KaTeX 0.16.11
+└── tests/verify.mjs            # Otomatik doğrulama paketi (her üniteyle genişler)
 ```
 
-### Git Stratejisi
-- `main`: Her zaman çalışan, testten geçmiş kararlı sürüm.
-- `v1.0.0` etiketi: Mevcut çalışan hal ilk commit olarak etiketlenir (`git commit -m "chore: import v1.0 baseline (KaTeX + Slide 10 examples + 3D canvas)"`).
-- Her yeni özellik ayrı bir `feat/...` dalında geliştirilir, görsel onay alındıktan sonra `main` dalına birleştirilir:
-  - `feat/tests-and-dev-setup`
-  - `feat/webgl-3d-plotly` (veya `threejs`)
-  - `feat/web-audio-synth`
-  - `feat/mathlive-input`
-  - `feat/slide-11-properties`
-  - `feat/export-and-ai-assistant`
-- **Ders PDF'leri:** İhtiyaç olursa `slides/` klasörüne kopyalanabilir; `.gitignore` içine `*.pdf` eklenerek Git deposu hafif tutulur (orijinal klasör: `C:\Users\ahmet\Desktop\SakaryaUniversityCeng\3-sinif\5-yariyil\isaretler-ve-sistemler\slaytlar-sabis\`).
+---
+
+## 5. Adım Adım Uygulama Fazları (Öncelik Sırasıyla)
+
+### Faz A — Ders Kitabı Navigasyon ve Çalışma Notu Altyapısı (`feat/unit-architecture`)
+- Mevcut 4 sekmeyi bozmadan üst seviyeye **Ünite geçiş sistemi** eklenmesi (kullanıcı seçimine göre `Ünite ▾` menüsü veya sol açılıp kapanan `İçindekiler Çekmecesi`).
+- Ortak **Çalışma Notu** bileşenleri (temel denklem kartları, "Gerçek Dünyada Ne Anlatır?" blokları, özellik tabloları) ve **Etkileşimli Soru Kartı** şablonu (`Soru → İpucu → Adım Adım KaTeX Çözüm → Canlı Grafik`).
+- Mevcut `L10` Fourier Serisi bölümüne ilk **Çalışma Notu** sekmesinin eklenmesi.
+
+### Faz B — Ünite 3: z-Dönüşümü & z-Domeninde Sistem Analizi (`feat/unit-z-transform`, `L06–L09`)
+- **Sekme 1 — Çalışma Notu (`L06–L09`):** $z$-dönüşümünün mantığı, ROC kuralları, temel dönüşüm çiftleri, özellik tablosu, kararlılık–nedensellik özeti.
+- **Sekme 2 — Kutup–Sıfır, ROC & 3D $|H(z)|$ Laboratuvarı:**
+  - $z$-düzleminde birim çember üzerinde sürükle-bırak kutup (`×`) ve sıfır (`○`).
+  - Sağ yanlı / sol yanlı / iki yanlı ROC seçimi, canlı BIBO kararlılık & DTFT kontrolü, canlı $h[n]$ grafiği.
+  - `viz3d.js` üzerine **3D $|H(z)|$ yüzeyi** + $|z|=1$ birim çember kesitinden doğan $|H(e^{j\omega})|$ frekans cevabı!
+- **Sekme 3 — Ters z-Dönüşümü & Blok Diyagram (`L08–L09`):**
+  - Rasyonel $H(z) = B(z)/A(z)$ için adım adım KaTeX kısmi kesir çözücü.
+  - Fark denkleminden Direkt Form I / Direkt Form II etkileşimli blok diyagram çizimi.
+- **Sekme 4 — `L06–L09` Slayt Örnekleri & Sınav Soruları (`ders-sorular/`):** Slayt örnekleri + Ara Sınav / Final Z-dönüşümü sorularının etkileşimli çözümleri.
+
+### Faz C — Ünite 4 Genişlemesi: Fourier Serisi Özellikleri (`feat/unit-fourier-l11`, `L11`)
+- `BSM307_L11.pdf` çalışma notu ve etkileşimli özellik laboratuvarı (Zamanda Öteleme, Ters Çevirme, Ölçekleme, Türev, İntegral, Parseval — öncesi/sonrası yan yana zaman ve spektrum).
+- `L11` slayt örnekleri + Final soru setlerindeki Fourier Serisi sorularının etkileşimli çözümleri.
+
+### Faz D — Ünite 5 & 6: Fourier Dönüşümü (`L12`) ve Örnekleme/Nyquist (`L13`) (`feat/unit-ft-sampling`)
+- `L12` çalışma notu, slayt örnekleri, LTI sistem frekans cevabı $H(\omega)$ ve Final FT soruları.
+- `L13` çalışma notu, canlı **Örnekleme & Aliasing** laboratuvarı ($f_s$ sürgüsüyle spektrum kopyalarının örtüşmesi ve hayalet sinüs animasyonu) + Final örnekleme soruları.
+
+### Faz E — Ünite 1: Temel İşaretler, Sistem Özellikleri & Konvolüsyon (`feat/unit-signals-conv`, `L01–L03`)
+- `L01–L03` çalışma notu (işaret sınıfları, sistem özellikleri kontrol listesi, konvolüsyon sezgisi).
+- Etkileşimli $x(at+b)$ dönüşüm ve Çift/Tek ayrışım aracı.
+- **Canlı Konvolüsyon Laboratuvarı** (hem ayrık $x[n]*h[n]$ hem sürekli $x(t)*h(t)$ için adım adım kaydırma ve çarpım alanı).
+- `L01–L03` slayt örnekleri + Ara Sınav 1–3 sorularının etkileşimli çözümleri.
+
+### Faz F — Ünite 2: Fark Denklemleri & Durum Denklemleri (`feat/unit-diff-state`, `L04–L05`)
+- `L04–L05` çalışma notu, homojen + özel çözüm adım adım KaTeX çözücü ve başlangıç koşulu grafiği.
+- Durum uzayı ($A, B, C, D$) matrislerinden etkileşimli durum yörüngesi ve çıkış simülasyonu.
+- `L04–L05` slayt örnekleri + Ara Sınav sorularının etkileşimli çözümleri.
+
+### Faz G — İsteğe Bağlı Ek Araçlar (Konular Tamamlandıktan Sonra)
+- Mevcut `viz3d.js` üzerine hafif hover tooltip + PNG indirme.
+- MathLive görsel formül girişi, Web Audio harmonik dinleme, yazdırılabilir PDF çalışma kağıdı çıktısı.
 
 ---
 
-## 3. Planlanan Yeni Özellikler (İnternet Destekli Yol Haritası)
-
-> **Önemli Kural:** Herhangi bir görsel/tasarım veya yeni özellik değişikliğine başlanmadan önce kullanıcıya seçenekler ve taslak sunulup onay alınır.
-
-### Faz 1 — Otomatik Doğrulama & Geliştirici Altyapısı
-- `tests/verify.js`: Tüm JS dosyaları için sözdizimi (`node --check`), HTML ID tutarlılığı, katı KaTeX (`throwOnError: true`) testi ve `CustomSolver` doğruluk testlerini tek komutla çalıştıran test paketi.
-- İsteğe bağlı yerel önizleme sunucusu (`npx serve` veya `python -m http.server`) ile CDN kütüphanelerini sorunsuz test etme (aynı zamanda `file://` uyumluluğunu mümkün mertebe koruma).
-
-### Faz 2 — Gerçek WebGL 3D Grafikler (Plotly.js veya Three.js)
-- Mevcut `viz3d.js` yerine (veya alternatif mod olarak) GPU hızlandırmalı 3D grafik motoru.
-- **Hedef yetenekler:**
-  - İmleç dürtü (impulse) veya sarmal üzerine geldiğinde canlı tooltip ($k$, $\omega$, $a_k$, $2\pi a_k$, genlik ve faz).
-  - Akıcı kamera döndürme/yakınlaştırma, önceden tanımlı kamera açıları (İzometrik, Re Düzlemi, Im Düzlemi, Fazör Uçtan Bakış).
-  - Re arka duvar ve Im taban izdüşümlerinin temiz açılıp kapanması.
-  - 3D Zaman Sarmalı animasyonu (hız kontrolü + zaman sürgüsü).
-  - Tek tıkla yüksek çözünürlüklü PNG dışa aktarma.
-- **Başlamadan önce karar verilecek:** Plotly.js (bilimsel grafik/eksen/tooltip hazır) vs. Three.js (özel animasyon/sarmal performansı daha esnek).
-
-### Faz 3 — Web Audio API: Harmonikleri Ses Olarak Dinleme
-- Harici kütüphane gerektirmeden tarayıcının yerleşik `AudioContext` + `PeriodicWave` / osilatör yapısıyla:
-  - Fourier Serisi (Sekme 2) ve Slayt 10 Örnekleri (Sekme 4) için **Sesle Dinle (Oynat / Durdur)** düğmesi.
-  - Temel frekans seçici (ör. 220 Hz / 440 Hz duyulabilir skala) ve ses seviyesi kontrolü (güvenli limiter / yumuşak fade-in-out ile kulak koruması).
-  - Harmonik sayısı $N$ artırıldıkça kare dalga / darbe / özel işaretin tınısının canlı değişimini duyma; tekil harmonikleri susturma/açma (mute/solo) ve faz farkının duyuma etkisini test etme.
-
-### Faz 4 — MathLive Görsel Matematik Editörü (`Kendi İşaretini Çöz`)
-- `examples-lab.js` içindeki 10. kartta düz metin kutusu yerine (veya yanında senkronize) CDN üzerinden **MathLive** (`<math-field>`) editörü.
-- Kesir, üs ($\cos^2$, $\sin^2$), $\pi$, derece ve parantezleri görsel klavyeyle yazma.
-- MathLive'ın LaTeX çıktısını mevcut `CustomSolver.solveExpression()` motoruna çeviren güvenilir LaTeX → ifade dönüştürücü köprüsü.
-
-### Faz 5 — Slayt 11 Modülü: Fourier Serisi Özellikleri
-- Kaynak: `BSM307_L11.pdf` (ders bu konuya geçtiğinde etkinleştirilecek).
-- Kapsam:
-  - Doğrusallık, Zamanda Öteleme ($e^{-jk\omega_0 t_0}$), Zamanda Ters Çevirme ($a_{-k}$), Zaman Ölçekleme, Çarpma (Frekans Konvolüsyonu), Türev ($jk\omega_0 a_k$), İntegral ($\frac{a_k}{jk\omega_0}$), Eşlenik Simetri.
-  - Özellik öncesi ve sonrası zaman + spektrum karşılaştırmalı etkileşimli grafikler ve slayt örneklerinin KaTeX çözümleri.
-
-### Faz 6 — Dışa Aktarma & Opsiyonel Gemini API Çalışma Asistanı
-- **Not / PDF Dışa Aktarma:** Seçili örneğin grafikleri + KaTeX çözüm adımlarını temiz yazdırılabilir çalışma kağıdı (`@media print` / PDF) veya PNG olarak kaydetme.
-- **Opsiyonel AI Asistanı (BYOK — Bring Your Own Key):** Kullanıcının yalnızca isterse tarayıcı `localStorage` içine kendi Gemini API anahtarını girip, sembolik motorun kapsamadığı parçalı/integral sorularını adım adım çözdürebileceği isteğe bağlı yardımcı panel (ana uygulama API anahtarı olmadan %100 çalışmaya devam eder).
-
-### Faz 7 — Gelecek Slaytlar (L12–L13 Genişlemesi)
-- `BSM307_L12.pdf` ve `BSM307_L13.pdf` işlendiğinde Sekme 3 (FT & Ters FT) içine slayt örnekleri, FT özellikleri, LTI sistem frekans cevabı $H(\omega)$ ve filtreleme modüllerinin eklenmesi.
-
----
-
-## 4. Kalite ve Tasarım İlkeleri
-1. **Önce Onay, Sonra Tasarım Değişikliği:** Yeni UI bileşenleri veya stil değişiklikleri uygulanmadan önce kullanıcıya kısa seçenekler sunulup netleştirilir.
-2. **Temiz Ders Kitabı Estetiği:** Aşırı rozet, iç içe çerçeve ve gürültülü renk vurgularından kaçınılır; boşluk (whitespace) ve tipografi hiyerarşisi önceliklidir.
-3. **Matematiksel Tutarlılık:** BSM307 ders notasyonu (özellikle $2\pi a_k$ dürtü ağırlıkları ve ortak `Re` fazör izdüşümü) tüm sekmelerde korunur.
-4. **Sıfır Sessiz Hata:** Her PR/commit öncesi `node --check`, DOM ID kontrolü ve katı KaTeX doğrulaması çalıştırılır.
+## 6. Kalite ve Test Politikası
+- Her yeni ünite için `tests/verify.mjs` içine sözdizimi, DOM ID, katı KaTeX (`throwOnError: true`) ve matematiksel doğruluk testleri eklenir.
+- Tüm ders PDF'leri (`slaytlar/`, `ders-sorular/`, `*.pdf`) `.gitignore` ile depo dışında tutulur.
