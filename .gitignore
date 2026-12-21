@@ -1,0 +1,21 @@
+# Ders PDF'leri ve slayt arşivleri (depoyu hafif ve telif-güvenli tutmak için)
+*.pdf
+slaytlar/
+slides/
+
+# İşletim sistemi & editör artıkları
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# Node / geçici dosyalar
+node_modules/
+npm-debug.log*
+*.log
+tmp/
+.cache/

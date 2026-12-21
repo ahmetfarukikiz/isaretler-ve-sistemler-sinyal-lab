@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BSM307 İşaretler ve Sistemler — Fazör & Fourier Laboratuvarı</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="vendor/katex/katex.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">BSM307</div>
+      <div class="brand-text">
+        <h1>İşaretler ve Sistemler — İnteraktif Laboratuvar</h1>
+        <p>Fazör Gösterimi • Fourier Seri Açılımı (Slayt 10) • Fourier Dönüşümü</p>
+      </div>
+    </div>
+
+    <nav class="main-nav" role="tablist" aria-label="Laboratuvar Sekmeleri">
+      <button class="nav-tab active" data-tab="phasor" role="tab" aria-selected="true">
+        <span class="tab-num">1</span>
+        <span>Fazör &amp; Faz Farkı</span>
+      </button>
+      <button class="nav-tab" data-tab="fs" role="tab" aria-selected="false">
+        <span class="tab-num">2</span>
+        <span>Fourier Serisi <em class="pill pill-l10">L10</em></span>
+      </button>
+      <button class="nav-tab" data-tab="ft" role="tab" aria-selected="false">
+        <span class="tab-num">3</span>
+        <span>FT &amp; Ters FT <em class="pill pill-adv">L12+</em></span>
+      </button>
+      <button class="nav-tab" data-tab="examples" role="tab" aria-selected="false">
+        <span class="tab-num">4</span>
+        <span>Slayt 10 Örnekleri <em class="pill pill-l10">9 Örnek + Özel</em></span>
+      </button>
+    </nav>
+
+    <div class="topbar-actions">
+      <button id="themeToggle" class="btn-icon" title="Koyu / Açık Tema Değiştir" aria-label="Tema Değiştir">
+        <span id="themeIcon">☀️</span>
+        <span id="themeLabel">Açık Tema</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ================================================================ -->
+    <!-- TAB 1: PHASOR & PHASE DIFFERENCE LAB                             -->
+    <!-- ================================================================ -->
+    <section id="tab-phasor" class="tab-panel active" role="tabpanel">
+      <div class="panel-header">
+        <div>
+          <h2>Fazör Gösterimi, Reel/İmajiner İzdüşüm ve Faz Açısı Farkı</h2>
+          <p class="subtitle">
+            Karmaşık düzlemde dönen fazörlerin <strong>Reel (Re → cos)</strong> ve <strong>İmajiner (Im → sin)</strong> eksenlere izdüşümünü, iki dalga arasındaki faz farkını ve Euler eşlenik fazör çiftini canlı gözlemleyin.
+          </p>
+        </div>
+        <div class="segmented" id="phasorModeSwitch">
+          <button class="seg-btn active" data-mode="single">Tek Fazör &amp; Faz Farkı (Re/Im)</button>
+          <button class="seg-btn" data-mode="euler">Euler Eşlenik Çifti (e<sup>+jωt</sup> + e<sup>−jωt</sup>)</button>
+          <button class="seg-btn" data-mode="multi">Çoklu Harmonik Fazör (Örnek 1–9)</button>
+        </div>
+      </div>
+
+      <!-- Playback & Time Bar -->
+      <div class="card toolbar-card">
+        <div class="playback-controls">
+          <button id="phPlayBtn" class="btn btn-primary">⏸ Duraklat</button>
+          <button id="phResetBtn" class="btn">↺ Sıfırla (t = 0)</button>
+          <button id="phStepBtn" class="btn">⏭ +15° İlerle</button>
+        </div>
+        <div class="slider-inline grow">
+          <label for="phTimeSlider">Zaman <span class="mono">t</span>:</label>
+          <input type="range" id="phTimeSlider" min="0" max="6.2832" step="0.005" value="0" />
+          <span id="phTimeVal" class="mono badge-val">0.00 sn</span>
+        </div>
+        <div class="slider-inline">
+          <label for="phSpeedSlider">Hız:</label>
+          <input type="range" id="phSpeedSlider" min="0.1" max="2.5" step="0.05" value="0.6" />
+          <span id="phSpeedVal" class="mono badge-val">0.60x</span>
+        </div>
+      </div>
+
+      <!-- MODE A: SINGLE PHASOR & DUAL WAVE PHASE DIFFERENCE -->
+      <div id="phasorSingleView" class="mode-view active">
+        <div class="preset-row">
+          <span class="preset-label">Hızlı Testler:</span>
+          <button class="chip" data-ph-preset="cos-sin">cos(ωt) vs sin(ωt) [90° Fark]</button>
+          <button class="chip" data-ph-preset="in-phase">Aynı Faz (Δφ = 0°)</button>
+          <button class="chip" data-ph-preset="anti-phase">Ters Faz (Δφ = 180°)</button>
+          <button class="chip" data-ph-preset="lead-45">İleri Faz (+45° / +π/4)</button>
+          <button class="chip" data-ph-preset="lag-60">Geri Faz (−60° / −π/3)</button>
+          <button class="chip" data-ph-preset="l10-ex3">Slayt 10 Örnek 3: sin(2t + π/4)</button>
+        </div>
+
+        <div class="phasor-stage-grid">
+          <div class="card canvas-card">
+            <div class="card-title-row">
+              <h3>Karmaşık Düzlem (Fazör Diyagramı)</h3>
+              <span class="hint">İpucu: Fazör uçlarını fareyle sürükleyerek faz/genlik değiştirebilirsiniz</span>
+            </div>
+            <canvas id="phasorCircleCanvas" class="viz-canvas" height="390"></canvas>
+            <div class="legend-row">
+              <span><i class="dot c-blue"></i>Fazör 1 (z₁)</span>
+              <span><i class="dot c-green"></i>x₁ = Re{z₁} (Gerçel)</span>
+              <span><i class="dot c-amber"></i>Fazör 2 (z₂) &amp; x₂ = Re{z₂}</span>
+              <span><i class="dot c-pink"></i>Im{z₁} (Sanal bileşen)</span>
+              <span><i class="dot c-purple"></i>Toplam (x₁+x₂)</span>
+            </div>
+          </div>
+
+          <div class="card canvas-card">
+            <div class="card-title-row">
+              <h3>Zaman Domaini Yansıması — x(t) = Re{z(t)}</h3>
+              <div class="mini-toggles">
+                <label class="chk"><input type="checkbox" id="phShowRe" checked /> x₁ = Re{z₁}</label>
+                <label class="chk"><input type="checkbox" id="phShowWave2" checked /> x₂ = Re{z₂}</label>
+                <label class="chk"><input type="checkbox" id="phShowIm" /> Im{z₁} (Sanal)</label>
+                <label class="chk"><input type="checkbox" id="phShowSum" /> Toplam</label>
+              </div>
+            </div>
+            <canvas id="phasorTimeCanvas" class="viz-canvas" height="390"></canvas>
+            <div id="phasorMetricsBar" class="metrics-bar"></div>
+          </div>
+        </div>
+
+        <div class="controls-grid-2">
+          <!-- Wave 1 Controls -->
+          <div class="card control-card border-blue">
+            <div class="card-title-row">
+              <h3><i class="dot c-blue"></i> Dalga 1 (Referans Fazör)</h3>
+              <div class="segmented small" id="w1FuncSwitch">
+                <button class="seg-btn active" data-fn="cos">cos</button>
+                <button class="seg-btn" data-fn="sin">sin (cos−90°)</button>
+              </div>
+            </div>
+            <div class="control-row">
+              <label>Genlik <span class="mono">A₁</span></label>
+              <input type="range" id="w1Amp" min="0.2" max="2.0" step="0.05" value="1.0" />
+              <span id="w1AmpVal" class="mono val">1.00</span>
+            </div>
+            <div class="control-row">
+              <label>Açısal Frekans <span class="mono">ω₁</span> (rad/sn)</label>
+              <input type="range" id="w1Omega" min="0.5" max="6.0" step="0.5" value="2.0" />
+              <span id="w1OmegaVal" class="mono val">2.0</span>
+            </div>
+            <div class="control-row">
+              <label>Faz Açısı <span class="mono">φ₁</span> (derece)</label>
+              <input type="range" id="w1Phase" min="-180" max="180" step="1" value="0" />
+              <span id="w1PhaseVal" class="mono val">0° (0)</span>
+            </div>
+            <div id="w1FormulaBox" class="formula-box"></div>
+          </div>
+
+          <!-- Wave 2 Controls -->
+          <div class="card control-card border-amber">
+            <div class="card-title-row">
+              <h3><i class="dot c-amber"></i> Dalga 2 (Karşılaştırma Fazörü)</h3>
+              <div class="segmented small" id="w2FuncSwitch">
+                <button class="seg-btn" data-fn="cos">cos</button>
+                <button class="seg-btn active" data-fn="sin">sin (cos−90°)</button>
+              </div>
+            </div>
+            <div class="control-row">
+              <label>Genlik <span class="mono">A₂</span></label>
+              <input type="range" id="w2Amp" min="0.2" max="2.0" step="0.05" value="1.0" />
+              <span id="w2AmpVal" class="mono val">1.00</span>
+            </div>
+            <div class="control-row">
+              <label>Açısal Frekans <span class="mono">ω₂</span> (rad/sn)</label>
+              <input type="range" id="w2Omega" min="0.5" max="6.0" step="0.5" value="2.0" />
+              <span id="w2OmegaVal" class="mono val">2.0</span>
+            </div>
+            <div class="control-row">
+              <label>Faz Açısı <span class="mono">φ₂</span> (derece)</label>
+              <input type="range" id="w2Phase" min="-180" max="180" step="1" value="0" />
+              <span id="w2PhaseVal" class="mono val">0° (0)</span>
+            </div>
+            <div id="w2FormulaBox" class="formula-box"></div>
+          </div>
+        </div>
+
+        <div class="card insight-card">
+          <h3>📐 Faz İlişkisi Özeti (sin ↔ cos &amp; İleri/Geri Faz)</h3>
+          <div id="phaseRelationSummary" class="insight-grid"></div>
+        </div>
+      </div>
+
+      <!-- MODE B: EULER CONJUGATE PHASOR PAIR -->
+      <div id="phasorEulerView" class="mode-view">
+        <div class="card info-banner">
+          <strong>Slayt 10 Bağlantısı:</strong> Gerçel bir sinüsoid, zıt yönde dönen iki karmaşık üstel fazörün toplamıdır:
+          <span class="mono">A·cos(ω₀t + φ) = (A/2)e<sup>jφ</sup>·e<sup>+jω₀t</sup> + (A/2)e<sup>−jφ</sup>·e<sup>−jω₀t</sup></span>.
+          İki fazörün imajiner bileşenleri her <em>t</em> anında birbirini yok eder; toplam vektör daima Reel eksen üzerinde kalır!
+        </div>
+
+        <div class="euler-grid">
+          <div class="card canvas-card">
+            <div class="card-title-row">
+              <h3>Zıt Yönlü Eşlenik Fazörler (a₁e<sup>+jω₀t</sup> + a₋₁e<sup>−jω₀t</sup>)</h3>
+              <label class="chk"><input type="checkbox" id="euTipToTail" checked /> Uç-uca Toplam Göster</label>
+            </div>
+            <canvas id="eulerPhasorCanvas" class="viz-canvas" height="360"></canvas>
+            <div class="legend-row">
+              <span><i class="dot c-blue"></i>k = +1 (Saat Yönü Tersi: +ω₀)</span>
+              <span><i class="dot c-amber"></i>k = −1 (Saat Yönü: −ω₀)</span>
+              <span><i class="dot c-green"></i>Toplam x(t) (Daima Reel!)</span>
+            </div>
+          </div>
+
+          <div class="card canvas-card">
+            <div class="card-title-row">
+              <h3>Zaman Domaini x(t) &amp; Frekans Spektrumu X(ω)</h3>
+              <span class="pill pill-l10">2πaₖ Ağırlıkları</span>
+            </div>
+            <canvas id="eulerTimeCanvas" class="viz-canvas" height="190"></canvas>
+            <canvas id="eulerSpecCanvas" class="viz-canvas" height="170"></canvas>
+          </div>
+        </div>
+
+        <div class="card control-card">
+          <div class="euler-controls-row">
+            <div class="segmented" id="euFuncSwitch">
+              <button class="seg-btn active" data-fn="cos">x(t) = A·cos(ω₀t + φ)</button>
+              <button class="seg-btn" data-fn="sin">x(t) = A·sin(ω₀t + φ)</button>
+            </div>
+            <div class="slider-inline">
+              <label>Genlik <span class="mono">A</span>:</label>
+              <input type="range" id="euAmp" min="0.5" max="2.5" step="0.1" value="1.0" />
+              <span id="euAmpVal" class="mono badge-val">1.0</span>
+            </div>
+            <div class="slider-inline">
+              <label>Frekans <span class="mono">ω₀</span>:</label>
+              <input type="range" id="euOmega" min="1" max="6" step="1" value="2" />
+              <span id="euOmegaVal" class="mono badge-val">2 rad/sn</span>
+            </div>
+            <div class="slider-inline grow">
+              <label>Faz <span class="mono">φ</span>:</label>
+              <input type="range" id="euPhase" min="-180" max="180" step="5" value="45" />
+              <span id="euPhaseVal" class="mono badge-val">45° (π/4)</span>
+            </div>
+          </div>
+          <div id="eulerFormulaPanel" class="formula-box mt-12"></div>
+        </div>
+      </div>
+
+      <!-- MODE C: MULTI-HARMONIC PHASOR CHAIN (EPICYCLE — ALL SLIDE 10 EXAMPLES) -->
+      <div id="phasorMultiView" class="mode-view">
+        <div class="card info-banner">
+          <strong>Çoklu Harmonik Fazör Zinciri (Epicycle):</strong>
+          Slayt 10'daki <strong>Örnek 1–9</strong>'un tamamını uç-uca eklenen dönen fazör halkaları olarak izleyebilirsiniz.
+          <em>Kosinüs Zinciri</em>nde toplam ucun <strong>Re</strong> izdüşümü x(t)'yi çizer; <em>Euler Eşlenik Zinciri</em>nde ise ±k çiftleri imajiner bileşeni sıfırlayıp ucu daima <strong>Re ekseninde</strong> tutar!
+        </div>
+
+        <div class="preset-row" id="multiExampleBar">
+          <span class="preset-label">Slayt 10 Örneği Seç:</span>
+          <button class="chip" data-multi-ex="1">Ö1: cos(2t)</button>
+          <button class="chip" data-multi-ex="2">Ö2: sin(2t)</button>
+          <button class="chip" data-multi-ex="3">Ö3: sin(2t+π/4)</button>
+          <button class="chip active-chip" data-multi-ex="4">Ö4: cos(4t)+sin(6t)</button>
+          <button class="chip" data-multi-ex="5">Ö5: sin²(2t)</button>
+          <button class="chip" data-multi-ex="6">Ö6: Sentez (ω₀=2π)</button>
+          <button class="chip" data-multi-ex="7">Ö7: Karmaşık a±₁</button>
+          <button class="chip" data-multi-ex="8">Ö8: Dikdörtgen Darbe</button>
+          <button class="chip" data-multi-ex="9">Ö9: Dürtü Katarı</button>
+        </div>
+
+        <div class="phasor-stage-grid">
+          <div class="card canvas-card">
+            <div class="card-title-row">
+              <h3>Uç-Uca Dönen Fazörler — <span id="multiTitle">Örnek 4</span></h3>
+              <div class="segmented small" id="multiStyleSwitch">
+                <button class="seg-btn active" data-style="cosine">Kosinüs Zinciri (Re İzdüşüm)</button>
+                <button class="seg-btn" data-style="euler">Euler ±k Zinciri (Daima Re)</button>
+              </div>
+            </div>
+            <canvas id="multiPhasorCanvas" class="viz-canvas" height="390"></canvas>
+            <div class="legend-row">
+              <span><i class="dot c-amber"></i>DC (a₀)</span>
+              <span><i class="dot c-blue"></i>Dönen Harmonik Fazörler</span>
+              <span><i class="dot c-green"></i>Toplam x(t) = Re{uç}</span>
+              <label class="chk" style="margin-left:auto;"><input type="checkbox" id="multiShowTrail" checked /> Yörünge İzi</label>
+            </div>
+          </div>
+
+          <div class="card canvas-card">
+            <div class="card-title-row">
+              <h3>Zaman Domaini Sentezi — x(t)</h3>
+              <div class="slider-inline" id="multiNWrap" style="display:none;">
+                <label>Harmonik <span class="mono">N</span>:</label>
+                <input type="range" id="multiNSlider" min="1" max="15" step="1" value="7" />
+                <span id="multiNVal" class="mono badge-val">7</span>
+              </div>
+            </div>
+            <canvas id="multiTimeCanvas" class="viz-canvas" height="390"></canvas>
+            <div id="multiInfoBox" class="formula-box mt-12"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 2: FOURIER SERIES (SLIDE 10 — ANALYSIS, SYNTHESIS, SPECTRUM) -->
+    <!-- ================================================================ -->
+    <section id="tab-fs" class="tab-panel" role="tabpanel">
+      <div class="panel-header">
+        <div>
+          <h2>Fourier Seri Açılımı — Analiz, Sentez ve Frekans Domaini (Slayt 10)</h2>
+          <p class="subtitle">
+            Periyodik sürekli-zaman işaretlerinin <strong>Analiz (a<sub>k</sub> integrali)</strong>, <strong>Sentez (harmonik toplamı)</strong> ve <strong>Frekans Spektrumu X(&omega;) = &Sigma; 2&pi;a<sub>k</sub>&delta;(&omega; &minus; k&omega;<sub>0</sub>)</strong> gösterimleri.
+          </p>
+        </div>
+        <div class="segmented" id="fsModeSwitch">
+          <button class="seg-btn active" data-mode="analysis">Analiz Paneli (x(t) → aₖ &amp; X(ω))</button>
+          <button class="seg-btn" data-mode="synthesis">Sentez Paneli (aₖ → x(t))</button>
+        </div>
+      </div>
+
+      <!-- Reference Formulas Strip -->
+      <div class="formula-strip-3">
+        <div class="card formula-card">
+          <div class="formula-tag">SENTEZ DENKLEMİ · SLAYT 10</div>
+          <div class="math-display" data-tex-block="x(t) = \sum_{k=-\infty}^{\infty} a_k\,e^{jk\omega_0 t}"></div>
+          <div class="formula-sub" data-tex="\omega_0 = \frac{2\pi}{T_0}\ \text{(rad/sn)}"></div>
+        </div>
+        <div class="card formula-card">
+          <div class="formula-tag">ANALİZ DENKLEMİ · SLAYT 10</div>
+          <div class="math-display" data-tex-block="a_k = \frac{1}{T_0}\int_{t_1}^{t_1+T_0} x(t)\,e^{-jk\omega_0 t}\,dt"></div>
+          <div class="formula-sub" data-tex="a_0:\ \text{DC bileşen},\quad k \in \mathbb{Z}"></div>
+        </div>
+        <div class="card formula-card">
+          <div class="formula-tag">FREKANS SPEKTRUMU · SLAYT 10</div>
+          <div class="math-display" data-tex-block="X(\omega) = \sum_{k=-\infty}^{\infty} 2\pi a_k\,\delta(\omega - k\omega_0)"></div>
+          <div class="formula-sub" data-tex="\omega = k\omega_0\ \text{noktalarında}\ 2\pi a_k\ \text{ağırlıklı dürtüler}"></div>
+        </div>
+      </div>
+
+      <!-- FS SUB-PANEL A: ANALYSIS -->
+      <div id="fsAnalysisView" class="mode-view active">
+        <div class="card control-card">
+          <div class="fs-controls-grid">
+            <div>
+              <label class="field-label">Periyodik İşaret x(t)</label>
+              <select id="fsSignalSelect" class="select-input">
+                <option value="rect">Periyodik Dikdörtgen Darbe (Slayt 10 Örnek 8)</option>
+                <option value="square">Simetrik Kare Dalga (±A)</option>
+                <option value="triangle">Üçgen Dalga (Simetrik)</option>
+                <option value="sawtooth">Testere Dişi Dalga</option>
+                <option value="halfsine">Yarım Dalga Doğrultulmuş Sinüs</option>
+                <option value="fullsine">Tam Dalga Doğrultulmuş Sinüs |sin|</option>
+                <option value="custom-mix">Kosinüs + Sinüs Bileşimi: cos(2ω₀t) + sin(3ω₀t)</option>
+              </select>
+            </div>
+            <div class="control-compact">
+              <label>Periyot <span class="mono">T₀</span>: <strong id="fsT0Val" class="mono">4.0 sn</strong> (<span id="fsW0Val" class="mono">ω₀ = π/2</span>)</label>
+              <input type="range" id="fsT0" min="1" max="10" step="0.5" value="4" />
+            </div>
+            <div class="control-compact" id="fsDutyWrap">
+              <label>Darbe Yarı-Genişliği <span class="mono">T₁/T₀</span>: <strong id="fsDutyVal" class="mono">0.25 (T = 4T₁)</strong></label>
+              <input type="range" id="fsDuty" min="0.05" max="0.45" step="0.0125" value="0.25" />
+            </div>
+            <div class="control-compact">
+              <label>Harmonik Sayısı <span class="mono">N</span>: <strong id="fsNVal" class="mono">11</strong></label>
+              <input type="range" id="fsN" min="1" max="80" step="1" value="11" />
+            </div>
+            <div class="control-compact">
+              <label>İncele: <span class="mono">k =</span> <strong id="fsInspectKVal" class="mono">1</strong></label>
+              <input type="range" id="fsInspectK" min="0" max="10" step="1" value="1" />
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2-uneven">
+          <div class="card canvas-card">
+            <div class="card-title-row">
+              <h3>Zaman Domaini: Gerçek x(t) ve N-Terimli Sentez x<sub>N</sub>(t)</h3>
+              <span id="fsRmseBadge" class="mono badge-val">Hata (RMSE): —</span>
+            </div>
+            <canvas id="fsTimeCanvas" class="viz-canvas" height="260"></canvas>
+            <div class="card-title-row mt-12">
+              <h3>Analiz İntegrali Görselleştirici (k = <span id="fsKLabel">1</span>)</h3>
+              <span id="fsAkReadout" class="mono badge-val">a₁ = —</span>
+            </div>
+            <canvas id="fsIntegrandCanvas" class="viz-canvas" height="170"></canvas>
+          </div>
+
+          <div class="card canvas-card">
+            <div class="card-title-row">
+              <h3>Frekans Spektrumu X(ω) (2πa<sub>k</sub>)</h3>
+              <div class="segmented small" id="fsSpecViewSwitch">
+                <button class="seg-btn active" data-view="mag-phase">|X(ω)| &amp; ∠X(ω)</button>
+                <button class="seg-btn" data-view="re-im">Re &amp; Im</button>
+              </div>
+            </div>
+            <canvas id="fsSpecTopCanvas" class="viz-canvas" height="215"></canvas>
+            <canvas id="fsSpecBotCanvas" class="viz-canvas" height="190"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title-row">
+            <h3>Fourier Seri Katsayıları Tablosu (k = −6 … +6)</h3>
+            <span class="hint">Satıra tıklayarak o k harmoniğinin analiz integralini inceleyebilirsiniz</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" id="fsCoeffTable">
+              <thead>
+                <tr>
+                  <th>k</th>
+                  <th>Frekans kω₀</th>
+                  <th>a<sub>k</sub> (Dikdörtgen)</th>
+                  <th>|a<sub>k</sub>|</th>
+                  <th>∠a<sub>k</sub></th>
+                  <th>X(kω₀) = 2πa<sub>k</sub></th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- FS SUB-PANEL B: SYNTHESIS BUILDER -->
+      <div id="fsSynthesisView" class="mode-view">
+        <div class="preset-row">
+          <span class="preset-label">Sentez Hazır Ayarları:</span>
+          <button class="chip" data-syn-preset="l10-ex6">Slayt 10 Örnek 6</button>
+          <button class="chip" data-syn-preset="square">Kare Dalga Yaklaşımı (Tek Harmonikler)</button>
+          <button class="chip" data-syn-preset="sawtooth">Testere Dişi Yaklaşımı</button>
+          <button class="chip" data-syn-preset="pure-cos">Saf Kosinüs</button>
+          <button class="chip" data-syn-preset="clear">Temizle</button>
+        </div>
+
+        <div class="grid-2-uneven">
+          <div class="card">
+            <div class="card-title-row">
+              <h3>Harmonik Katsayıları (a<sub>−k</sub> = a<sub>k</sub>* Eşlenik Simetrik)</h3>
+              <div class="slider-inline">
+                <label>ω₀:</label>
+                <input type="range" id="synOmega0" min="1" max="6.2832" step="0.1" value="6.2832" />
+                <span id="synOmega0Val" class="mono badge-val">2π</span>
+              </div>
+            </div>
+            <div id="synHarmonicSliders" class="harmonic-sliders"></div>
+            <div id="synFormulaOut" class="formula-box mt-12"></div>
+          </div>
+
+          <div class="card canvas-card">
+            <div class="card-title-row">
+              <h3>Sentezlenen İşaret x(t) ve Tekil Harmonikler</h3>
+              <label class="chk"><input type="checkbox" id="synShowComponents" checked /> Bileşenleri Göster</label>
+            </div>
+            <canvas id="synTimeCanvas" class="viz-canvas" height="250"></canvas>
+            <div class="card-title-row mt-12">
+              <h3>Çift Taraflı Frekans Spektrumu X(ω) = 2πa<sub>k</sub></h3>
+            </div>
+            <canvas id="synSpecCanvas" class="viz-canvas" height="210"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 3: FOURIER TRANSFORM & INVERSE FOURIER TRANSFORM (L12+)      -->
+    <!-- ================================================================ -->
+    <section id="tab-ft" class="tab-panel" role="tabpanel">
+      <div class="panel-header">
+        <div>
+          <h2>Fourier Dönüşümü (FT) &amp; Ters Fourier Dönüşümü (Ters FT) <span class="pill pill-adv">Slayt 12+ Ön İzleme</span></h2>
+          <p class="subtitle">
+            Periyodik olmayan (aperiyodik) işaretler için sürekli frekans spektrumu <strong>X(ω)</strong>, Ters Fourier ile zaman domainine geri dönüş ve <strong>T → ∞</strong> periyodik-aperiyodik geçiş köprüsü.
+          </p>
+        </div>
+        <div class="segmented" id="ftModeSwitch">
+          <button class="seg-btn active" data-mode="forward">Fourier Dönüşümü (x(t) → X(ω))</button>
+          <button class="seg-btn" data-mode="inverse">Ters Fourier Dönüşümü (X(ω) → x(t))</button>
+          <button class="seg-btn" data-mode="bridge">Seri → Dönüşüm Köprüsü (T → ∞)</button>
+        </div>
+      </div>
+
+      <div class="formula-strip-2">
+        <div class="card formula-card">
+          <div class="formula-tag">FOURİER DÖNÜŞÜMÜ (ANALİZ)</div>
+          <div class="math-display" data-tex-block="X(\omega) = \mathcal{F}\{x(t)\} = \int_{-\infty}^{\infty} x(t)\,e^{-j\omega t}\,dt"></div>
+          <div class="formula-sub">Zaman domaininden sürekli frekans yoğunluğuna geçiş</div>
+        </div>
+        <div class="card formula-card">
+          <div class="formula-tag">TERS FOURİER DÖNÜŞÜMÜ (SENTEZ)</div>
+          <div class="math-display" data-tex-block="x(t) = \mathcal{F}^{-1}\{X(\omega)\} = \frac{1}{2\pi}\int_{-\infty}^{\infty} X(\omega)\,e^{j\omega t}\,d\omega"></div>
+          <div class="formula-sub">Frekans spektrumundan zaman işaretinin yeniden oluşturulması</div>
+        </div>
+      </div>
+
+      <!-- FT MODE 1: FORWARD FT -->
+      <div id="ftForwardView" class="mode-view active">
+        <div class="card control-card">
+          <div class="fs-controls-grid">
+            <div>
+              <label class="field-label">Zaman Domaini İşareti x(t)</label>
+              <select id="ftSignalSelect" class="select-input">
+                <option value="rect">Dikdörtgen Darbe: rect(t / 2T₁) ↔ 2T₁·sinc</option>
+                <option value="exp1">Tek Taraflı Üstel: e^(−at) u(t) ↔ 1 / (a + jω)</option>
+                <option value="exp2">Çift Taraflı Üstel: e^(−a|t|) ↔ 2a / (a² + ω²)</option>
+                <option value="gauss">Gauss Darbesi: e^(−at²) ↔ √(π/a)·e^(−ω²/4a)</option>
+                <option value="tri">Üçgen Darbe: Λ(t / τ) ↔ τ·sinc²</option>
+                <option value="modrect">Modüle Darbe: rect(t/2T₁)·cos(ω_c t)</option>
+              </select>
+            </div>
+            <div class="control-compact">
+              <label id="ftParamALabel">Genişlik / Parametre <span class="mono">T₁</span>: <strong id="ftParamAVal" class="mono">1.0</strong></label>
+              <input type="range" id="ftParamA" min="0.25" max="3.0" step="0.05" value="1.0" />
+            </div>
+            <div class="control-compact">
+              <label>Zaman Kayması <span class="mono">t₀</span>: <strong id="ftShiftVal" class="mono">0.0 sn</strong></label>
+              <input type="range" id="ftShift" min="-2.0" max="2.0" step="0.1" value="0.0" />
+            </div>
+            <div class="control-compact" id="ftModWrap" style="display:none;">
+              <label>Taşıyıcı <span class="mono">ω_c</span>: <strong id="ftWcVal" class="mono">6.0 rad/sn</strong></label>
+              <input type="range" id="ftWc" min="2" max="12" step="0.5" value="6" />
+            </div>
+          </div>
+          <div id="ftForwardFormula" class="formula-box mt-12"></div>
+        </div>
+
+        <div class="grid-2-equal">
+          <div class="card canvas-card">
+            <div class="card-title-row">
+              <h3>Zaman Domaini — x(t)</h3>
+              <span class="hint">Darbe daraldıkça spektrum genişler (Ölçekleme özelliği)</span>
+            </div>
+            <canvas id="ftTimeCanvas" class="viz-canvas" height="290"></canvas>
+          </div>
+          <div class="card canvas-card">
+            <div class="card-title-row">
+              <h3>Frekans Domaini — X(ω)</h3>
+              <div class="segmented small" id="ftSpecViewSwitch">
+                <button class="seg-btn active" data-view="mag-phase">|X(ω)| &amp; ∠X(ω)</button>
+                <button class="seg-btn" data-view="re-im">Re{X} &amp; Im{X}</button>
+              </div>
+            </div>
+            <canvas id="ftSpecTopCanvas" class="viz-canvas" height="165"></canvas>
+            <canvas id="ftSpecBotCanvas" class="viz-canvas" height="125"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- FT MODE 2: INVERSE FT -->
+      <div id="ftInverseView" class="mode-view">
+        <div class="card control-card">
+          <div class="fs-controls-grid">
+            <div>
+              <label class="field-label">Frekans Domaini Spektrumu X(ω)</label>
+              <select id="iftSpecSelect" class="select-input">
+                <option value="lpf">İdeal Alçak Geçiren Filtre: rect(ω / 2W) ↔ sin(Wt)/(πt)</option>
+                <option value="bpf">İdeal Bant Geçiren: |ω ± ω_c| ≤ W ↔ 2·cos(ω_c t)·sin(Wt)/(πt)</option>
+                <option value="tri">Üçgen Spektrum Λ(ω / W) ↔ sinc²</option>
+                <option value="gauss">Gauss Spektrumu e^(−ω² / 2σ²)</option>
+                <option value="impulses">Dürtü Çifti: π[δ(ω−ω₀)+δ(ω+ω₀)] ↔ cos(ω₀t)</option>
+              </select>
+            </div>
+            <div class="control-compact">
+              <label id="iftWLabel">Kesim Bant Genişliği <span class="mono">W</span>: <strong id="iftWVal" class="mono">3.0 rad/sn</strong></label>
+              <input type="range" id="iftW" min="0.5" max="8.0" step="0.25" value="3.0" />
+            </div>
+            <div class="control-compact">
+              <label>Doğrusal Faz Eğimi <span class="mono">e^(−jωt₀)</span>: <strong id="iftT0Val" class="mono">t₀ = 0.0</strong></label>
+              <input type="range" id="iftT0" min="-2.5" max="2.5" step="0.1" value="0.0" />
+            </div>
+            <div class="control-compact" id="iftWcWrap" style="display:none;">
+              <label>Merkez Frekans <span class="mono">ω_c</span>: <strong id="iftWcVal" class="mono">6.0</strong></label>
+              <input type="range" id="iftWc" min="2" max="10" step="0.5" value="6" />
+            </div>
+          </div>
+          <div id="iftFormulaBox" class="formula-box mt-12"></div>
+        </div>
+
+        <div class="grid-2-equal">
+          <div class="card canvas-card">
+            <div class="card-title-row">
+              <h3>Verilen Frekans Spektrumu — X(ω)</h3>
+              <span class="hint">Frekans ekseninde genişleme ↔ zamanda daralma</span>
+            </div>
+            <canvas id="iftSpecCanvas" class="viz-canvas" height="290"></canvas>
+          </div>
+          <div class="card canvas-card">
+            <div class="card-title-row">
+              <h3>Ters Fourier ile Elde Edilen İşaret — x(t)</h3>
+              <span class="mono badge-val">Sayısal &amp; Analitik Karşılaştırma</span>
+            </div>
+            <canvas id="iftTimeCanvas" class="viz-canvas" height="290"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- FT MODE 3: BRIDGE FROM FOURIER SERIES TO FOURIER TRANSFORM -->
+      <div id="ftBridgeView" class="mode-view">
+        <div class="card info-banner">
+          <strong>Slayt 10 Örnek 8'den Fourier Dönüşümüne Köprü:</strong>
+          Periyodik dikdörtgen darbenin genişliği <span class="mono">2T₁</span> sabit tutulup periyot <span class="mono">T</span> büyütüldükçe temel frekans <span class="mono">ω₀ = 2π/T</span> küçülür, ayrık spektrum çizgileri sıklaşır ve <span class="mono">T·aₖ</span> zarfı sürekli Fourier Dönüşümü <span class="mono">X(ω) = 2T₁·sinc(ωT₁/π)</span> eğrisine oturur!
+        </div>
+        <div class="card control-card">
+          <div class="fs-controls-grid">
+            <div class="control-compact">
+              <label>Periyot <span class="mono">T</span> (Sabit T₁ = 1): <strong id="brTVal" class="mono">T = 4·T₁</strong></label>
+              <input type="range" id="brT" min="2.5" max="32" step="0.5" value="4" />
+            </div>
+            <div class="preset-row inline-presets">
+              <button class="chip" data-br-t="4">T = 4T₁ (Slayt 10 s.114)</button>
+              <button class="chip" data-br-t="8">T = 8T₁</button>
+              <button class="chip" data-br-t="16">T = 16T₁</button>
+              <button class="chip" data-br-t="32">T = 32T₁ (T → ∞)</button>
+            </div>
+          </div>
+        </div>
+        <div class="grid-2-equal">
+          <div class="card canvas-card">
+            <div class="card-title-row">
+              <h3>Zaman Domaini x(t) — Artan Periyot T</h3>
+              <span id="brInfoTime" class="mono badge-val">ω₀ = π/2</span>
+            </div>
+            <canvas id="brTimeCanvas" class="viz-canvas" height="270"></canvas>
+          </div>
+          <div class="card canvas-card">
+            <div class="card-title-row">
+              <h3>Ayrık T·a<sub>k</sub> Çizgileri ve Sürekli Zarf X(ω)</h3>
+              <span class="hint">Kesikli çizgi: Sürekli Fourier Dönüşümü zarfı</span>
+            </div>
+            <canvas id="brSpecCanvas" class="viz-canvas" height="270"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 4: BSM307 SLIDE 10 EXAMPLES GALLERY (ÖRNEK 1–9)              -->
+    <!-- ================================================================ -->
+    <section id="tab-examples" class="tab-panel" role="tabpanel">
+      <div class="panel-header">
+        <div>
+          <h2>BSM307 Slayt 10 Örnekleri — İnteraktif Çözüm &amp; Görselleştirme</h2>
+          <p class="subtitle">
+            Dr. Seçkin Arı'nın <strong>BSM307_L10.pdf</strong> (Fourier Seri Açılımı) ders notlarındaki 9 örneğin tamamı: adım adım çözüm, zaman grafiği ve 2πa<sub>k</sub> spektrumu.
+          </p>
+        </div>
+      </div>
+
+      <div id="exampleSelector" class="example-grid"></div>
+
+      <div class="grid-2-uneven mt-16">
+        <div class="card">
+          <div class="card-title-row">
+            <div>
+              <span id="exBadge" class="pill pill-l10">Örnek 1</span>
+              <h3 id="exTitle" class="inline-title">x(t) = cos(2t)</h3>
+            </div>
+            <div class="action-group">
+              <button id="exResetBtn" class="btn small">↺ Slayt Değerleri</button>
+              <button id="exOpenPhasorBtn" class="btn small btn-primary" style="display:none;">↗ Fazör Lab'da Aç</button>
+            </div>
+          </div>
+          <p id="exSlideRef" class="slide-ref"></p>
+          <div id="exControls" class="ex-controls"></div>
+          <div class="steps-box">
+            <h4>Adım Adım Slayt Çözümü</h4>
+            <ol id="exSteps" class="solution-steps"></ol>
+          </div>
+        </div>
+
+        <div class="card canvas-card">
+          <div class="card-title-row">
+            <h3>Zaman Domaini — x(t)</h3>
+            <span id="exTimeMeta" class="mono badge-val">ω₀ = 2 rad/sn</span>
+          </div>
+          <canvas id="exTimeCanvas" class="viz-canvas" height="225"></canvas>
+
+          <div class="card-title-row mt-12">
+            <h3>2D Frekans Spektrumu — X(ω)</h3>
+            <span id="exSpecMeta" class="mono badge-val">X(kω₀) = 2πaₖ</span>
+          </div>
+          <canvas id="exSpecCanvas" class="viz-canvas" height="225"></canvas>
+        </div>
+      </div>
+
+      <!-- Interactive 3D Complex Spectrum & Time Helix Viewer -->
+      <div class="card canvas-card mt-16">
+        <div class="card-title-row">
+          <div>
+            <h3>🧊 3D Etkileşimli Grafik — <span id="ex3dTitle">Kompleks Spektrum (ω, Re, Im)</span></h3>
+            <span class="hint">cos bileşenleri <strong>Re</strong> ekseninde, sin bileşenleri 90° dik <strong>Im</strong> ekseninde — fareyle sürükleyerek her açıdan inceleyin!</span>
+          </div>
+          <div class="segmented" id="ex3dModeSwitch">
+            <button class="seg-btn active" data-mode="spectrum">3D Spektrum (ω, Re, Im)</button>
+            <button class="seg-btn" data-mode="helix">3D Zaman Sarmalı (t, Re, Im)</button>
+          </div>
+        </div>
+
+        <div class="toolbar-3d">
+          <div class="preset-row inline-presets">
+            <span class="preset-label">Kamera Açısı:</span>
+            <button class="chip active-chip" data-ex3d-cam="iso">3D İzometrik</button>
+            <button class="chip" data-ex3d-cam="re">Önden: ω – Re (cos)</button>
+            <button class="chip" data-ex3d-cam="im">Üstten: ω – Im (sin)</button>
+            <button class="chip" data-ex3d-cam="phasor">Yandan: Re – Im (Fazör)</button>
+          </div>
+          <div class="action-group">
+            <label class="chk"><input type="checkbox" id="ex3dProj" checked /> Re/Im İzdüşümleri</label>
+          </div>
+        </div>
+
+        <div id="ex3dHelixControls" class="toolbar-3d helix-bar" style="display:none;">
+          <div class="action-group">
+            <button id="ex3dPlayBtn" class="btn small btn-primary">⏸ Duraklat</button>
+            <button id="ex3dResetBtn" class="btn small">↺ Sıfırla</button>
+          </div>
+          <div class="slider-inline grow">
+            <label for="ex3dTimeSlider">Zaman <span class="mono">t</span>:</label>
+            <input type="range" id="ex3dTimeSlider" min="0" max="1" step="0.002" value="0" />
+            <span id="ex3dTimeVal" class="mono badge-val">0.00 sn</span>
+          </div>
+          <div class="slider-inline">
+            <label for="ex3dSpeedSlider">Hız:</label>
+            <input type="range" id="ex3dSpeedSlider" min="0.05" max="1.5" step="0.05" value="0.25" />
+            <span id="ex3dSpeedVal" class="mono badge-val">0.25x</span>
+          </div>
+        </div>
+
+        <canvas id="ex3dCanvas" class="viz-canvas canvas-3d" height="360"></canvas>
+        <div id="ex3dCaption" class="formula-box mt-12"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>BSM307 İşaretler ve Sistemler — Çevrimdışı İnteraktif Çalışma Laboratuvarı</span>
+    <span class="hint">Kısayollar: <kbd>Space</kbd> Oynat/Duraklat • <kbd>1</kbd>–<kbd>4</kbd> Sekmeler</span>
+  </footer>
+
+  <!-- Offline KaTeX + Modular scripts (works via file:// without CORS issues) -->
+  <script defer src="vendor/katex/katex.min.js"></script>
+  <script defer src="js/math-engine.js"></script>
+  <script defer src="js/viz3d.js"></script>
+  <script defer src="js/custom-solver.js"></script>
+  <script defer src="js/phasor-lab.js"></script>
+  <script defer src="js/fourier-series-lab.js"></script>
+  <script defer src="js/fourier-transform-lab.js"></script>
+  <script defer src="js/examples-lab.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
