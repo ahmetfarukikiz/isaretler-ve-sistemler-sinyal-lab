@@ -524,6 +524,9 @@ label .katex,
 }
 
 .topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   flex-shrink: 0;
 }
 
@@ -1359,8 +1362,292 @@ kbd {
 .theme-trigger {
   gap: 8px;
   white-space: nowrap;
-  min-width: 158px;
+  min-width: 146px;
   justify-content: space-between;
+}
+
+.drawer-toggle-btn {
+  white-space: nowrap;
+}
+
+.drawer-toggle-btn.active-drawer-btn {
+  border-color: var(--blue);
+  background: var(--blue-soft);
+}
+
+[data-mode="dark"] .drawer-toggle-btn.active-drawer-btn {
+  border-color: var(--ui-accent-border);
+  background: var(--ui-accent-soft);
+}
+
+[data-theme="notebook"] .drawer-toggle-btn.active-drawer-btn {
+  border-color: #bfb18d;
+  background: #efe7cf;
+}
+
+/* ==========================================================================
+   Right-Side YouTube-Style Push Drawer (İçindekiler) & Textbook Note Cards
+   ========================================================================== */
+.app-shell {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  min-height: calc(100vh - 58px);
+  overflow-x: clip;
+}
+
+.page-main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.course-drawer {
+  flex: 0 0 0;
+  width: 0;
+  overflow: clip;
+  background: var(--bg-elev);
+  border-left: 0 solid var(--border);
+  transition: flex-basis 0.22s ease, width 0.22s ease;
+}
+
+.app-shell.drawer-open .course-drawer {
+  flex: 0 0 300px;
+  width: 300px;
+  border-left-width: 1px;
+}
+
+.drawer-inner {
+  width: 300px;
+  position: sticky;
+  top: 62px;
+  height: calc(100vh - 62px);
+  overflow-y: auto;
+  padding: 14px 10px 26px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 8px 12px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 12px;
+}
+
+.drawer-heading {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.drawer-sub {
+  font-size: 0.74rem;
+  color: var(--text-dim);
+  margin-top: 1px;
+}
+
+.drawer-close {
+  font-size: 1.05rem;
+  line-height: 1;
+  padding: 3px 8px;
+  border-color: transparent;
+  background: transparent;
+}
+
+.drawer-close:hover {
+  background: var(--bg-soft);
+}
+
+.drawer-notice {
+  margin: 0 6px 12px;
+  padding: 8px 10px;
+  border-radius: 7px;
+  background: var(--bg-soft);
+  border-left: 2.5px solid var(--amber);
+  font-size: 0.79rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.drawer-notice strong {
+  color: var(--text);
+}
+
+/* Book / Obsidian / VS Code flat TOC rows (no boxed cards) */
+.toc-section {
+  margin-bottom: 14px;
+}
+
+.toc-section + .toc-section {
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.toc-section-title {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--text-dim);
+  padding: 0 8px 6px;
+}
+
+.toc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.toc-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  text-decoration: none;
+  padding: 7px 8px 7px 10px;
+  border: none;
+  border-left: 2px solid transparent;
+  border-radius: 0 6px 6px 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  line-height: 1.38;
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+}
+
+.toc-row:hover {
+  background: var(--bg-soft);
+  color: var(--text);
+}
+
+.toc-row.active {
+  background: var(--bg-soft);
+  border-left-color: var(--blue);
+  color: var(--text);
+  font-weight: 600;
+}
+
+[data-mode="dark"] .toc-row.active {
+  border-left-color: var(--eq-accent);
+  background: var(--ui-accent-soft);
+}
+
+[data-theme="notebook"] .toc-row.active,
+[data-theme="notebook-dark"] .toc-row.active {
+  border-left-color: var(--red);
+}
+
+.toc-row.planned-item {
+  opacity: 0.72;
+}
+
+.toc-row.planned-item:hover {
+  opacity: 1;
+}
+
+.toc-code {
+  flex: 0 0 46px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-dim);
+}
+
+.toc-row.active .toc-code {
+  color: var(--blue);
+}
+
+[data-theme="notebook"] .toc-row.active .toc-code,
+[data-theme="notebook-dark"] .toc-row.active .toc-code {
+  color: var(--red);
+}
+
+.toc-title {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.toc-phase {
+  flex-shrink: 0;
+  font-size: 0.7rem;
+  color: var(--text-dim);
+}
+
+.toc-dot {
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+  align-self: center;
+}
+
+/* Shared Study Note & Exam Question Cards (used by Faz B–F unit pages) */
+.note-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 18px;
+  margin-top: 16px;
+}
+
+.note-card .note-eyebrow {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-dim);
+  margin-bottom: 6px;
+}
+
+.note-card.realworld-card {
+  border-left: 3px solid var(--green);
+}
+
+.note-card .note-body {
+  margin-top: 10px;
+  font-size: 0.93rem;
+  line-height: 1.7;
+  color: var(--text-muted);
+}
+
+.exam-q-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.exam-q-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.exam-q-prompt {
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: var(--text);
+}
+
+.exam-q-hint {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 9px;
+  background: var(--bg-soft);
+  border-left: 3px solid var(--amber);
+  font-size: 0.89rem;
+  color: var(--text-muted);
+}
+
+.exam-q-solution {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
 }
 
 .theme-dots {
@@ -1757,13 +2044,28 @@ kbd {
   border-color: rgba(212, 114, 124, 0.48);
 }
 
-@media (max-width: 1360px) {
+@media (max-width: 1460px) {
   .brand-text p { display: none; }
 }
 
-@media (max-width: 1120px) {
+@media (max-width: 1180px) {
   .topbar { flex-wrap: wrap; }
   .main-nav { flex-wrap: wrap; }
+}
+
+@media (max-width: 980px) {
+  .app-shell.drawer-open .course-drawer {
+    position: fixed;
+    top: 56px;
+    right: 0;
+    bottom: 0;
+    z-index: 70;
+    box-shadow: -8px 0 28px rgba(0, 0, 0, 0.28);
+  }
+  .drawer-inner {
+    position: static;
+    max-height: 100%;
+  }
 }
 
 @media (max-width: 1080px) {

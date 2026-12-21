@@ -121,6 +121,8 @@ assert(
 section('3. Katı KaTeX (throwOnError: true) Doğrulaması');
 const katexSrc = fs.readFileSync(path.join(ROOT, 'vendor', 'katex', 'katex.min.js'), 'utf8');
 const mathSrc = fs.readFileSync(path.join(jsDir, 'math-engine.js'), 'utf8');
+const shellSrc = fs.readFileSync(path.join(jsDir, 'shell.js'), 'utf8');
+const notesSrc = fs.readFileSync(path.join(jsDir, 'notes-renderer.js'), 'utf8');
 const vizSrc = fs.readFileSync(path.join(jsDir, 'viz3d.js'), 'utf8');
 const solverSrc = fs.readFileSync(path.join(jsDir, 'custom-solver.js'), 'utf8');
 const examplesSrc = fs.readFileSync(path.join(jsDir, 'examples-lab.js'), 'utf8');
@@ -179,6 +181,8 @@ while ((m = staticTexRegex.exec(indexHtml)) !== null) {
 assert(staticTexCount > 0 && staticTexFail === 0, `${staticTexCount} adet statik HTML KaTeX formülü doğrulandı`);
 
 vm.runInContext(mathSrc, sandbox, { filename: 'js/math-engine.js' });
+vm.runInContext(shellSrc, sandbox, { filename: 'js/shell.js' });
+vm.runInContext(notesSrc, sandbox, { filename: 'js/notes-renderer.js' });
 vm.runInContext(vizSrc, sandbox, { filename: 'js/viz3d.js' });
 vm.runInContext(solverSrc, sandbox, { filename: 'js/custom-solver.js' });
 const patchedExamplesSrc = examplesSrc.replace(
@@ -418,9 +422,26 @@ assert(
 );
 
 // ============================================================================
-// 7. Kritik Geçmiş Hata & Arayüz Temizliği Regresyon Korumaları
+// 7. Ortak Shell & Çalışma Notu Motoru Doğrulaması
 // ============================================================================
-section('7. Geçmiş Hata & Arayüz Temizliği Regresyon Korumaları');
+section('7. Ortak Shell & Çalışma Notu Motoru Doğrulaması');
+assert(SL.Shell && SL.Shell.THEMES.length === 9, `9 tema tanımlı (gelen: ${SL.Shell?.THEMES?.length})`);
+assert(
+  SL.Shell.COURSE_SECTIONS.length === 3 && SL.Shell.COURSE_SECTIONS.flatMap((s) => s.items).length === 8,
+  'İçindekiler kataloğu (Stüdyo + 7 Ders Ünitesi) eksiksiz'
+);
+const sampleFormulasHtml = SL.Notes.renderKeyFormulas([
+  { tag: 'Z-DÖNÜŞÜMÜ', tex: 'X(z) = \\sum_{n=-\\infty}^{\\infty} x[n]\\,z^{-n}', sub: 'ROC: yakınsama bölgesi' }
+]);
+assert(
+  sampleFormulasHtml.includes('key-formula') && sampleFormulasHtml.includes('katex'),
+  'SL.Notes.renderKeyFormulas katı KaTeX ile kırmızı oklu denklem kartı üretiyor'
+);
+
+// ============================================================================
+// 8. Kritik Geçmiş Hata & Arayüz Temizliği Regresyon Korumaları
+// ============================================================================
+section('8. Geçmiş Hata & Arayüz Temizliği Regresyon Korumaları');
 assert(
   mathSrc.includes('canvas.dataset.cssHeight') && mathSrc.includes('canvas.style.height'),
   'HiDPI canvas setupCanvas() dataset.cssHeight koruması yerinde'

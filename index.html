@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="vendor/katex/katex.min.css" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
-<body>
+<body data-page="studio">
   <header class="topbar">
     <div class="brand">
       <div class="brand-badge">BSM307</div>
@@ -51,10 +51,16 @@
         </button>
         <div id="themeMenu" class="theme-menu" role="menu" aria-label="Tema Listesi"></div>
       </div>
+      <button id="drawerToggleBtn" class="btn-icon drawer-toggle-btn" type="button" aria-expanded="false" aria-controls="courseDrawer" title="Ders İçindekiler Paneli (M)">
+        <span aria-hidden="true">≡</span>
+        <span>İçindekiler</span>
+      </button>
     </div>
   </header>
 
-  <main class="container">
+  <div class="app-shell" id="appShell">
+    <div class="page-main">
+      <main class="container">
     <!-- ================================================================ -->
     <!-- TAB 1: PHASOR & PHASE DIFFERENCE LAB                             -->
     <!-- ================================================================ -->
@@ -748,14 +754,19 @@
     </section>
   </main>
 
-  <footer class="footer">
-    <span>BSM307 İşaretler ve Sistemler — Çevrimdışı İnteraktif Çalışma Laboratuvarı</span>
-    <span class="hint">Kısayollar: <kbd>Space</kbd> Oynat/Duraklat • <kbd>1</kbd>–<kbd>4</kbd> Sekmeler</span>
-  </footer>
+      <footer class="footer">
+        <span>BSM307 İşaretler ve Sistemler — Sinyal &amp; Fourier Stüdyosu</span>
+        <span class="hint">Kısayollar: <kbd>Space</kbd> Oynat/Duraklat • <kbd>1</kbd>–<kbd>4</kbd> Sekmeler • <kbd>M</kbd> İçindekiler</span>
+      </footer>
+    </div>
+    <aside id="courseDrawer" class="course-drawer" aria-label="Ders İçindekiler Paneli" aria-hidden="true"></aside>
+  </div>
 
-  <!-- Offline KaTeX + Modular scripts (works via file:// without CORS issues) -->
+  <!-- Local KaTeX + Modular scripts (works via file:// without CORS issues) -->
   <script defer src="vendor/katex/katex.min.js"></script>
   <script defer src="js/math-engine.js"></script>
+  <script defer src="js/shell.js"></script>
+  <script defer src="js/notes-renderer.js"></script>
   <script defer src="js/viz3d.js"></script>
   <script defer src="js/custom-solver.js"></script>
   <script defer src="js/phasor-lab.js"></script>

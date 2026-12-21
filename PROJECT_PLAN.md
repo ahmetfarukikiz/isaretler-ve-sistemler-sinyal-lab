@@ -43,14 +43,14 @@ Her yeni ders ünitesi aynı temiz 4 sekme şablonunu kullanır:
 
 ---
 
-## 3. Öncelik Sırasına Göre Uygulama Fazları (`L11–L13` En Sona)
+## 3. Slayt Sırasına Göre Uygulama Fazları (`L01–L10`, ardından `L11–L13`)
 
 | Faz | Dal | Kapsam |
 | :--- | :--- | :--- |
-| **Faz A** | `feat/unit-architecture` | **Çekmece & Ders Kitabı Altyapısı:** Sol açılıp kapanabilir `İçindekiler Çekmecesi`, mevcut 4 sekmenin `Sinyal & Fourier Stüdyosu` olarak bağlanması, ortak `notes-renderer.js` (Çalışma Notu, gerçek hayat kutusu, kırmızı oklu temel formül, etkileşimli Sınav Soru Kartı bileşenleri). |
-| **Faz B** | `feat/unit-z-transform` | **Ünite 3 — z-Dönüşümü & Sistem Analizi (`L06–L09`):** Çalışma Notu, sürükle-bırak Kutup–Sıfır ($z$-düzlemi) + canlı ROC halkaları + BIBO kararlılık + **3D $\|H(z)\|$ yüzeyi ve birim çember kesiti = $\|H(e^{j\omega})\|$**, Ters Z kısmi kesir çözücü, Direkt Form I/II blok diyagramı, `L06–L09` slayt örnekleri + Ara Sınav/Final Z soruları. |
-| **Faz C** | `feat/unit-signals-conv` | **Ünite 1 — Temel İşaretler, Sistem Özellikleri & Konvolüsyon (`L01–L03`):** Çalışma Notu, $x(at+b)$ dönüşüm & Çift/Tek ayrışım aracı, **Canlı Konvolüsyon animasyonu** (ayrık & sürekli), `L01–L03` slayt örnekleri + Ara Sınav soruları. |
-| **Faz D** | `feat/unit-diff-state` | **Ünite 2 — Fark Denklemleri & Durum Denklemleri (`L04–L05`):** Çalışma Notu, homojen + özel çözüm adım adım KaTeX çözücü, başlangıç koşulu tepkisi, Durum Uzayı ($A,B,C,D$) simülatörü, `L04–L05` slayt örnekleri + Ara Sınav soruları. |
+| **Faz A** | `feat/unit-architecture` | **Çekmece & Ders Kitabı Altyapısı:** Çok sayfalı ortak shell (`js/shell.js`), sağdan push açılan kitap/Obsidian stili `İçindekiler` listesi, mevcut 4 sekmenin `Sinyal & Fourier Stüdyosu` olarak bağımsız korunması, ortak `notes-renderer.js` (Çalışma Notu, gerçek hayat kutusu, kırmızı oklu temel formül, etkileşimli Sınav Soru Kartı). |
+| **Faz B** | `feat/unit-signals-conv` | **Ünite 1 — Temel İşaretler, Sistem Özellikleri & Konvolüsyon (`L01–L03`):** Çalışma Notu, $x(at+b)$ dönüşüm & Çift/Tek ayrışım aracı, sistem özellikleri laboratuvarı, **Canlı Konvolüsyon animasyonu** (ayrık $x[n]*h[n]$ & sürekli $x(t)*h(t)$), `L01–L03` slayt örnekleri + Ara Sınav soruları. |
+| **Faz C** | `feat/unit-diff-state` | **Ünite 2 — Fark Denklemleri & Durum Denklemleri (`L04–L05`):** Çalışma Notu, homojen + özel çözüm adım adım KaTeX çözücü, başlangıç koşulu tepkisi, Durum Uzayı ($A,B,C,D$) simülatörü, `L04–L05` slayt örnekleri + Ara Sınav soruları. |
+| **Faz D** | `feat/unit-z-transform` | **Ünite 3 — z-Dönüşümü & z-Domeninde Sistem Analizi (`L06–L09`):** Çalışma Notu, sürükle-bırak Kutup–Sıfır ($z$-düzlemi) + canlı ROC halkaları + BIBO kararlılık + **3D $\|H(z)\|$ yüzeyi ve birim çember kesiti = $\|H(e^{j\omega})\|$**, Ters Z kısmi kesir çözücü, Direkt Form I/II blok diyagramı, `L06–L09` slayt örnekleri + Ara Sınav/Final Z soruları. |
 | **Faz E** | `feat/unit-fourier-l10-notes` | **Ünite 4 — Fourier Serisi Ders Notu & Sınav Soruları (`L10`):** `L10` kapsamlı çalışma notu, gerçek dünya bağlantıları (ses/spektrum/filtreleme), Final Fourier soruları ve mevcut Stüdyo'ya hızlı geçiş bağlantıları. |
 | **Faz F** *(En Son — Derse Geçilince)* | `feat/unit-l11-l13` | **Ünite 5, 6, 7 (`L11`, `L12`, `L13`):** Fourier Seri Özellikleri (`L11`), Sürekli-Zaman Fourier Dönüşümü (`L12`), Örnekleme Teoremi / Nyquist / Aliasing (`L13`) çalışma notları, etkileşimli laboratuvarlar ve Final soruları. |
 
