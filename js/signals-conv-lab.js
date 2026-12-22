@@ -1308,9 +1308,154 @@
       ]
     },
     {
-      category: 'slide',
+      category: 'l01',
+      source: 'Slayt L01 · Örnek 1, 2 & 3',
+      title: 'Bağımsız Değişken Dönüşümleri: Öteleme ve Zamanda Ters Çevirme (S. 25–35)',
+      promptHtml: texInline('x[n] = \\left(\\frac{1}{2}\\right)^n u(n)') + ' işareti için (Örnek 1) ' + texInline('x[n-2]') + ', (Örnek 2) ' + texInline('x[n+3]') + ' ve (Örnek 3) ' + texInline('x[-n]') + ' ifadelerini ve grafik yönlerini bulunuz.',
+      promptTex: 'x[n] = \\left(\\frac{1}{2}\\right)^n u(n)',
+      hint: 'İfade içindeki her ' + texInline('n') + ' yerine dönüşüm ifadesini yazın; ' + texInline('(\\frac{1}{2})^{-n} = 2^n') + ' sadeleştirmesini unutmayın.',
+      vizId: 'tr:l01-ex3',
+      steps: [
+        {
+          head: 'Örnek 1 (S. 25–26) — Geciktirme / Sağa öteleme x[n − 2]',
+          note: 'Orijinal ' + texInline('n=0') + ' başlangıç noktası ' + texInline('n-2=0 \\implies n=2') + ' noktasına taşınır (2 örnek sağa kayar):',
+          tex: 'x_1[n] = x[n-2] = \\left(\\frac{1}{2}\\right)^{n-2} u[n-2]'
+        },
+        {
+          head: 'Örnek 2 (S. 30–31) — İleri alma / Sola öteleme x[n + 3]',
+          note: 'Başlangıç noktası ' + texInline('n+3=0 \\implies n=-3') + ' noktasına taşınır (3 örnek sola kayar):',
+          tex: 'x_2[n] = x[n+3] = \\left(\\frac{1}{2}\\right)^{n+3} u[n+3]'
+        },
+        {
+          head: 'Örnek 3 (S. 34–35) — Zamanda ters çevirme x[−n]',
+          note: texInline('n \\to -n') + ' yazılınca ' + texInline('(\\frac{1}{2})^{-n} = 2^n') + ' olur ve işaret ' + texInline('n \\le 0') + ' bölgesinde sola doğru azalır:',
+          tex: 'x_3[n] = x[-n] = \\left(\\frac{1}{2}\\right)^{-n} u(-n) = 2^n u(-n)'
+        }
+      ]
+    },
+    {
+      category: 'l01',
+      source: 'Slayt L01 · Örnek 4, 7 & 8',
+      title: 'Ayrık Zaman Periyodiklik: Tek İşaret, Sabit, Toplam (EKOK) ve cos² (S. 56–79)',
+      promptHtml: 'L01 periyodiklik örnekleri: Örnek 4 (' + texInline('\\cos(\\frac{2\\pi}{12}n)') + '), Örnek 7 (iki periyodik işaret toplamı — EKOK), Örnek 8a (' + texInline('x[n]=2') + ') ve Örnek 8b (' + texInline('\\cos^2(\\frac{\\pi}{8}n)') + ') için temel periyot ' + texInline('N') + '\'yi bulunuz.',
+      promptTex: 'x_4[n] = \\cos\\left(\\frac{2\\pi}{12}n\\right), \\qquad x_{8b}[n] = \\cos^2\\left(\\frac{\\pi}{8}n\\right)',
+      hint: 'Kareli kosinüste önce yarım açı formülü ' + texInline('\\cos^2(\\theta) = \\frac{1+\\cos(2\\theta)}{2}') + ' uygulanıp DC bileşen (' + texInline('N_1=1') + ') ile kosinüsün EKOK\'u alınır.',
+      vizId: 'per:ex8b',
+      steps: [
+        {
+          head: 'Örnek 4 (S. 56–58) — cos(2πn/12)',
+          note: texInline('N = \\frac{2\\pi}{\\omega_0}k') + ' formülünde ' + texInline('k=1') + ' yeterlidir:',
+          tex: 'N = \\frac{2\\pi}{2\\pi/12}\\,k = 12k \\implies N = 12'
+        },
+        {
+          head: 'Örnek 7 & 8a (S. 65–71) — Toplam kuralı (EKOK) ve sabit işaret',
+          note: 'İki periyodik işaretin toplamında ' + texInline('N = k N_1 = m N_2 = \\operatorname{EKOK}(N_1, N_2)') + ' olur. Sabit ' + texInline('x[n]=2') + ' her örnekte kendini tekrarladığından ' + texInline('N = 1') + ' alınır:',
+          tex: 'x[n] = 2 \\implies N = 1, \\qquad x_1[n]+x_2[n] \\implies N = \\operatorname{EKOK}(N_1, N_2)'
+        },
+        {
+          head: 'Örnek 8b (S. 72–78) — cos²(πn/8) yarım açı dönüşümü',
+          note: 'Yarım açı ile ' + texInline('\\frac{1}{2}') + ' (' + texInline('N_1=1') + ') ve ' + texInline('\\frac{1}{2}\\cos(\\frac{\\pi}{4}n)') + ' (' + texInline('N_2 = \\frac{2\\pi}{\\pi/4}k = 8k \\implies 8') + ') bileşenlerine ayrılır:',
+          tex: 'x[n] = \\frac{1 + \\cos\\left(\\frac{\\pi}{4}n\\right)}{2} \\implies N = \\operatorname{EKOK}(1, 8) = 8'
+        }
+      ]
+    },
+    {
+      category: 'l01',
+      source: 'Slayt L01 · Örnek 5 & 6',
+      title: 'Ayrık Zaman Periyodiklik Karşılaştırması: sin(8πn/25) vs cos(n/6)',
+      promptHtml: texInline('x_1[n] = \\sin\\left(\\frac{8\\pi}{25}n\\right)') + ' ve ' + texInline('x_2[n] = \\cos\\left(\\frac{n}{6}\\right)') + ' işaretlerinin periyodik olup olmadığını inceleyiniz (S. 59–64).',
+      promptTex: 'N = \\frac{2\\pi}{\\omega_0}\\,k \\in \\mathbb{Z}^+',
+      hint: texInline('\\omega_0') + ' içinde ' + texInline('\\pi') + ' çarpanı yoksa ' + texInline('2\\pi/\\omega_0') + ' rasyonel olamaz.',
+      vizId: 'per:ex5',
+      steps: [
+        {
+          head: 'Örnek 5 (S. 59–61) — sin(8πn/25)',
+          note: 'Paydadaki 4\'ten kurtulmak için en küçük pozitif tam sayı ' + texInline('k = 4') + ' seçilir:',
+          tex: 'N = \\frac{2\\pi}{8\\pi/25}\\,k = \\frac{25}{4}\\,k \\implies k = 4 \\text{ için } N = 25'
+        },
+        {
+          head: 'Örnek 6 (S. 62–64) — cos(n/6)',
+          note: texInline('\\pi') + ' irrasyonel olduğundan hiçbir pozitif tam sayı ' + texInline('k') + ' ile ' + texInline('N') + ' tam sayı yapılamaz:',
+          tex: 'N = \\frac{2\\pi}{1/6}\\,k = 12\\pi k \\notin \\mathbb{Z}^+ \\implies \\textbf{Periyodik değildir.}'
+        }
+      ]
+    },
+    {
+      category: 'l02',
+      source: 'Slayt L02 · Örnek 1–18',
+      title: '6 Sistem Özelliği İncelemesi: Sistem A, Sistem B, Sistem C ve Banka Faizi',
+      promptHtml: 'L02 slaytlarındaki 3 ana sistemin (' + texInline('y_A[n]=2x[n]+3') + ', ' + texInline('y_B[n]=6(x[n-3])^2') + ', ' + texInline('y_C[n]=n^2 x[n+2]') + ') ve Banka Faiz sisteminin (' + texInline('y[n]=1{,}1y[n-1]+x[n]') + ') 6 temel özelliğini gerekçeleriyle karşılaştırınız (S. 3–72).',
+      promptTex: 'y_A[n] = 2x[n]+3, \\qquad y_B[n] = 6(x[n-3])^2, \\qquad y_C[n] = n^2 x[n+2]',
+      hint: 'Doğrusallıkta ' + texInline('T\\{0\\}=0') + ' hızlı eleme testidir; ters çevrilebilirlikte kare alma (' + texInline('\\pm\\sqrt{\\cdot}') + ') ve sıfıra bölme (' + texInline('n=2') + ') bilgiyi yok eder.',
+      vizId: 'sys:sysC',
+      steps: [
+        {
+          head: 'Sistem A: y[n] = 2x[n] + 3 (Ö1, 4, 7, 10, 13, 16)',
+          note: 'Hafızasız, ters çevrilebilir (' + texInline('x[n]=\\frac{y[n]-3}{2}') + '), nedensel, kararlı (' + texInline('|y|\\le 2N+3') + ') ve zamanla değişmezdir; ancak sabit ' + texInline('+3') + ' yüzünden <strong>doğrusal değildir</strong>:',
+          tex: 'T\\{ax_1[n]+bx_2[n]\\} = 2ax_1[n]+2bx_2[n]+3 \\neq a(2x_1[n]+3) + b(2x_2[n]+3)'
+        },
+        {
+          head: 'Sistem B: y[n] = 6(x[n−3])² (Ö2, 5, 8, 11, 14, 17)',
+          note: 'Geçmiş ' + texInline('x[n-3]') + ' kullandığı için hafızalı ve nedenseldir; kararlı (' + texInline('6N^2') + ') ve zamanla değişmezdir. Kare işlemi nedeniyle <strong>ters çevrilemez</strong> (' + texInline('\\pm\\sqrt{\\cdot}') + ') ve <strong>doğrusal değildir</strong>:',
+          tex: 'x[n] = \\pm\\sqrt{\\frac{y[n+3]}{6}} \\;(\\text{tersi tekil değil}), \\qquad 6(ax_1+bx_2)^2 \\neq 6ax_1^2 + 6bx_2^2'
+        },
+        {
+          head: 'Sistem C: y[n] = n²x[n+2] (Ö3, 6, 9, 12, 15, 18)',
+          note: 'Hafızalı, gelecek örneğe baktığı için <strong>nedensel değil</strong>, ' + texInline('n=2') + '\'de sıfıra bölme olduğu için <strong>ters çevrilemez</strong>, ' + texInline('x=1 \\to n^2\\to\\infty') + ' olduğu için <strong>kararsız</strong> ve ' + texInline('n^2') + ' yüzünden <strong>zamanla değişir</strong>; fakat <strong>doğrusaldır</strong>:',
+          tex: 'T\\{ax_1+bx_2\\} = n^2(ax_1[n+2]+bx_2[n+2]) = ay_1[n]+by_2[n], \\qquad T\\{x[n-k]\\} = n^2 x[n+2-k] \\neq (n-k)^2 x[n-k+2]'
+        }
+      ]
+    },
+    {
+      category: 'l02',
+      source: 'Slayt L02 · Örnek 19–22',
+      title: 'Darbe Öteleme Özellikleri ve Sonlu Konvolüsyon — İki Çözüm Yolu (S. 112–145)',
+      promptHtml: '(Örnek 19–21) ' + texInline('x[n]*\\delta[n-n_0]') + ' özelliğini gösteriniz; (Örnek 22) ' + texInline('x[0]=\\frac{1}{2},\\; x[1]=2') + ' ve ' + texInline('h[0]=h[1]=h[2]=1') + ' işaretlerinin konvolüsyonunu hem <strong>süperpozisyon</strong> hem <strong>katla–kaydır</strong> yöntemiyle bulunuz.',
+      promptTex: 'x[n] = \\frac{1}{2}\\delta[n] + 2\\delta[n-1], \\qquad h[n] = u[n] - u[n-3]',
+      hint: '1. Yolda ' + texInline('x[n]') + ' darbelere ayrılıp her darbe yerine ' + texInline('h') + ' konur: ' + texInline('y[n] = \\frac{1}{2}h[n] + 2h[n-1]') + '.',
+      vizId: 'conv:l02-ex22',
+      steps: [
+        {
+          head: 'Örnek 19–21 (S. 112–128) — Birim darbe ile konvolüsyon',
+          note: 'Birim darbe konvolüsyonun etkisiz elemanıdır; ötelenmiş darbe ise işareti aynı miktarda öteler:',
+          tex: 'x[n] * \\delta[n] = x[n], \\qquad x[n] * \\delta[n-1] = x[n-1], \\qquad x[n] * \\delta[n+1] = x[n+1]'
+        },
+        {
+          head: 'Örnek 22 — 1. Çözüm (Darbe cevabı süperpozisyonu, S. 130–136)',
+          note: 'Doğrusallık ve zamanla değişmezlikten ' + texInline('y[n] = x[0]h[n] + x[1]h[n-1] = \\frac{1}{2}h[n] + 2h[n-1]') + ' doğrudan toplanır:',
+          tex: '\\begin{aligned} y[0] &= \\frac{1}{2}(1) + 2(0) = \\frac{1}{2}, & y[1] &= \\frac{1}{2}(1) + 2(1) = \\frac{5}{2} \\\\ y[2] &= \\frac{1}{2}(1) + 2(1) = \\frac{5}{2}, & y[3] &= \\frac{1}{2}(0) + 2(1) = 2 \\end{aligned}'
+        },
+        {
+          head: 'Örnek 22 — 2. Çözüm (Katla–kaydır sonucu, S. 137–145)',
+          note: texInline('n < 0') + ' ve ' + texInline('n \\ge 4') + ' için çakışma olmadığından çıkış sıfırdır:',
+          tex: 'y[n] = \\frac{1}{2}\\delta[n] + \\frac{5}{2}\\delta[n-1] + \\frac{5}{2}\\delta[n-2] + 2\\delta[n-3]'
+        }
+      ]
+    },
+    {
+      category: 'l03',
+      source: 'Slayt L03 · Örnek 1',
+      title: 'Üstel İşaret ve Birim Basamak Konvolüsyonu (S. 3–13)',
+      promptHtml: texInline('x[n] = \\alpha^n u[n]') + ' ve ' + texInline('h[n] = u[n]') + ' işaretlerinin konvolüsyonu ' + texInline('y[n] = x[n] * h[n]') + '\'yi bulunuz.',
+      promptTex: 'x[n] = \\alpha^n u[n], \\qquad h[n] = u[n]',
+      hint: texInline('x[k]') + ' sabit (' + texInline('k \\ge 0') + '), ' + texInline('h[n-k]') + ' ise ' + texInline('k \\le n') + ' için 1 olduğundan çakışma ' + texInline('[0, n]') + ' aralığındadır.',
+      vizId: 'conv:l03-ex1',
+      steps: [
+        {
+          head: 'Çakışma bölgeleri (n < 0 ve n ≥ 0)',
+          note: texInline('n < 0') + ' iken ' + texInline('x[k]') + ' ile ' + texInline('h[n-k]') + ' çakışmaz (' + texInline('y[n]=0') + '). ' + texInline('n \\ge 0') + ' iken çakışma ' + texInline('0 \\le k \\le n') + ' aralığındadır:',
+          tex: 'y[n] = \\sum_{k=0}^{n} \\alpha^k \\cdot 1 \\qquad (n \\ge 0)'
+        },
+        {
+          head: 'Sonlu geometrik seri toplamı ve sonuç',
+          tex: 'y[n] = \\frac{1 - \\alpha^{n+1}}{1 - \\alpha}\\,u[n] \\qquad (\\alpha \\neq 1)'
+        }
+      ]
+    },
+    {
+      category: 'l03',
       source: 'Slayt L03 · Örnek 2',
-      title: '5 Çakışma Bölgeli Sonlu Konvolüsyon',
+      title: '5 Çakışma Bölgeli Sonlu Konvolüsyon (S. 14–45)',
       promptHtml: 'Sonlu uzunluklu ' + texInline('x[n]') + ' ve ' + texInline('h[n]') + ' işaretlerinin konvolüsyonunu tüm çakışma bölgelerini ayırarak bulunuz.',
       promptTex: 'x[n] = \\begin{cases} 1, & 0 \\le n \\le 4 \\\\ 0, & \\text{diğer} \\end{cases}, \\qquad h[n] = \\begin{cases} \\alpha^n, & 0 \\le n \\le 6 \\\\ 0, & \\text{diğer} \\end{cases}',
       hint: texInline('h[n-k]') + ' dizisi ' + texInline('n-6 \\le k \\le n') + ' aralığında sıfırdan farklıdır. Bu aralığın ' + texInline('[0, 4]') + ' ile kesişim noktalarına göre 5 bölge çıkar.',
@@ -1332,9 +1477,9 @@
       ]
     },
     {
-      category: 'slide',
+      category: 'l03',
       source: 'Slayt L03 · Örnek 3',
-      title: 'Nedensel Olmayan Sol-Yönlü İşaretin Konvolüsyonu',
+      title: 'Nedensel Olmayan Sol-Yönlü İşaretin Konvolüsyonu (S. 46–67)',
       promptHtml: 'Sol-yönlü ' + texInline('x[n] = 2^n u[-n]') + ' işaretinin ' + texInline('h[n] = u[n]') + ' ile konvolüsyonunu bulunuz.',
       promptTex: 'x[n] = 2^n u[-n], \\qquad h[n] = u[n]',
       hint: texInline('x[k]') + ' yalnız ' + texInline('k \\le 0') + ' için, ' + texInline('h[n-k]') + ' ise ' + texInline('k \\le n') + ' için aktiftir. Üst sınır ' + texInline('\\min(0, n)') + ' olur.',
@@ -1356,40 +1501,28 @@
       ]
     },
     {
-      category: 'slide',
-      source: 'Slayt L01 · Örnek 5 & 6',
-      title: 'Ayrık Zaman Periyodiklik Karşılaştırması',
-      promptHtml: texInline('x_1[n] = \\sin\\left(\\frac{8\\pi}{25}n\\right)') + ' ve ' + texInline('x_2[n] = \\cos\\left(\\frac{n}{6}\\right)') + ' işaretlerinin periyodik olup olmadığını inceleyiniz.',
-      promptTex: 'N = \\frac{2\\pi}{\\omega_0}\\,k \\in \\mathbb{Z}^+',
-      hint: texInline('\\omega_0') + ' içinde ' + texInline('\\pi') + ' çarpanı yoksa ' + texInline('2\\pi/\\omega_0') + ' rasyonel olamaz.',
-      vizId: 'per:ex5',
+      category: 'l03',
+      source: 'Slayt L03 · Örnek 4–12',
+      title: 'h[n] Üzerinden DZD Sistem Testleri: Hafıza, Nedensellik ve Kararlılık (S. 96–149)',
+      promptHtml: 'L03 slaytlarındaki 3 birim darbe cevabı (' + texInline('a^n u[n]') + ', ' + texInline('\\delta[n-n_0]') + ', ' + texInline('u[n]') + ') için Hafızalılık (Ö4–6), Nedensellik (Ö7–9) ve BIBO Kararlılık (Ö10–12) koşullarını belirleyiniz.',
+      promptTex: 'h_1[n] = a^n u[n], \\qquad h_2[n] = \\delta[n - n_0], \\qquad h_3[n] = u[n]',
+      hint: 'Hafızasız ' + texInline('\\iff h[n]=A\\delta[n]') + ', Nedensel ' + texInline('\\iff h[n]=0\\ (n<0)') + ', Kararlı ' + texInline('\\iff \\sum|h[n]| < \\infty') + '.',
+      vizId: 'sys:ltiExp',
       steps: [
         {
-          head: 'x₁[n] = sin(8πn/25) için periyot hesabı',
-          tex: 'N = \\frac{2\\pi}{8\\pi/25}\\,k = \\frac{25}{4}\\,k \\implies k = 4 \\text{ için en küçük tam sayı } N = 25'
+          head: 'Örnek 4, 7, 10 — h₁[n] = aⁿ u[n]',
+          note: texInline('n\\ge 1') + ' için sıfırdan farklı (<strong>Hafızalı</strong>); ' + texInline('n<0') + ' için ' + texInline('u[n]=0') + ' (<strong>Nedensel</strong>). Mutlak toplam yalnız ' + texInline('|a|<1') + ' için sonludur:',
+          tex: '\\sum_{n=0}^{\\infty}|a|^n = \\begin{cases} \\frac{1}{1-|a|} < \\infty \\;(\\text{Kararlı}), & |a| < 1 \\\\[4pt] \\infty \\;(\\text{Kararsız}), & |a| \\ge 1 \\end{cases}'
         },
         {
-          head: 'x₂[n] = cos(n/6) için periyot hesabı',
-          tex: 'N = \\frac{2\\pi}{1/6}\\,k = 12\\pi k \\notin \\mathbb{Z}^+ \\implies \\textbf{Periyodik değildir.}'
-        }
-      ]
-    },
-    {
-      category: 'slide',
-      source: 'Slayt L02 · Örnek 1–18',
-      title: 'Doğrusallık ve Zamanla Değişmezlik Tuzağı (Sistem A vs Sistem C)',
-      promptHtml: texInline('y_A[n] = 2x[n] + 3') + ' sisteminin neden <strong>doğrusal olmadığını</strong>, buna karşılık ' + texInline('y_C[n] = n^2 x[n+2]') + ' sisteminin neden <strong>doğrusal ama zamanla değişir</strong> olduğunu gösteriniz.',
-      promptTex: 'y_A[n] = 2x[n] + 3, \\qquad y_C[n] = n^2 x[n+2]',
-      hint: 'Doğrusallıkta sıfır girişe sıfır çıkış şartını (' + texInline('T\\{0\\}=0') + ') hızlı eleme testi olarak kullanın; zamanla değişmezlikte dış katsayının ' + texInline('n') + '\'ye bağlı olup olmadığına bakın.',
-      vizId: 'sys:sysC',
-      steps: [
-        {
-          head: 'Sistem A: Sabit +3 terimi doğrusallığı bozar',
-          tex: 'T\\{a x_1[n] + b x_2[n]\\} = 2ax_1[n] + 2bx_2[n] + 3 \\neq a(2x_1[n]+3) + b(2x_2[n]+3)'
+          head: 'Örnek 5, 8, 11 — h₂[n] = δ[n − n₀]',
+          note: texInline('n_0=0') + ' ise <strong>Hafızasız</strong>, ' + texInline('n_0\\neq 0') + ' ise <strong>Hafızalı</strong>. ' + texInline('n_0\\ge 0') + ' ise <strong>Nedensel</strong>, ' + texInline('n_0<0') + ' ise <strong>Nedensel değil</strong>. Toplam daima 1 olduğundan her ' + texInline('n_0') + ' için <strong>Kararlı</strong>:',
+          tex: '\\sum_{n=-\\infty}^{\\infty}|\\delta[n-n_0]| = 1 < \\infty \\implies \\text{Her zaman Kararlı}'
         },
         {
-          head: 'Sistem C: Doğrusal ama zamanla değişir',
-          tex: '\\begin{aligned} T\\{a x_1[n]+b x_2[n]\\} &= n^2(a x_1[n+2]+b x_2[n+2]) = a y_1[n] + b y_2[n] \\;(\\text{Doğrusal}) \\\\ T\\{x[n-k]\\} &= n^2 x[n+2-k] \\neq (n-k)^2 x[n-k+2] = y[n-k] \\;(\\text{Zamanla Değişir}) \\end{aligned}'
+          head: 'Örnek 6, 9, 12 — h₃[n] = u[n]',
+          note: 'Tüm ' + texInline('n\\ge 0') + ' değerlerinde 1 olduğundan <strong>Hafızalı</strong> ve ' + texInline('n<0') + ' iken 0 olduğundan <strong>Nedensel</strong>dir; ancak mutlak toplamı ıraksadığı için <strong>Kararsız</strong>dır:',
+          tex: '\\sum_{n=-\\infty}^{\\infty}|u[n]| = \\sum_{n=0}^{\\infty} 1 = \\infty \\implies \\textbf{Kararsız}'
         }
       ]
     }
@@ -1420,6 +1553,11 @@
         switchTab('sigsys');
         setSigMode('periodic');
         applyPerPreset(id);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else if (kind === 'tr') {
+        switchTab('sigsys');
+        setSigMode('transform');
+        applyTrPreset(id);
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     });

@@ -1060,7 +1060,371 @@
       ]
     },
     {
-      category: 'slide',
+      category: 'l06',
+      source: 'Slayt L06 · Örnek 1–3',
+      title: 'Sonlu (Sınırlı) Dizilerin z-Dönüşümü — Sağ, Sol ve Çift Taraflı',
+      promptHtml: 'L06 slaytlarındaki üç sonlu dizi için (altı çizili eleman ' + texInline('n=0') + ' noktasıdır) z-dönüşümünü ve YB\'sini bulunuz.',
+      promptTex: '\\begin{aligned} x_1(n) &= \\{\\underline{1}, 2, 5, 7, 0, 1\\}, \\qquad x_2(n) = \\{1, 2, 5, 7, 0, \\underline{1}\\}, \\qquad x_3(n) = \\{1, 2, 5, \\underline{7}, 0, 1\\} \\end{aligned}',
+      hint: 'Negatif üs ' + texInline('z^{-k}') + ' paydaya ' + texInline('z^k') + ' koyduğu için ' + texInline('z=0') + '\'ı yasaklar; pozitif üs ' + texInline('z^{+k}') + ' ise ' + texInline('|z|=\\infty') + '\'u yasaklar.',
+      vizId: null,
+      steps: [
+        {
+          head: 'Örnek 1 (S. 12–20) — Sağ taraflı sınırlı dizi',
+          note: 'İndisler ' + texInline('n = 0, 1, 2, 3, 4, 5') + ' şeklindedir. Yalnız negatif üsler oluştuğu için ' + texInline('z = 0') + ' haricinde her yerde yakınsar:',
+          tex: 'X_1(z) = 1 + 2z^{-1} + 5z^{-2} + 7z^{-3} + z^{-5}, \\qquad \\text{YB: } |z| \\neq 0'
+        },
+        {
+          head: 'Örnek 2 (S. 21–29) — Sol taraflı sınırlı dizi',
+          note: 'Son eleman ' + texInline('n=0') + ' olduğu için indisler ' + texInline('n = -5, -4, -3, -2, -1, 0') + ' olur ve ' + texInline('z^{-(-k)} = z^{+k}') + ' pozitif üsler gelir. Bu yüzden sonsuz hariç tüm düzlemde yakınsar:',
+          tex: 'X_2(z) = z^5 + 2z^4 + 5z^3 + 7z^2 + 1, \\qquad \\text{YB: } |z| \\neq \\infty'
+        },
+        {
+          head: 'Örnek 3 (S. 30–38) — Çift taraflı sınırlı dizi',
+          note: 'İndisler ' + texInline('n = -3, -2, -1, 0, 1, 2') + ' aralığındadır. Hem pozitif hem negatif üs bulunduğundan hem ' + texInline('z=0') + ' hem ' + texInline('|z|=\\infty') + ' dışlanır:',
+          tex: 'X_3(z) = z^3 + 2z^2 + 5z + 7 + z^{-2}, \\qquad \\text{YB: } |z| \\neq 0 \\cap |z| \\neq \\infty'
+        }
+      ]
+    },
+    {
+      category: 'l06',
+      source: 'Slayt L06 · Örnek 4–6',
+      title: 'Birim Darbe ve Ötelenmiş Birim Darbelerin z-Dönüşümü',
+      promptHtml: texInline('\\delta(n)') + ', ' + texInline('\\delta(n-k)') + ' (' + texInline('k>0') + ') ve ' + texInline('\\delta(n+k)') + ' (' + texInline('k>0') + ') işaretlerinin z-dönüşümlerini ve YB\'lerini bulunuz.',
+      promptTex: 'x_4(n) = \\delta(n), \\qquad x_5(n) = \\delta(n-k), \\qquad x_6(n) = \\delta(n+k) \\quad (k > 0)',
+      hint: 'Toplam içinde yalnız darbenin sıfır olmadığı tek bir ' + texInline('n') + ' terimi hayatta kalır.',
+      vizId: null,
+      steps: [
+        {
+          head: 'Örnek 4 (S. 43–48) — Birim darbe δ(n)',
+          note: 'Yalnız ' + texInline('n=0') + ' terimi kalır: ' + texInline('1\\cdot z^0 = 1') + '. Hiçbir ' + texInline('z') + ' paydada veya pozitif üste geçmediğinden tüm karmaşık düzlemde yakınsar:',
+          tex: '\\mathcal{Z}\\{\\delta(n)\\} = 1, \\qquad \\text{YB: Tüm karmaşık düzlem}'
+        },
+        {
+          head: 'Örnek 5 (S. 49–54) — Gecikmeli darbe δ(n − k), k > 0',
+          note: 'Darbe yalnız ' + texInline('n = k > 0') + ' noktasında 1 olduğu için tek terim ' + texInline('z^{-k} = 1/z^k') + ' kalır:',
+          tex: '\\mathcal{Z}\\{\\delta(n-k)\\} = z^{-k}, \\qquad \\text{YB: } |z| \\neq 0'
+        },
+        {
+          head: 'Örnek 6 (S. 55–59) — İleri alınmış darbe δ(n + k), k > 0',
+          note: 'Darbe yalnız ' + texInline('n = -k < 0') + ' noktasında 1 olduğu için tek terim ' + texInline('z^{-(-k)} = z^k') + ' kalır:',
+          tex: '\\mathcal{Z}\\{\\delta(n+k)\\} = z^k, \\qquad \\text{YB: } |z| \\neq \\infty'
+        }
+      ]
+    },
+    {
+      category: 'l06',
+      source: 'Slayt L06 · Örnek 7–10',
+      title: 'Sağ Taraflı Sınırsız Üstel İşaretler ve İşaret Varyasyonları',
+      promptHtml: 'Tabanı ' + texInline('\\pm\\frac{1}{2}') + ' ve ön işareti ' + texInline('\\pm 1') + ' olan 4 sağ taraflı işaretin z-dönüşümü ve YB\'lerini karşılaştırınız (L06 S. 76–87).',
+      promptTex: 'x_7 = \\left(\\frac{1}{2}\\right)^n u(n), \\; x_8 = -\\left(\\frac{1}{2}\\right)^n u(n), \\; x_9 = \\left(-\\frac{1}{2}\\right)^n u(n), \\; x_{10} = -\\left(-\\frac{1}{2}\\right)^n u(n)',
+      hint: 'Dördünde de ' + texInline('|\\alpha| = \\frac{1}{2}') + ' olduğundan YB daima ' + texInline('|z| > \\frac{1}{2}') + ' olur; ön eksi paya, tabandaki eksi ise paydadaki ' + texInline('1 - \\alpha z^{-1}') + ' içine gider.',
+      vizId: null,
+      steps: [
+        {
+          head: 'Temel sağ taraflı geometrik seri kuralı',
+          note: texInline('\\sum_{n=0}^{\\infty}(\\alpha z^{-1})^n = \\frac{1}{1 - \\alpha z^{-1}}') + ' toplamı ' + texInline('|\\alpha z^{-1}| < 1 \\iff |z| > |\\alpha|') + ' bölgesinde yakınsar.',
+          tex: '\\alpha^n u(n) \\xleftrightarrow{\\mathcal{Z}} \\frac{1}{1 - \\alpha z^{-1}}, \\qquad \\text{YB: } |z| > |\\alpha|'
+        },
+        {
+          head: 'Örnek 7–10 sonuçlarının karşılaştırması',
+          note: 'Taban negatif (' + texInline('\\alpha = -\\frac{1}{2}') + ') olduğunda payda ' + texInline('1 - (-\\frac{1}{2})z^{-1} = 1 + \\frac{1}{2}z^{-1}') + ' olur; ön işaret doğrudan paydaki 1\'i ' + texInline('-1') + ' yapar:',
+          tex: '\\begin{aligned} X_7(z) &= \\frac{1}{1 - \\frac{1}{2}z^{-1}}, & X_8(z) &= \\frac{-1}{1 - \\frac{1}{2}z^{-1}} \\\\[5pt] X_9(z) &= \\frac{1}{1 + \\frac{1}{2}z^{-1}}, & X_{10}(z) &= \\frac{-1}{1 + \\frac{1}{2}z^{-1}} \\qquad \\left(\\text{Hepsinde YB: } |z| > \\frac{1}{2}\\right) \\end{aligned}'
+        }
+      ]
+    },
+    {
+      category: 'l06',
+      source: 'Slayt L06 · Örnek 11–14',
+      title: 'Sol Taraflı Sınırsız Üstel İşaretler ve Eksi İşareti Kuralı',
+      promptHtml: 'Sol taraflı ' + texInline('\\pm(\\pm\\frac{1}{2})^n u(-n-1)') + ' işaretlerinin z-dönüşümü ve YB\'lerini bulunuz (L06 S. 109–120).',
+      promptTex: 'x_{11} = \\left(\\frac{1}{2}\\right)^n u(-n-1), \\; x_{12} = -\\left(\\frac{1}{2}\\right)^n u(-n-1), \\; x_{13} = \\left(-\\frac{1}{2}\\right)^n u(-n-1), \\; x_{14} = -\\left(-\\frac{1}{2}\\right)^n u(-n-1)',
+      hint: 'Sol taraflı toplam ' + texInline('n=-1') + '\'den ' + texInline('-\\infty') + '\'a gider; ' + texInline('\\beta^n u(-n-1) \\leftrightarrow \\frac{-1}{1-\\beta z^{-1}}') + ' (paydaki eksiye dikkat!) ve YB iç bölgedir (' + texInline('|z|<|\\beta|') + ').',
+      vizId: null,
+      steps: [
+        {
+          head: 'Sol taraflı geometrik seri türetimi (m = −n)',
+          note: texInline('\\sum_{n=-\\infty}^{-1} \\beta^n z^{-n} = \\sum_{m=1}^{\\infty} (\\beta^{-1}z)^m = \\frac{\\beta^{-1}z}{1 - \\beta^{-1}z} = \\frac{-1}{1 - \\beta z^{-1}}') + ' (' + texInline('|\\beta^{-1}z|<1 \\iff |z|<|\\beta|') + '). Bu yüzden ' + texInline('+\\beta^n u(-n-1)') + ' payda <strong>eksi</strong> üretir, ' + texInline('-\\beta^n u(-n-1)') + ' ise <strong>artı</strong> üretir:',
+          tex: '\\beta^n u(-n-1) \\xleftrightarrow{\\mathcal{Z}} \\frac{-1}{1 - \\beta z^{-1}}, \\qquad \\text{YB: } |z| < |\\beta|'
+        },
+        {
+          head: 'Örnek 11–14 sonuçları',
+          tex: '\\begin{aligned} X_{11}(z) &= \\frac{-1}{1 - \\frac{1}{2}z^{-1}}, & X_{12}(z) &= \\frac{1}{1 - \\frac{1}{2}z^{-1}} \\\\[5pt] X_{13}(z) &= \\frac{-1}{1 + \\frac{1}{2}z^{-1}}, & X_{14}(z) &= \\frac{1}{1 + \\frac{1}{2}z^{-1}} \\qquad \\left(\\text{Hepsinde YB: } |z| < \\frac{1}{2}\\right) \\end{aligned}'
+        }
+      ]
+    },
+    {
+      category: 'l06',
+      source: 'Slayt L06 · Örnek 15–18',
+      title: 'Çift Taraflı Sınırsız İşaretler ve Halka YB (½ < |z| < 2)',
+      promptHtml: 'Sağ taraflı (' + texInline('|\\alpha|=\\frac{1}{2}') + ') ve sol taraflı (' + texInline('|\\beta|=2') + ') bileşenlerin toplamından oluşan 4 çift taraflı işareti (L06 S. 138–149) çözünüz.',
+      promptTex: 'x_{15}(n) = \\left(\\frac{1}{2}\\right)^n u(n) + 2^n u(-n-1), \\qquad x_{17}(n) = \\left(-\\frac{1}{2}\\right)^n u(n) + (-2)^n u(-n-1)',
+      hint: 'Sağ kısım ' + texInline('|z| > \\frac{1}{2}') + ', sol kısım ' + texInline('|z| < 2') + ' ister; ' + texInline('\\frac{1}{2} < 2') + ' olduğundan ortak kesişim halka bölgesidir!',
+      vizId: 'zp:l06-ex15',
+      steps: [
+        {
+          head: 'Kesişim (Halka YB) kontrolü',
+          note: texInline('|\\alpha| = \\frac{1}{2} < |\\beta| = 2') + ' şartı sağlandığı için iki bölgenin kesişimi boş değildir ve halka oluşturur:',
+          tex: '\\text{YB} = \\left(|z| > \\frac{1}{2}\\right) \\cap (|z| < 2) = \\left\\{\\frac{1}{2} < |z| < 2\\right\\}'
+        },
+        {
+          head: 'Örnek 15–18 dönüşüm sonuçları',
+          note: 'Sol taraflı ' + texInline('+\\beta^n u(-n-1)') + ' teriminin eksi, ' + texInline('-\\beta^n u(-n-1)') + ' teriminin artı verdiğine dikkat ederek dört durum yazılır:',
+          tex: '\\begin{aligned} X_{15}(z) &= \\frac{1}{1-\\frac{1}{2}z^{-1}} - \\frac{1}{1-2z^{-1}}, & X_{16}(z) &= \\frac{-1}{1-\\frac{1}{2}z^{-1}} + \\frac{1}{1-2z^{-1}} \\\\[5pt] X_{17}(z) &= \\frac{1}{1+\\frac{1}{2}z^{-1}} - \\frac{1}{1+2z^{-1}}, & X_{18}(z) &= \\frac{-1}{1+\\frac{1}{2}z^{-1}} + \\frac{1}{1+2z^{-1}} \\end{aligned}'
+        }
+      ]
+    },
+    {
+      category: 'l07',
+      source: 'Slayt L07 · Örnek 1 & 2',
+      title: 'Doğrusallık ve Euler ile cos(ω₀n)u(n) z-Dönüşümü',
+      promptHtml: 'Doğrusallık özelliğini kullanarak (Örnek 1) ' + texInline('x_1(n) = (3\\cdot 2^n - 4\\cdot 3^n)u(n)') + ' ve (Örnek 2) ' + texInline('x_2(n) = \\cos(\\omega_0 n)u(n)') + ' işaretlerinin z-dönüşümlerini bulunuz.',
+      promptTex: 'x_1(n) = (3\\cdot 2^n - 4\\cdot 3^n)u(n), \\qquad x_2(n) = \\cos(\\omega_0 n)u(n)',
+      hint: 'Kosinüsü Euler ile ' + texInline('\\frac{1}{2}(e^{j\\omega_0})^n + \\frac{1}{2}(e^{-j\\omega_0})^n') + ' yazın; ' + texInline('|e^{\\pm j\\omega_0}| = 1') + ' olduğundan YB ' + texInline('|z|>1') + ' olur.',
+      vizId: null,
+      steps: [
+        {
+          head: 'L07 Örnek 1 (S. 8–19) — Doğrusallık ve YB kesişimi',
+          note: 'İlk terim ' + texInline('|z|>2') + ', ikinci terim ' + texInline('|z|>3') + ' ister; ikisinin ortak kesişimi daha büyük yarıçapın dışıdır:',
+          tex: 'X_1(z) = \\frac{3}{1 - 2z^{-1}} - \\frac{4}{1 - 3z^{-1}}, \\qquad \\text{YB: } (|z|>2) \\cap (|z|>3) = |z| > 3'
+        },
+        {
+          head: 'L07 Örnek 2 (S. 20–33) — Euler açılımı ile cos(ω₀n)u(n)',
+          note: texInline('\\cos(\\omega_0 n)u(n) = \\frac{1}{2}(e^{j\\omega_0})^n u(n) + \\frac{1}{2}(e^{-j\\omega_0})^n u(n)') + ' yazılır. İki kutbun da genliği ' + texInline('|e^{\\pm j\\omega_0}|=1') + ' olduğu için YB ' + texInline('|z|>1') + ' olur:',
+          tex: 'X_2(z) = \\frac{1/2}{1 - e^{j\\omega_0}z^{-1}} + \\frac{1/2}{1 - e^{-j\\omega_0}z^{-1}} = \\frac{1 - \\cos(\\omega_0)z^{-1}}{1 - 2\\cos(\\omega_0)z^{-1} + z^{-2}}, \\qquad \\text{YB: } |z| > 1'
+        }
+      ]
+    },
+    {
+      category: 'l07',
+      source: 'Slayt L07 · Örnek 3–6',
+      title: 'Zamanda Öteleme, z\'de Ölçekleme ve Zamanda Ters Çevirme',
+      promptHtml: 'Referans işaret ' + texInline('x(n) = (\\frac{1}{2})^n u(n) \\leftrightarrow \\frac{1}{1-\\frac{1}{2}z^{-1}}') + ' (' + texInline('|z|>\\frac{1}{2}') + ') üzerinden L07 Örnek 3, 4, 5 ve 6\'yı özelliklerle çözünüz.',
+      promptTex: 'x_1 = 4\\left(\\frac{1}{2}\\right)^n u(n-2), \\; x_2 = \\left(\\frac{1}{2}\\right)^n u(n-2), \\; x_3 = (-4)^n\\left(\\frac{1}{2}\\right)^n u(n), \\; x_4 = 2^n u(-n)',
+      hint: 'Üssü ve basamağı aynı gecikmede (' + texInline('n-2') + ') eşitlemek için ' + texInline('(\\frac{1}{2})^n = (\\frac{1}{2})^2(\\frac{1}{2})^{n-2} = \\frac{1}{4}(\\frac{1}{2})^{n-2}') + ' yazın.',
+      vizId: null,
+      steps: [
+        {
+          head: 'Örnek 3 & 4 (S. 37–49) — Zamanda Öteleme',
+          note: texInline('x(n-2) = (\\frac{1}{2})^{n-2}u(n-2) = 4(\\frac{1}{2})^n u(n-2) = x_1(n)') + ' ve dolayısıyla ' + texInline('x_2(n) = \\frac{1}{4}x(n-2)') + ' olur. Öteleme özelliği ' + texInline('z^{-2}') + ' çarpanı getirir:',
+          tex: 'X_1(z) = \\frac{z^{-2}}{1 - \\frac{1}{2}z^{-1}}, \\qquad X_2(z) = \\frac{\\frac{1}{4}z^{-2}}{1 - \\frac{1}{2}z^{-1}}, \\qquad \\text{YB: } |z| > \\frac{1}{2}'
+        },
+        {
+          head: 'Örnek 5 (S. 52–57) — z-Domeninde Ölçekleme (a = −4)',
+          note: texInline('a^n x(n) \\leftrightarrow X(a^{-1}z)') + ' kuralında ' + texInline('z \\to -\\frac{1}{4}z') + ' konur; YB sınırı ' + texInline('|-4|\\cdot\\frac{1}{2} = 2') + ' olur:',
+          tex: 'X_3(z) = X\\left(-\\frac{1}{4}z\\right) = \\frac{1}{1 - \\frac{1}{2}(-\\frac{1}{4}z)^{-1}} = \\frac{1}{1 + 2z^{-1}}, \\qquad \\text{YB: } |z| > 2'
+        },
+        {
+          head: 'Örnek 6 (S. 60–64) — Zamanda Ters Çevirme x(−n)',
+          note: texInline('2^n u(-n) = (\\frac{1}{2})^{-n}u(-n) = x(-n)') + ' olduğundan ' + texInline('X(z^{-1})') + ' alınır ve YB ters döner (' + texInline('|z| > \\frac{1}{2} \\to |z| < 2') + '):',
+          tex: 'X_4(z) = X(z^{-1}) = \\frac{1}{1 - \\frac{1}{2}z}, \\qquad \\text{YB: } |z| < 2'
+        }
+      ]
+    },
+    {
+      category: 'l07',
+      source: 'Slayt L07 · Örnek 7 & 8',
+      title: 'Karma Dönüşüm 2ⁿu(−n+3) (2 Yol) ve z\'de Türev n·2ⁿu(−n+3)',
+      promptHtml: 'L07 Örnek 7 (S. 65–84): ' + texInline('x(n) = 2^n u(-n+3)') + ' işaretinin z-dönüşümünü iki yolla bulunuz; ardından Örnek 8 (S. 86–89): ' + texInline('n\\cdot 2^n u(-n+3)') + ' işaretini z\'de türevle hesaplayınız.',
+      promptTex: 'x_7(n) = 2^n u(-n+3), \\qquad x_8(n) = n\\,2^n u(-n+3)',
+      hint: 'Örnek 7\'de hem ' + texInline('2^n u(-n)') + '\'yi 3 sağa öteleyerek hem de ' + texInline('2^n u(-n-1)') + '\'i 4 sağa öteleyerek birbirine cebirsel olarak özdeş iki form elde edilir.',
+      vizId: null,
+      steps: [
+        {
+          head: 'Örnek 7 (1. ve 2. Yol) — 2ⁿu(−n+3) dönüşümü',
+          note: '1. Yol: ' + texInline('x_a(n) = 2^n u(-n) \\leftrightarrow \\frac{1}{1-\\frac{1}{2}z}') + ' işaretini ' + texInline('n-3') + ' öteleyip ' + texInline('2^3=8') + ' ile çarpıyoruz. 2. Yol: ' + texInline('x_b(n) = 2^n u(-n-1) \\leftrightarrow \\frac{-1}{1-2z^{-1}}') + ' işaretini ' + texInline('n-4') + ' öteleyip ' + texInline('2^4=16') + ' ile çarpıyoruz (pay/payda ' + texInline('-2z^{-1}') + ' ile genişletilince birebir aynı!):',
+          tex: 'X_7(z) = \\frac{8z^{-3}}{1 - \\frac{1}{2}z} = \\frac{-16z^{-4}}{1 - 2z^{-1}}, \\qquad \\text{YB: } 0 < |z| < 2'
+        },
+        {
+          head: 'Örnek 8 — z\'de türev özelliği (−z · ∂X₇/∂z)',
+          note: 'Bölüm türevi uygulanır: ' + texInline('\\frac{\\partial}{\\partial z}\\left(\\frac{-16z^{-4}}{1-2z^{-1}}\\right) = \\frac{64z^{-5}(1-2z^{-1}) - (-16z^{-4})(2z^{-2})}{(1-2z^{-1})^2} = \\frac{64z^{-5} - 96z^{-6}}{(1-2z^{-1})^2}') + '. Ardından ' + texInline('-z') + ' ile çarpılır (not: slaytta dizgi hatasıyla 106 yazılmış olsa da doğru katsayı 96\'dır):',
+          tex: 'X_8(z) = -z\\,\\frac{64z^{-5} - 96z^{-6}}{(1 - 2z^{-1})^2} = \\frac{96z^{-5} - 64z^{-4}}{(1 - 2z^{-1})^2}, \\qquad \\text{YB: } 0 < |z| < 2'
+        }
+      ]
+    },
+    {
+      category: 'l07',
+      source: 'Slayt L07 · Örnek 9–12',
+      title: 'Çift Taraflı Türev |n|(½)^|n|, Logaritmik 1/n·u(n−1) ve Konvolüsyon Özelliği',
+      promptHtml: 'L07\'nin son üç örneğini çözünüz: Örnek 9 (' + texInline('|n|(\\frac{1}{2})^{|n|}') + '), Örnek 10 (' + texInline('\\frac{1}{n}u(n-1)') + ') ve Örnek 11/12 (L03 Örnek 2\'nin z-domeninde çarpımla çözümü).',
+      promptTex: 'x_9(n) = |n|\\left(\\frac{1}{2}\\right)^{|n|}, \\qquad x_{10}(n) = \\frac{1}{n}u(n-1)',
+      hint: 'Örnek 9\'da ' + texInline('n\\ge 0') + ' ve ' + texInline('n\\le -1') + ' olarak ikiye bölün; Örnek 10\'da ' + texInline('n x(n) = u(n-1)') + ' yazıp her iki tarafı integre edin.',
+      vizId: null,
+      steps: [
+        {
+          head: 'Örnek 9 (S. 90–99) — |n|(½)^|n|',
+          note: texInline('n \\ge 0') + ' için ' + texInline('n(\\frac{1}{2})^n u(n)') + ', ' + texInline('n \\le -1') + ' için ' + texInline('(-n)(\\frac{1}{2})^{-n}u(-n-1) = n(-2^n u(-n-1))') + ' yazılır ve iki parçaya ayrı ayrı türev özelliği uygulanır:',
+          tex: 'X_9(z) = \\frac{\\frac{1}{2}z^{-1}}{\\left(1 - \\frac{1}{2}z^{-1}\\right)^2} + \\frac{2z^{-1}}{(1 - 2z^{-1})^2}, \\qquad \\text{YB: } \\frac{1}{2} < |z| < 2'
+        },
+        {
+          head: 'Örnek 10 (S. 100–108) — Ters türev (İntegral) ile 1/n·u(n−1)',
+          note: texInline('n x_{10}(n) = u(n-1) \\leftrightarrow \\frac{z^{-1}}{1-z^{-1}}') + ' olduğundan ' + texInline('-z\\frac{\\partial X_{10}}{\\partial z} = \\frac{z^{-1}}{1-z^{-1}} \\implies \\frac{\\partial X_{10}}{\\partial z} = -\\frac{z^{-2}}{1-z^{-1}}') + ' elde edilip integre edilir:',
+          tex: 'X_{10}(z) = -\\int \\frac{z^{-2}}{1 - z^{-1}}\\,dz = -\\ln(1 - z^{-1}), \\qquad \\text{YB: } |z| > 1'
+        },
+        {
+          head: 'Örnek 11 / 12 (S. 115–125) — Konvolüsyon özelliği Y(z) = X(z)H(z)',
+          note: 'L03 Örnek 2\'deki sonlu diziler (' + texInline('x[0..4]=1') + ', ' + texInline('h[0..6]=\\alpha^n') + ') geometrik seriyle z-domenine alınıp doğrudan çarpılır:',
+          tex: 'X(z) = \\frac{1-z^{-5}}{1-z^{-1}}, \\quad H(z) = \\frac{1-\\alpha^7 z^{-7}}{1-\\alpha z^{-1}} \\implies Y(z) = \\frac{1 - z^{-5} - \\alpha^7 z^{-7} + \\alpha^7 z^{-12}}{(1-z^{-1})(1-\\alpha z^{-1})}, \\quad |z| \\neq 0'
+        }
+      ]
+    },
+    {
+      category: 'l08',
+      source: 'Slayt L08 · Örnek 1–3',
+      title: 'Ters z-Dönüşümü: Residü ve Kuvvet Serisi Yöntemiyle 1/(1 − az⁻¹)',
+      promptHtml: texInline('X(z) = \\frac{1}{1 - a z^{-1}}') + ' ifadesinin ters z-dönüşümünü (Örnek 1) Residü yöntemiyle ve (Örnek 2–3) hem ' + texInline('|z|>|a|') + ' hem ' + texInline('|z|<|a|') + ' için Kuvvet Serisi (uzun bölme) ile bulunuz.',
+      promptTex: 'X(z) = \\frac{1}{1 - a z^{-1}} = \\frac{z}{z - a}',
+      hint: 'Residüde ' + texInline('X(z)z^{n-1} = \\frac{z^n}{z-a}') + ' oluşturulur; ' + texInline('n<0') + ' iken ' + texInline('z=0') + '\'da da kutup doğar ve iki residü birbirini götürür!',
+      vizId: null,
+      steps: [
+        {
+          head: 'Örnek 1 (S. 11–38) — Residü Yöntemi',
+          note: texInline('n \\ge 0') + ' için tek kutup ' + texInline('z=a') + '\'dadır: ' + texInline('\\operatorname{Res}_{z=a} = \\left.(z-a)\\frac{z^n}{z-a}\\right|_{z=a} = a^n') + '. ' + texInline('n = -1') + ' için ' + texInline('\\frac{1}{z(z-a)}') + ' ifadesinde ' + texInline('\\operatorname{Res}_{z=a} = a^{-1}') + ' ve ' + texInline('\\operatorname{Res}_{z=0} = -a^{-1}') + ' toplamı 0 verir; benzer şekilde tüm ' + texInline('n<0') + ' için 0 çıkar:',
+          tex: 'x(n) = a^n u(n)'
+        },
+        {
+          head: 'Örnek 2 (S. 44–61) — Kuvvet serisi (YB: |z| > |a|)',
+          note: 'YB dış bölge olduğu için büyük dereceli terimden (' + texInline('1') + ') bölme yapılır ve ' + texInline('z^-') + ' serisi elde edilir:',
+          tex: '\\frac{1}{1 - a z^{-1}} = 1 + a z^{-1} + a^2 z^{-2} + \\cdots = \\sum_{n=0}^{\\infty} a^n z^{-n} \\implies x(n) = a^n u(n)'
+        },
+        {
+          head: 'Örnek 3 (S. 62–77) — Kuvvet serisi (YB: |z| < |a|)',
+          note: 'YB iç bölge olduğu için küçük dereceli terimden (' + texInline('-az^{-1}') + ') bölme yapılır ve ' + texInline('z^+') + ' serisi çıkar:',
+          tex: '\\frac{1}{-a z^{-1} + 1} = -a^{-1}z - a^{-2}z^2 - a^{-3}z^3 - \\cdots = \\sum_{n=-\\infty}^{-1} (-a^n) z^{-n} \\implies x(n) = -a^n u(-n-1)'
+        }
+      ]
+    },
+    {
+      category: 'l08',
+      source: 'Slayt L08 · Örnek 4 & 5',
+      title: 'Uzun Bölme (Örnek 4–5[1]) ve EKDT Bölme (Örnek 5[2])',
+      promptHtml: 'L08 Örnek 4–5 (S. 78–84): ' + texInline('X_a(z) = \\frac{1}{1-\\frac{3}{2}z^{-1}+\\frac{1}{2}z^{-2}}') + ' kuvvet serisi ve Örnek 5[2] (S. 103–113): ' + texInline('X_b(z) = \\frac{z^{-1}}{1-\\frac{1}{4}z^{-1}}') + ' EKDT bölmesiyle ters z-dönüşümünü bulunuz.',
+      promptTex: 'X_a(z) = \\frac{1}{1 - \\frac{3}{2}z^{-1} + \\frac{1}{2}z^{-2}}, \\qquad X_b(z) = \\frac{z^{-1}}{1 - \\frac{1}{4}z^{-1}}',
+      hint: texInline('X_b(z)') + '\'de pay ve paydanın EKDT\'si aynı (' + texInline('z^{-1}') + ') olduğundan önce ' + texInline('z^{-1} \\div (-\\frac{1}{4}z^{-1}) = -4') + ' bölmesi yapılır.',
+      vizId: 'pfd:l08-ex5',
+      steps: [
+        {
+          head: 'Örnek 4 & 5[1] — Uzun bölme (|z| > 1 ve |z| < ½)',
+          note: texInline('|z|>1') + ' için ' + texInline('1 + \\frac{3}{2}z^{-1} + \\frac{7}{4}z^{-2} + \\cdots') + ' örüntüsü ' + texInline('2 - (\\frac{1}{2})^n') + ' verir; ' + texInline('|z|<\\frac{1}{2}') + ' için ' + texInline('\\frac{1}{2}z^{-2}') + '\'den bölünce ' + texInline('2z^2 + 6z^3 + 14z^4 + \\cdots') + ' çıkar:',
+          tex: 'x_a(n) = \\begin{cases} \\left(2 - \\left(\\frac{1}{2}\\right)^n\\right)u(n), & |z| > 1 \\\\[4pt] \\left(\\left(\\frac{1}{2}\\right)^n - 2\\right)u(-n-2), & |z| < \\frac{1}{2} \\end{cases}'
+        },
+        {
+          head: 'Örnek 5[2] — EKDT polinom bölmesi ve iki YB için sonuç',
+          note: 'EKDT bölmesi ' + texInline('X_b(z) = -4 + \\frac{4}{1-\\frac{1}{4}z^{-1}}') + ' verir. ' + texInline('4(\\frac{1}{4})^n = (\\frac{1}{4})^{n-1}') + ' yazıldığında:',
+          tex: 'x_b(n) = \\begin{cases} -4\\delta(n) + \\left(\\frac{1}{4}\\right)^{n-1}u(n) = \\left(\\frac{1}{4}\\right)^{n-1}u(n-1), & |z| > \\frac{1}{4} \\\\[4pt] -4\\delta(n) - \\left(\\frac{1}{4}\\right)^{n-1}u(-n-1), & |z| < \\frac{1}{4} \\end{cases}'
+        }
+      ]
+    },
+    {
+      category: 'l08',
+      source: 'Slayt L08 · Örnek 6 & 7',
+      title: 'EKDT + İki Kutup (Örnek 6) ve Tekrarlı Kutup (Örnek 7)',
+      promptHtml: 'L08\'in iki kapsamlı kısmi kesir örneği: Örnek 6 (S. 114–143, EKDT bölmeli 2 kutup) ve Örnek 7 (S. 144–174, çift katlı kutup ' + texInline('(1-z^{-1})^2') + ').',
+      promptTex: 'X_6(z) = \\frac{4 - \\frac{7}{4}z^{-1} + \\frac{1}{4}z^{-2}}{1 - \\frac{3}{4}z^{-1} + \\frac{1}{8}z^{-2}}, \\qquad X_7(z) = \\frac{1}{(1-z^{-1})(1-z^{-2})}',
+      hint: 'Örnek 6\'da EKDT bölmesi bölüm 2 verir; Örnek 7\'de ' + texInline('\\frac{1}{(1-z^{-1})^2} \\leftrightarrow (n+1)u(n)') + ' kuralı kullanılır.',
+      vizId: 'pfd:l08-ex6',
+      steps: [
+        {
+          head: 'Örnek 6 — EKDT bölmesi + basit kesirler (|z| > ½)',
+          note: 'Bölüm ' + texInline('2') + ', kalan ' + texInline('2 - \\frac{1}{4}z^{-1}') + ' olup ' + texInline('A_1=3, A_2=-1') + ' bulunur:',
+          tex: 'X_6(z) = 2 + \\frac{3}{1-\\frac{1}{2}z^{-1}} - \\frac{1}{1-\\frac{1}{4}z^{-1}} \\implies x_6(n) = 2\\delta(n) + 3\\left(\\frac{1}{2}\\right)^n u(n) - \\left(\\frac{1}{4}\\right)^n u(n)'
+        },
+        {
+          head: 'Örnek 7 — Tekrarlı kutup katsayıları ve sonuç (|z| > 1)',
+          note: texInline('1-z^{-2}=(1-z^{-1})(1+z^{-1})') + ' açılıp ' + texInline('B_0=\\frac{1}{2},\\; B_1=\\frac{1}{4},\\; A_1=\\frac{1}{4}') + ' bulunur:',
+          tex: 'X_7(z) = \\frac{1/2}{(1-z^{-1})^2} + \\frac{1/4}{1-z^{-1}} + \\frac{1/4}{1+z^{-1}} \\implies x_7(n) = \\left(\\frac{1}{2}(n+1) + \\frac{1}{4} + \\frac{1}{4}(-1)^n\\right)u(n)'
+        }
+      ]
+    },
+    {
+      category: 'l09',
+      source: 'Slayt L09 · Örnek 1 & 2[1]',
+      title: 'Fark Denklemlerinden Transfer Fonksiyonu H(z) ve h(n)',
+      promptHtml: 'L09 S. 10–22: (Örnek 1) ' + texInline('y(n)+ay(n-1)=x(n)') + ' ve (Örnek 2) ' + texInline('y(n)-3y(n-1)-4y(n-2)=x(n)+2x(n-1)') + ' sistemlerinin ' + texInline('H(z)') + ' ve ' + texInline('h(n)') + ' ifadelerini bulunuz.',
+      promptTex: 'y(n) - 3y(n-1) - 4y(n-2) = x(n) + 2x(n-1)',
+      hint: 'Fark denkleminde her ' + texInline('k') + ' gecikmeyi ' + texInline('z^{-k}') + ' ile değiştirip ' + texInline('Y(z)/X(z)') + ' oranını yazın ve kısmi kesirlere ayırın.',
+      vizId: null,
+      steps: [
+        {
+          head: 'Örnek 1 (S. 10–16) — 1. Derece sistem',
+          tex: 'H_1(z) = \\frac{1}{1 + a z^{-1}} \\;(|z| > |a|) \\implies h_1(n) = (-a)^n u(n)'
+        },
+        {
+          head: 'Örnek 2[1] (S. 17–22) — 2. Derece sistem ve kısmi kesirler',
+          note: 'Payda ' + texInline('(1+z^{-1})(1-4z^{-1})') + ' ayrılır; ' + texInline('A = \\frac{1+2(-1)}{1-4(-1)} = -\\frac{1}{5}') + ' ve ' + texInline('B = \\frac{1+2(1/4)}{1+(1/4)} = \\frac{6}{5}') + ' (L04 Örnek 14 ile birebir aynı sonuç!):',
+          tex: 'H_2(z) = \\frac{1 + 2z^{-1}}{1 - 3z^{-1} - 4z^{-2}} = \\frac{-1/5}{1 + z^{-1}} + \\frac{6/5}{1 - 4z^{-1}} \\implies h_2(n) = \\left(-\\frac{1}{5}(-1)^n + \\frac{6}{5}(4)^n\\right)u(n)'
+        }
+      ]
+    },
+    {
+      category: 'l09',
+      source: 'Slayt L09 · Diyagram Örneği',
+      title: 'Blok Diyagramdan Ara Değişken ω(n) ile H(z) Bulma (S. 23–47)',
+      promptHtml: 'Diyagram denklemleri ' + texInline('\\omega(n) = y(n) + a\\omega(n-1) + b\\omega(n-2)') + ' ve ' + texInline('y(n) = x(n) + c\\omega(n-1) + d\\omega(n-2)') + ' olan sistemin transfer fonksiyonu ' + texInline('H(z) = Y(z)/X(z)') + '\'yi türetiniz.',
+      promptTex: '\\omega(n) = y(n) + a\\omega(n-1) + b\\omega(n-2), \\qquad y(n) = x(n) + c\\omega(n-1) + d\\omega(n-2)',
+      hint: 'İki denklemin de z-dönüşümünü alıp 1. denklemden ' + texInline('W(z)') + '\'yi ' + texInline('Y(z)') + ' cinsinden çekin ve 2. denklemde yerine koyun.',
+      vizId: null,
+      steps: [
+        {
+          head: 'İki denklemin z-dönüşümünü alma',
+          note: 'Gecikme zinciri girişine atanan ' + texInline('\\omega(n) \\leftrightarrow W(z)') + ' ara değişkeniyle:',
+          tex: 'W(z)(1 - a z^{-1} - b z^{-2}) = Y(z), \\qquad Y(z) = X(z) + (c z^{-1} + d z^{-2})W(z)'
+        },
+        {
+          head: 'W(z)\'yi yok edip H(z) = Y(z) / X(z) çekme',
+          note: texInline('W(z) = \\frac{Y(z)}{1 - a z^{-1} - b z^{-2}}') + ' ikinci denklemde yerine yazılıp ' + texInline('Y(z)') + ' parantezine alınır:',
+          tex: 'Y(z)\\left(1 - \\frac{c z^{-1} + d z^{-2}}{1 - a z^{-1} - b z^{-2}}\\right) = X(z) \\implies H(z) = \\frac{1 - a z^{-1} - b z^{-2}}{1 - (a+c)z^{-1} - (b+d)z^{-2}}'
+        }
+      ]
+    },
+    {
+      category: 'l09',
+      source: 'Slayt L09 · Örnek 2[2] & 3',
+      title: 'Durum Denklemlerinden H(z) = C(zI − A)⁻¹B + D (S. 61–74)',
+      promptHtml: 'L05 Örnek 1 ve Örnek 2\'nin durum matrislerinden ' + texInline('H(z) = \\mathbf{C}(z\\mathbf{I}-\\mathbf{A})^{-1}\\mathbf{B} + \\mathbf{D}') + ' formülüyle transfer fonksiyonlarını hesaplayınız.',
+      promptTex: '\\text{Örnek 2: } A=\\begin{bmatrix}0&1\\\\3&2\\end{bmatrix}, C=\\begin{bmatrix}3&2\\end{bmatrix} \\quad|\\quad \\text{Örnek 3: } A=\\begin{bmatrix}0&1\\\\4&3\\end{bmatrix}, C=\\begin{bmatrix}4&5\\end{bmatrix}, \\; B=\\begin{bmatrix}0\\\\1\\end{bmatrix}, D=1',
+      hint: texInline('B=[0,\\; 1]^T') + ' olduğu için ' + texInline('(zI-A)^{-1}B') + ' yalnızca ters matrisin 2. sütunudur: ' + texInline('\\frac{1}{\\det(zI-A)}[1,\\; z]^T') + '.',
+      vizId: 'shz:l09-ex3',
+      steps: [
+        {
+          head: 'L09 Örnek 2[2] (S. 61–68)',
+          note: texInline('\\det(zI-A) = z(z-2) - 3 = z^2 - 2z - 3') + '. İkinci sütun ' + texInline('[1,\\; z]^T') + ' ile ' + texInline('C=[3,\\; 2]') + ' çarpılıp ' + texInline('D=1') + ' eklenir:',
+          tex: 'H_2(z) = \\frac{3 + 2z}{z^2 - 2z - 3} + 1 = \\frac{z^2}{z^2 - 2z - 3} = \\frac{1}{1 - 2z^{-1} - 3z^{-2}}'
+        },
+        {
+          head: 'L09 Örnek 3 (S. 69–74)',
+          note: texInline('\\det(zI-A) = z^2 - 3z - 4') + '. Benzer şekilde ' + texInline('C=[4,\\; 5]') + ' ve ' + texInline('D=1') + ' ile:',
+          tex: 'H_3(z) = \\frac{4 + 5z}{z^2 - 3z - 4} + 1 = \\frac{z^2 + 2z}{z^2 - 3z - 4} = \\frac{1 + 2z^{-1}}{1 - 3z^{-1} - 4z^{-2}}'
+        }
+      ]
+    },
+    {
+      category: 'l09',
+      source: 'Slayt L09 · Örnek 4',
+      title: 'z-Domeninde Doğal (y_d) ve Zorlanmış (y_z) Çözüm — Kosinüs Girişi (S. 86–100)',
+      promptHtml: texInline('y(n) - 3y(n-1) - 4y(n-2) = x(n) + 2x(n-1)') + ' sistemine ' + texInline('x(n) = \\cos\\left(\\frac{\\pi}{3}n\\right)u(n)') + ' uygulandığında ' + texInline('Y(z)=H(z)X(z)') + ' üzerinden doğal ve zorlanmış cevapları bulunuz.',
+      promptTex: 'H(z) = \\frac{1 + 2z^{-1}}{(1+z^{-1})(1-4z^{-1})}, \\qquad X(z) = \\frac{1 - \\frac{1}{2}z^{-1}}{1 - z^{-1} + z^{-2}}',
+      hint: 'Sistem kutuplarından (' + texInline('-1, 4') + ') gelen kesirler <strong>doğal cevabı ' + texInline('y_d(n)') + '</strong>, giriş kutuplarından (' + texInline('e^{\\pm j\\pi/3}') + ') gelen eşlenik kesirler ise <strong>zorlanmış cevabı ' + texInline('y_z(n)') + '</strong> oluşturur!',
+      vizId: null,
+      steps: [
+        {
+          head: 'Y(z) = H(z)X(z) ayrışımı: Sistem kutupları vs Giriş kutupları',
+          note: 'Kosinüs girişinin kutupları ' + texInline('1 - z^{-1} + z^{-2} = (1 - e^{j\\pi/3}z^{-1})(1 - e^{-j\\pi/3}z^{-1})') + ' biçimindedir:',
+          tex: 'Y(z) = \\underbrace{\\frac{\\alpha_1}{1+z^{-1}} + \\frac{\\alpha_2}{1-4z^{-1}}}_{Y_d(z)\\text{ (Doğal)}} + \\underbrace{\\frac{\\beta_1}{1 - e^{j\\pi/3}z^{-1}} + \\frac{\\beta_1^*}{1 - e^{-j\\pi/3}z^{-1}}}_{Y_z(z)\\text{ (Zorlanmış)}}'
+        },
+        {
+          head: 'Doğal cevap katsayıları α₁, α₂',
+          note: texInline('z=-1') + ' ve ' + texInline('z=4') + ' noktalarında kapatma yöntemi uygulanır: ' + texInline('\\alpha_1 = \\frac{(1-2)(1+\\frac{1}{2})}{(1+4)(1+1+1)} = \\frac{-3/2}{15} = -\\frac{1}{10}') + ', ' + texInline('\\alpha_2 = \\frac{(1+\\frac{1}{2})(1-\\frac{1}{8})}{(1+\\frac{1}{4})(1-\\frac{1}{4}+\\frac{1}{16})} = \\frac{21}{13}') + ':',
+          tex: 'y_d(n) = \\left(-\\frac{1}{10}(-1)^n + \\frac{21}{13}(4)^n\\right)u(n)'
+        },
+        {
+          head: 'Zorlanmış cevap (Kompleks eşlenik çiftin kosinüse birleşimi)',
+          note: texInline('\\beta_1 \\approx 0{,}2118\\,e^{-j117^\\circ}') + ' ve eşleniği ' + texInline('\\beta_1^* = 0{,}2118\\,e^{+j117^\\circ}') + ' Euler ile toplanınca:',
+          tex: 'y_z(n) = 0{,}4236\\cos\\left(\\frac{\\pi}{3}n - 117^\\circ\\right)u(n)'
+        }
+      ]
+    },
+    {
+      category: 'l09',
       source: 'Slayt L09 · Örnek 5',
       title: 'Aynı H(z) İçin 3 Farklı YB ile Nedensellik ve Kararlılık Karşılaştırması',
       promptHtml: texInline('H(z) = \\frac{3 - 4z^{-1}}{1 - \\frac{7}{2}z^{-1} + \\frac{3}{2}z^{-2}}') + ' sistemini kısmi kesirlere ayırıp 3 olası YB için ' + texInline('h(n)') + ', nedensellik ve kararlılık analizi yapınız.',
@@ -1100,6 +1464,25 @@
       if (kind === 'zp') {
         switchTab('zplane');
         applyZpPreset(id);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else if (kind === 'pfd') {
+        switchTab('invz');
+        setInvMode('pfd');
+        pfdState.preset = id;
+        document.querySelectorAll('[data-pfd-preset]').forEach((b) => b.classList.toggle('active-chip', b.dataset.pfdPreset === id));
+        renderPfdMode();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else if (kind === 'shz') {
+        switchTab('invz');
+        setInvMode('ss2hz');
+        const p = SHZ_PRESETS[id];
+        if (p) {
+          Object.assign(shzState, p);
+          const sv = (elId, v) => { const el = document.getElementById(elId); if (el) el.value = String(v); };
+          sv('shzA1Slider', p.a1); sv('shzA2Slider', p.a2); sv('shzB0Slider', p.b0); sv('shzB1Slider', p.b1);
+          document.querySelectorAll('[data-shz-preset]').forEach((b) => b.classList.toggle('active-chip', b.dataset.shzPreset === id));
+          renderSs2HzMode();
+        }
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     });

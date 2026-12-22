@@ -1199,7 +1199,95 @@
       ]
     },
     {
-      category: 'slide',
+      category: 'l04',
+      source: 'Slayt L04 · Örnek 1, 4, 8 & 12',
+      title: '1. Derece Sistem: Doğal (y_d), Özel (y_ö), Zorlanmış (y_z), Tam Çözüm ve h(n)',
+      promptHtml: 'L04 slaytlarının 1. temel sistemi: ' + texInline('y(n) + a\\,y(n-1) = x(n)') + ' fark denklemi için genel ' + texInline('y(-1)') + ' başlangıç koşulu ve ' + texInline('x(n) = u(n)') + ' girişiyle ' + texInline('y_d(n), y_{\\text{ö}}(n), y_z(n), y_t(n)') + ' ve birim darbe cevabı ' + texInline('h(n)') + '\'yi bulunuz (S. 28–34, 60–71, 120–131, 190–197).',
+      promptTex: 'y(n) + a\\,y(n-1) = x(n), \\qquad x(n) = u(n)',
+      hint: 'Karakteristik kök ' + texInline('\\lambda = -a') + '\'dır. ' + texInline('-a \\neq 1') + ' iken ' + texInline('y_{\\text{ö}}(n) = K u(n)') + ' seçilir; ' + texInline('h(n)') + ' için ' + texInline('x(n)=\\delta(n)') + ' ve ' + texInline('h(-1)=0') + ' alınır.',
+      vizId: 'de:l04-ex8',
+      steps: [
+        {
+          head: 'Örnek 1 (S. 28–34) — Doğal çözüm y_d(n)',
+          note: 'Giriş sıfırlanır (' + texInline('x(n)=0') + '): ' + texInline('\\lambda + a = 0 \\implies \\lambda = -a') + '. ' + texInline('n=0') + ' için ' + texInline('y_d(0) = -a y(-1) = C_1') + ':',
+          tex: 'y_d(n) = -a\\,y(-1)(-a)^n = y(-1)(-a)^{n+1} u(n)'
+        },
+        {
+          head: 'Örnek 4 (S. 60–71) — Özel çözüm y_ö(n)',
+          note: texInline('-a \\neq 1') + ' durumunda ' + texInline('y_{\\text{ö}}(n) = K u(n)') + ' seçilir ve ' + texInline('n \\ge 1') + ' için denkleme yerleştirilir (not: ' + texInline('-a=1') + ' olsaydı kök çakışmasından ' + texInline('Kn u(n)') + ' gerekirdi):',
+          tex: 'K + aK = 1 \\implies K = \\frac{1}{a+1} \\implies y_{\\text{ö}}(n) = \\frac{1}{a+1}u(n)'
+        },
+        {
+          head: 'Örnek 8 (S. 120–131) — Zorlanmış çözüm y_z(n) ve Tam çözüm y_t(n)',
+          note: texInline('y(-1)=0') + ' ile ' + texInline('y_z(0) = x(0) = 1 = C_2 + \\frac{1}{a+1} \\implies C_2 = \\frac{a}{a+1}') + '. Doğal + zorlanmış toplamı:',
+          tex: '\\begin{aligned} y_z(n) &= \\left(\\frac{a}{a+1}(-a)^n + \\frac{1}{a+1}\\right)u(n) \\\\[4pt] y_t(n) &= \\left(\\left(y(-1) - \\frac{1}{a+1}\\right)(-a)^{n+1} + \\frac{1}{a+1}\\right)u(n) \\end{aligned}'
+        },
+        {
+          head: 'Örnek 12 (S. 190–197) — Birim darbe cevabı h(n)',
+          note: texInline('x(n)=\\delta(n)') + ' ve ' + texInline('h(-1)=0') + ' ile ' + texInline('h(0) = \\delta(0) = 1 = C_3') + ':',
+          tex: 'h(n) = (-a)^n u(n)'
+        }
+      ]
+    },
+    {
+      category: 'l04',
+      source: 'Slayt L04 · Örnek 2, 5, 9 & 13',
+      title: '2. Derece Sistem 1: y(n) − 2y(n−1) − 3y(n−2) = 10u(n) Tam Çözüm ve h(n)',
+      promptHtml: 'L04 slaytlarının 2. temel sistemi: ' + texInline('y(n) - 2y(n-1) - 3y(n-2) = x(n)') + ' için ' + texInline('y(-1) = y(-2) = 2') + ' ve ' + texInline('x(n) = 10u(n)') + ' ile ' + texInline('y_d, y_{\\text{ö}}, y_z, y_t') + ' ve ' + texInline('h(n)') + '\'yi bulunuz (S. 35–45, 72–83, 132–147, 198–210).',
+      promptTex: 'y(n) - 2y(n-1) - 3y(n-2) = 10u(n), \\qquad y(-1) = y(-2) = 2',
+      hint: 'Karakteristik kökler ' + texInline('\\lambda_1 = -1,\\; \\lambda_2 = 3') + '. Giriş ' + texInline('10\\cdot 1^n u(n)') + ' köklerle çakışmadığı için ' + texInline('y_{\\text{ö}}(n) = K u(n)') + ' seçilir.',
+      vizId: 'de:l04-ex9',
+      steps: [
+        {
+          head: 'Örnek 2 (S. 35–45) — Karakteristik kökler ve Doğal çözüm y_d(n)',
+          note: texInline('\\lambda^2 - 2\\lambda - 3 = (\\lambda+1)(\\lambda-3) = 0 \\implies \\lambda_1=-1,\\; \\lambda_2=3') + '. Homojen denklemden ' + texInline('y_d(0) = 2(2)+3(2) = 10') + ' ve ' + texInline('y_d(1) = 2(10)+3(2) = 26') + ':',
+          tex: 'C_1 + C_2 = 10, \\quad -C_1 + 3C_2 = 26 \\implies C_1 = 1,\\; C_2 = 9 \\implies y_d(n) = \\bigl((-1)^n + 9(3)^n\\bigr)u(n)'
+        },
+        {
+          head: 'Örnek 5 (S. 72–83) — Özel çözüm y_ö(n)',
+          note: 'Taban ' + texInline('B=1') + ' köklerden farklıdır; ' + texInline('y_{\\text{ö}}(n) = K u(n)') + ' için ' + texInline('n \\ge 2') + ':',
+          tex: 'K - 2K - 3K = 10 \\implies -4K = 10 \\implies K = -\\frac{5}{2} \\implies y_{\\text{ö}}(n) = -\\frac{5}{2}u(n)'
+        },
+        {
+          head: 'Örnek 9 (S. 132–147) — Zorlanmış çözüm y_z(n) ve Tam çözüm y_t(n)',
+          note: texInline('y(-1)=y(-2)=0') + ' ile ' + texInline('y_z(0) = 10') + ', ' + texInline('y_z(1) = 2(10) + 10 = 30') + '. ' + texInline('y_z(n) = C_3(-1)^n + C_4(3)^n - \\frac{5}{2}') + ' eşleştirilerek ' + texInline('C_3 = \\frac{5}{4},\\; C_4 = \\frac{45}{4}') + ':',
+          tex: '\\begin{aligned} y_z(n) &= \\left(\\frac{5}{4}(-1)^n + \\frac{45}{4}(3)^n - \\frac{5}{2}\\right)u(n) \\\\[4pt] y_t(n) &= y_d(n) + y_z(n) = \\left(\\frac{9}{4}(-1)^n + \\frac{81}{4}(3)^n - \\frac{5}{2}\\right)u(n) \\end{aligned}'
+        },
+        {
+          head: 'Örnek 13 (S. 198–210) — Birim darbe cevabı h(n)',
+          note: texInline('x(n)=\\delta(n),\\; h(-1)=h(-2)=0') + ' ile ' + texInline('h(0)=1,\\; h(1)=2(1)+0=2') + ':',
+          tex: 'C_5 + C_6 = 1, \\quad -C_5 + 3C_6 = 2 \\implies C_5 = \\frac{1}{4},\\; C_6 = \\frac{3}{4} \\implies h(n) = \\left(\\frac{1}{4}(-1)^n + \\frac{3}{4}(3)^n\\right)u(n)'
+        }
+      ]
+    },
+    {
+      category: 'l04',
+      source: 'Slayt L04 · Örnek 6, 10 & 14',
+      title: '2. Derece Sistem 2: Çakışmasız Üstel Giriş (2ⁿu(n)) ve Birim Darbe Cevabı h(n)',
+      promptHtml: texInline('y(n) - 3y(n-1) - 4y(n-2) = x(n) + 2x(n-1)') + ' sisteminin ' + texInline('y(-1)=5,\\; y(-2)=0') + ' ve ' + texInline('x(n)=2^n u(n)') + ' için özel, zorlanmış, tam çözümlerini (Örnek 6 & 10) ve birim darbe cevabı ' + texInline('h(n)') + '\'yi (Örnek 14) bulunuz.',
+      promptTex: 'y(n) - 3y(n-1) - 4y(n-2) = x(n) + 2x(n-1), \\qquad x(n) = 2^n u(n)',
+      hint: 'Kökler ' + texInline('-1, 4') + ' ve giriş tabanı ' + texInline('2') + ' farklı olduğundan ' + texInline('y_{\\text{ö}}(n) = K(2)^n u(n)') + ' seçilir; ' + texInline('h(1)') + ' hesabında ' + texInline('2\\delta(0)=2') + ' unutulmamalıdır!',
+      vizId: 'de:l04-ex10',
+      steps: [
+        {
+          head: 'Örnek 6 (S. 84–96) — Özel çözüm y_ö(n)',
+          note: texInline('B=2 \\notin \\{-1, 4\\}') + ' olduğundan ' + texInline('y_{\\text{ö}}(n) = K(2)^n u(n)') + ' denkleme yerleştirilip ' + texInline('2^{n-2}') + ' parantezine alınır:',
+          tex: 'K\\cdot 2^{n-2}(4 - 6 - 4) = 2^{n-1}(2 + 2) = 2^{n-2}\\cdot 8 \\implies -6K = 8 \\implies K = -\\frac{4}{3} \\implies y_{\\text{ö}}(n) = -\\frac{4}{3}(2)^n u(n)'
+        },
+        {
+          head: 'Örnek 10 (S. 148–162) — Zorlanmış ve Tam çözüm',
+          note: 'Sıfır başlangıçla ' + texInline('y_z(0) = 1,\\; y_z(1) = 3(1) + 2^1 + 2(2^0) = 7') + '. ' + texInline('C_3+C_4-\\frac{4}{3}=1') + ' ve ' + texInline('-C_3+4C_4-\\frac{8}{3}=7') + ' çözülünce ' + texInline('C_3=-\\frac{1}{15},\\; C_4=\\frac{12}{5}') + '. Doğal çözüm (' + texInline('y_d = -(-1)^n + 16(4)^n') + ') eklenince:',
+          tex: '\\begin{aligned} y_z(n) &= \\left(-\\frac{1}{15}(-1)^n + \\frac{12}{5}(4)^n - \\frac{4}{3}(2)^n\\right)u(n) \\\\[4pt] y_t(n) &= \\left(-\\frac{16}{15}(-1)^n + \\frac{92}{5}(4)^n - \\frac{4}{3}(2)^n\\right)u(n) \\end{aligned}'
+        },
+        {
+          head: 'Örnek 14 (S. 211–224) — Birim darbe cevabı h(n)',
+          note: texInline('x(n)=\\delta(n)') + ' ve ' + texInline('h(-1)=h(-2)=0') + ' ile ' + texInline('h(0)=1') + ' ve ' + texInline('h(1) = 3h(0) + \\delta(1) + 2\\delta(0) = 3 + 2 = 5') + ':',
+          tex: 'C_5 + C_6 = 1, \\quad -C_5 + 4C_6 = 5 \\implies C_5 = -\\frac{1}{5},\\; C_6 = \\frac{6}{5} \\implies h(n) = \\left(-\\frac{1}{5}(-1)^n + \\frac{6}{5}(4)^n\\right)u(n)'
+        }
+      ]
+    },
+    {
+      category: 'l04',
       source: 'Slayt L04 · Örnek 3, 7 & 11',
       title: 'Kök Çakışmalı Üstel Giriş — y_d(n), y_ö(n), y_z(n) ve y_t(n)',
       promptHtml: 'L04 slaytlarının en kritik örneği: ' + texInline('y(n) - 3y(n-1) - 4y(n-2) = x(n) + 2x(n-1)') + ' sistemine karakteristik kökle çakışan ' + texInline('x(n) = 4^n u(n)') + ' girişi uygulandığında (' + texInline('y(-1)=5,\\; y(-2)=0') + ') tüm çözüm adımlarını bulunuz.',
@@ -1240,7 +1328,7 @@
       ]
     },
     {
-      category: 'slide',
+      category: 'l05',
       source: 'Slayt L05 · Örnek 1',
       title: 'Basit Fark Denkleminden Durum Denklemleri ve Diyagram (1. ve 2. Yöntem)',
       promptHtml: 'L05 slaytlarının ilk tam örneği (S. 53–92): ' + texInline('y(n) - 2y(n-1) - 3y(n-2) = x(n)') + ' sisteminin durum denklemlerini <strong>2. Yöntem (' + texInline('e[n]') + ' ara değişkeni)</strong> ile adım adım türetiniz ve 1. Yöntemle doğrulayınız.',
@@ -1281,7 +1369,7 @@
       ]
     },
     {
-      category: 'slide',
+      category: 'l05',
       source: 'Slayt L05 · Örnek 2',
       title: 'Gecikmeli Girişli Fark Denkleminden Durum Denklemleri (2. Yöntem Detaylı)',
       promptHtml: 'L05 slaytlarının 2. ana örneği (S. 93–125): ' + texInline('y(n) - 3y(n-1) - 4y(n-2) = x(n) + 2x(n-1)') + ' sisteminin durum matrislerini ve blok diyagram bağlantılarını <strong>hem 1. hem 2. yöntemle</strong> adım adım çıkarınız.',
