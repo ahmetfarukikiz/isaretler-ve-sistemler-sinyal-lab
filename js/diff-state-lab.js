@@ -573,7 +573,7 @@
     }
 
     setHtml('deStepsBox',
-      `<h4>Adım Adım Çözüm</h4><ol class="solution-steps">` +
+      `<div class="exam-sol-label">Adım Adım Çözüm</div><ol class="solution-steps">` +
       sol.steps.map((s) => `<li><span class="step-head">${s.head}</span>${s.note ? `<p class="step-note">${s.note}</p>` : ''}${s.tex ? texBlock(s.tex) : ''}</li>`).join('') +
       `</ol>`
     );
@@ -708,8 +708,8 @@
     if (Math.abs(D) > 1e-9) yParts.push(formatPolyTerm(D, 'x(n)', yParts.length === 0));
 
     setHtml('ssMethod2Box',
-      `<strong>2. Yöntem — Ara Değişken ${texInline('e[n]')} ile Adım Adım Türetim (L05 S. 13–52):</strong>` +
-      `<ol class="solution-steps mt-12">` +
+      `<div class="exam-sol-label">2. Yöntem — Ara Değişken ${texInline('e[n]')} ile Adım Adım Türetim (L05 S. 13–52)</div>` +
+      `<ol class="solution-steps">` +
       `<li><span class="step-head">Ara değişken ${texInline('e[n]')} denklemini kurma</span>` +
       `<p class="step-note">Fark denkleminin sol tarafında ${texInline('y \\to e')}, sağ tarafında yalnız ${texInline('x(n)')} bırakılır ve ${texInline('e[n]')} yalnız çekilir:</p>` +
       texBlock(`e[n] = ${eRhs}`) + `</li>` +
