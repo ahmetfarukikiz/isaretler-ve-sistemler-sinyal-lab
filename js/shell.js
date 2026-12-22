@@ -61,8 +61,7 @@
           code: 'L06–09',
           title: 'z-Dönüşümü ve Sistem Analizi',
           href: 'z-transform.html',
-          ready: false,
-          phase: 'Faz D'
+          ready: true
         },
         {
           id: 'unit-4',
