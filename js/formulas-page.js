@@ -87,9 +87,51 @@
       ]
     },
     {
+      id: 'f-l04',
+      label: 'L04 · Fark Denklemleri',
+      title: '4. L04 — Fark Denklemleri (Doğal, Özel, Zorlanmış, Tam & h[n])',
+      items: [
+        {
+          tag: 'GENEL FARK DENKLEMİ & TAM ÇÖZÜM',
+          tex: 'a_0 y[n] + a_1 y[n-1] + \\cdots + a_N y[n-N] = b_0 x[n] + \\cdots + b_M x[n-M], \\qquad y_t[n] = y_d[n] + y_z[n]',
+          sub: texInline('y_d[n]') + ': giriş sıfır (' + texInline('x=0') + ') • ' + texInline('y_z[n]') + ': başlangıç koşulları sıfır (' + texInline('y[-k]=0') + ')',
+          fullSpan: true
+        },
+        {
+          tag: 'KARAKTERİSTİK DENKLEM & DOĞAL YAPILAR',
+          tex: '\\begin{aligned} &a_0\\lambda^N + a_1\\lambda^{N-1} + \\cdots + a_N = 0 \\\\[4pt] y_d[n] &= \\begin{cases} C_1\\lambda_1^n + C_2\\lambda_2^n, & \\lambda_1 \\neq \\lambda_2 \\\\ (C_1 + C_2 n)\\lambda^n, & \\lambda_1 = \\lambda_2 \\end{cases} \\end{aligned}',
+          sub: 'Kararlılık: ' + texInline('|\\lambda_i| < 1')
+        },
+        {
+          tag: 'ÖZEL ÇÖZÜM VE KÖK ÇAKIŞMASI',
+          tex: '\\begin{aligned} x[n] = A B^n u[n] &\\implies y_{\\text{ö}}[n] = K B^n u[n] \\\\[3pt] B = \\lambda_i \\text{ (tek kök)} &\\implies y_{\\text{ö}}[n] = K n B^n u[n] \\\\[3pt] B = \\lambda_{1,2} \\text{ (çift kök)} &\\implies y_{\\text{ö}}[n] = K n^2 B^n u[n] \\end{aligned}',
+          sub: texInline('x[n]=Au[n]') + ' için ' + texInline('B=1') + ' alınır.'
+        }
+      ]
+    },
+    {
+      id: 'f-l05',
+      label: 'L05 · Durum Denklemleri',
+      title: '5. L05 — Durum Denklemleri (Direct Form II Kanonik Matrisler)',
+      items: [
+        {
+          tag: 'DURUM VE ÇIKIŞ DENKLEMİ',
+          tex: 'q(n+1) = A\\,q(n) + B\\,x(n), \\qquad y[n] = C\\,q(n) + D\\,x(n)',
+          sub: 'Önce ' + texInline('a_0 = 1') + ' olacak şekilde fark denklemini normalize edin.',
+          fullSpan: true
+        },
+        {
+          tag: '2. DERECE KANONİK MATRİSLER (N = 2)',
+          tex: 'A = \\begin{bmatrix} 0 & 1 \\\\ -a_2 & -a_1 \\end{bmatrix}, \\quad B = \\begin{bmatrix} 0 \\\\ 1 \\end{bmatrix}, \\quad C = \\begin{bmatrix} b_2 - b_0 a_2 & b_1 - b_0 a_1 \\end{bmatrix}, \\quad D = \\begin{bmatrix} b_0 \\end{bmatrix}',
+          sub: '2. Yöntem: ' + texInline('q_1(n) = e[n-2],\\; q_2(n) = e[n-1],\\; e[n] = x[n]-a_1 e[n-1]-a_2 e[n-2]'),
+          fullSpan: true
+        }
+      ]
+    },
+    {
       id: 'f-l10',
       label: 'L10 · Fourier Serisi',
-      title: '4. L10 — Sürekli-Zaman Fourier Serisi (Stüdyo)',
+      title: '6. L10 — Sürekli-Zaman Fourier Serisi (Stüdyo)',
       items: [
         {
           tag: 'SENTEZ DENKLEMİ',

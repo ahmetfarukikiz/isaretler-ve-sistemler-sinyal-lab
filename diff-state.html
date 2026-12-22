@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BSM307 Ünite 2 (L04–L05) — Fark ve Durum Denklemleri</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="vendor/katex/katex.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-page="unit-2">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">BSM307</div>
+      <div class="brand-text">
+        <h1>Ünite 2 — Fark ve Durum Denklemleri</h1>
+        <p>Slayt L04 (Fark Denklemleri: y_d, y_ö, y_z, y_t, h) • L05 (Durum Denklemleri &amp; Blok Diyagram)</p>
+      </div>
+    </div>
+
+    <nav class="main-nav" role="tablist" aria-label="Ünite 2 Sekmeleri">
+      <button class="nav-tab active" data-tab="notes" role="tab" aria-selected="true">
+        <span class="tab-num">1</span>
+        <span>Çalışma Notu <em class="pill pill-l10">L04–05</em></span>
+      </button>
+      <button class="nav-tab" data-tab="diff" role="tab" aria-selected="false">
+        <span class="tab-num">2</span>
+        <span>Fark Denklemi Lab <em class="pill pill-l10">L04</em></span>
+      </button>
+      <button class="nav-tab" data-tab="state" role="tab" aria-selected="false">
+        <span class="tab-num">3</span>
+        <span>Durum &amp; Diyagram Lab <em class="pill pill-l10">L05</em></span>
+      </button>
+      <button class="nav-tab" data-tab="problems" role="tab" aria-selected="false">
+        <span class="tab-num">4</span>
+        <span>Slayt &amp; Sınav Soruları</span>
+      </button>
+    </nav>
+
+    <div class="topbar-actions">
+      <div class="theme-picker" id="themePicker">
+        <button id="themeMenuBtn" class="btn-icon theme-trigger" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Tema Seç">
+          <span class="theme-dots" id="themeTriggerDots">
+            <i class="t-dot" style="background:#f6f8fb;border-color:#cbd5e1"></i>
+            <i class="t-dot" style="background:#0284c7"></i>
+          </span>
+          <span id="themeLabel">Aydınlık</span>
+          <span class="theme-caret" aria-hidden="true">▾</span>
+        </button>
+        <div id="themeMenu" class="theme-menu" role="menu" aria-label="Tema Listesi"></div>
+      </div>
+      <button id="drawerToggleBtn" class="btn-icon drawer-toggle-btn" type="button" aria-expanded="false" aria-controls="courseDrawer" title="Ders İçindekiler Paneli (M)">
+        <span aria-hidden="true">≡</span>
+        <span>İçindekiler</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="app-shell" id="appShell">
+    <div class="page-main">
+      <main class="container">
+        <!-- ================================================================ -->
+        <!-- TAB 1: ÇALIŞMA NOTU (L04–L05)                                    -->
+        <!-- ================================================================ -->
+        <section id="tab-notes" class="tab-panel active" role="tabpanel">
+          <div class="panel-header">
+            <div>
+              <h2>Ünite 2 Çalışma Notu: Fark Denklemleri ve Durum Uzayı Gösterimi</h2>
+              <p class="subtitle">
+                Dr. Seçkin Arı'nın <strong>BSM307 L04 ve L05</strong> slaytlarındaki çözüm stratejisi: doğal (<span data-tex="y_d"></span>), özel (<span data-tex="y_{\text{ö}}"></span>), zorlanmış (<span data-tex="y_z"></span>), tam çözüm (<span data-tex="y_t"></span>), birim darbe cevabı (<span data-tex="h[n]"></span>) ve iki yöntemli durum matrisleri (<span data-tex="A, B, C, D"></span>).
+              </p>
+            </div>
+            <div class="action-group">
+              <button type="button" class="btn small btn-primary" id="u2JumpDiffBtn">Fark Denklemi Lab'a Geç →</button>
+              <button type="button" class="btn small" id="u2JumpStateBtn">Durum Diyagramı Lab →</button>
+              <a class="btn small" href="formulas.html" style="text-decoration:none;">Formül Kağıdı</a>
+            </div>
+          </div>
+
+          <div id="u2NotesRoot"></div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- TAB 2: FARK DENKLEMİ LABORATUVARI (L04)                          -->
+        <!-- ================================================================ -->
+        <section id="tab-diff" class="tab-panel" role="tabpanel">
+          <div class="panel-header">
+            <div>
+              <h2>Fark Denklemleri Etkileşimli Çözücü (<span data-tex="y_t[n] = y_d[n] + y_z[n]"></span> ve <span data-tex="h[n]"></span>)</h2>
+              <p class="subtitle">
+                Karakteristik kökleri (<span data-tex="\lambda_1, \lambda_2"></span>), kök çakışmasını, doğal/zorlanmış/tam çözümleri ve birim darbe cevabını hem adım adım KaTeX hem de stem grafikleriyle karşılaştırın.
+              </p>
+            </div>
+          </div>
+
+          <div class="preset-row">
+            <span class="preset-label">Slayt L04 &amp; Ara Sınav Senaryoları:</span>
+            <button class="chip active-chip" data-de-preset="l04-ex9">L04 Örnek 2/5/9/13 (<span data-tex="-2, -3"></span>)</button>
+            <button class="chip" data-de-preset="l04-ex10">L04 Örnek 3/6/10/14 (<span data-tex="2^n u[n]"></span>)</button>
+            <button class="chip" data-de-preset="l04-ex11">L04 Örnek 7/11 (Kök Çakışması <span data-tex="4^n"></span>)</button>
+            <button class="chip" data-de-preset="l04-ex8">L04 1. Derece (<span data-tex="y[n]+0{,}5y[n-1]=u[n]"></span>)</button>
+            <button class="chip" data-de-preset="exam-s4">Ara Sınav S4 (Çift Kök <span data-tex="\lambda=1"></span>)</button>
+            <button class="chip" data-de-preset="exam-s6">Ara Sınav S6 (Çift Kök <span data-tex="\lambda=2"></span>)</button>
+            <button class="chip" data-de-preset="exam-s7">Ara Sınav S7 (<span data-tex="h[n]"></span>)</button>
+            <button class="chip" data-de-preset="stable-ex">Kararlı Sistem (<span data-tex="\lambda = \frac{1}{2}, \frac{1}{3}"></span>)</button>
+          </div>
+
+          <div class="grid-2-uneven">
+            <div class="card">
+              <div class="card-title-row">
+                <h3 id="dePresetTitle">Fark Denklemi Parametreleri</h3>
+                <span id="deStabBadge" class="prop-badge no">Kararsız</span>
+              </div>
+
+              <div class="control-stack">
+                <div class="control-row">
+                  <label for="deOrderSelect">Sistem Derecesi <span data-tex="N"></span></label>
+                  <select id="deOrderSelect" class="select-input">
+                    <option value="2">2. Derece: y[n] + a₁y[n−1] + a₂y[n−2] = b₀x[n] + b₁x[n−1]</option>
+                    <option value="1">1. Derece: y[n] + a₁y[n−1] = b₀x[n]</option>
+                  </select>
+                  <span class="hint"></span>
+                </div>
+
+                <div class="control-row">
+                  <label for="deA1Slider">Geri besleme <span data-tex="a_1"></span></label>
+                  <input type="range" id="deA1Slider" min="-4" max="4" step="0.25" value="-2" />
+                  <span id="deA1Val" class="val">-2</span>
+                </div>
+
+                <div class="control-row" id="deA2Row">
+                  <label for="deA2Slider">Geri besleme <span data-tex="a_2"></span></label>
+                  <input type="range" id="deA2Slider" min="-4" max="4" step="0.25" value="-3" />
+                  <span id="deA2Val" class="val">-3</span>
+                </div>
+
+                <div class="control-row">
+                  <label for="deB0Slider">Giriş kazancı <span data-tex="b_0"></span></label>
+                  <input type="range" id="deB0Slider" min="-3" max="3" step="0.5" value="1" />
+                  <span id="deB0Val" class="val">1</span>
+                </div>
+
+                <div class="control-row" id="deB1Row">
+                  <label for="deB1Slider">Gecikmeli giriş <span data-tex="b_1"></span></label>
+                  <input type="range" id="deB1Slider" min="-3" max="3" step="0.5" value="0" />
+                  <span id="deB1Val" class="val">0</span>
+                </div>
+
+                <div class="control-row">
+                  <label for="deYm1Slider">Başlangıç <span data-tex="y[-1]"></span></label>
+                  <input type="range" id="deYm1Slider" min="-5" max="5" step="1" value="2" />
+                  <span id="deYm1Val" class="val">2</span>
+                </div>
+
+                <div class="control-row" id="deYm2Row">
+                  <label for="deYm2Slider">Başlangıç <span data-tex="y[-2]"></span></label>
+                  <input type="range" id="deYm2Slider" min="-5" max="5" step="1" value="2" />
+                  <span id="deYm2Val" class="val">2</span>
+                </div>
+
+                <div class="control-row">
+                  <label for="deInputSelect">Giriş <span data-tex="x[n]"></span></label>
+                  <select id="deInputSelect" class="select-input">
+                    <option value="step-10">Basamak: 10·u[n]</option>
+                    <option value="step-1">Birim Basamak: u[n]</option>
+                    <option value="exp-2">Üstel: 2^n · u[n]</option>
+                    <option value="exp-4">Üstel: 4^n · u[n]</option>
+                    <option value="exp-half">Üstel Azalan: (1/2)^n · u[n]</option>
+                    <option value="impulse">Birim Darbe: δ[n]</option>
+                    <option value="zero">Sıfır Giriş: x[n] = 0 (Sadece Doğal)</option>
+                  </select>
+                  <span class="hint"></span>
+                </div>
+              </div>
+
+              <div id="deEqBox" class="formula-box mt-16"></div>
+              <div id="deStepsBox" class="solution-panel mt-16"></div>
+            </div>
+
+            <div class="viz-column">
+              <div class="card canvas-card">
+                <div class="card-title-row">
+                  <h3>Doğal (<span data-tex="y_d"></span>), Zorlanmış (<span data-tex="y_z"></span>) ve Tam Çözüm (<span data-tex="y_t"></span>)</h3>
+                  <div class="action-group">
+                    <label class="chk"><input type="checkbox" id="deShowYd" checked /> <span data-tex="y_d"></span></label>
+                    <label class="chk"><input type="checkbox" id="deShowYz" checked /> <span data-tex="y_z"></span></label>
+                    <label class="chk"><input type="checkbox" id="deShowYt" checked /> <span data-tex="y_t"></span></label>
+                  </div>
+                </div>
+                <canvas id="deTotalCanvas" class="viz-canvas" height="270"></canvas>
+                <div class="legend-row">
+                  <span class="leg"><i class="dot blue"></i> <span data-tex="y_d[n]"></span> (Doğal)</span>
+                  <span class="leg"><i class="dot amber"></i> <span data-tex="y_z[n]"></span> (Zorlanmış)</span>
+                  <span class="leg"><i class="dot purple"></i> <span data-tex="y_t[n] = y_d[n] + y_z[n]"></span> (Tam)</span>
+                </div>
+              </div>
+
+              <div class="card canvas-card">
+                <div class="card-title-row">
+                  <h3>Birim Darbe Cevabı <span data-tex="h[n]"></span> (<span data-tex="x[n]=\delta[n],\; h[-1]=h[-2]=0"></span>)</h3>
+                  <span id="deHBadge" class="badge-val"></span>
+                </div>
+                <canvas id="deImpulseCanvas" class="viz-canvas" height="240"></canvas>
+                <div id="deHBox" class="formula-box mt-12"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- TAB 3: DURUM DENKLEMLERİ & BLOK DİYAGRAM LABORATUVARI (L05)      -->
+        <!-- ================================================================ -->
+        <section id="tab-state" class="tab-panel" role="tabpanel">
+          <div class="panel-header">
+            <div>
+              <h2>Durum Denklemleri (<span data-tex="A, B, C, D"></span>) ve Kanonik Blok Diyagram Lab</h2>
+              <p class="subtitle">
+                Fark denklemini hem <strong>1. Yöntem (Doğrudan Matris Şablonu)</strong> hem <strong>2. Yöntem (Ara Değişken <span data-tex="e[n]"></span> Türetimi)</strong> ile durum uzayına dönüştürün ve canlı blok diyagramı ile durum sinyallerini (<span data-tex="q_1[n], q_2[n], y[n]"></span>) gözlemleyin.
+              </p>
+            </div>
+          </div>
+
+          <div class="preset-row">
+            <span class="preset-label">Slayt L05 &amp; Ara Sınav Örnekleri:</span>
+            <button class="chip active-chip" data-ss-preset="l05-ex1">L05 Örnek 1: <span data-tex="y[n]-2y[n-1]-3y[n-2]=x[n]"></span></button>
+            <button class="chip" data-ss-preset="l05-ex2">L05 Örnek 2: <span data-tex="y[n]-3y[n-1]-4y[n-2]=x[n]+2x[n-1]"></span></button>
+            <button class="chip" data-ss-preset="exam-s9">Ara Sınav S9: <span data-tex="y[n]-y[n-2]=x[n-1]"></span></button>
+            <button class="chip" data-ss-preset="ss-stable">Kararlı 2. Derece (<span data-tex="a_1=-0{,}5,\; a_2=0{,}06"></span>)</button>
+          </div>
+
+          <div class="grid-2-uneven">
+            <div class="card">
+              <div class="card-title-row">
+                <h3 id="ssPresetTitle">L05 Örnek 1</h3>
+                <span class="pill pill-l10">N = 2 Durum (2 × z⁻¹)</span>
+              </div>
+
+              <div class="control-stack">
+                <div class="control-row">
+                  <label for="ssA1Slider">Katsayı <span data-tex="a_1"></span> (<span data-tex="y[n-1]"></span>)</label>
+                  <input type="range" id="ssA1Slider" min="-4" max="4" step="0.5" value="-2" />
+                  <span id="ssA1Val" class="val">-2</span>
+                </div>
+                <div class="control-row">
+                  <label for="ssA2Slider">Katsayı <span data-tex="a_2"></span> (<span data-tex="y[n-2]"></span>)</label>
+                  <input type="range" id="ssA2Slider" min="-4" max="4" step="0.5" value="-3" />
+                  <span id="ssA2Val" class="val">-3</span>
+                </div>
+                <div class="control-row">
+                  <label for="ssB0Slider">Katsayı <span data-tex="b_0"></span> (<span data-tex="x[n]"></span>)</label>
+                  <input type="range" id="ssB0Slider" min="-3" max="3" step="0.5" value="1" />
+                  <span id="ssB0Val" class="val">1</span>
+                </div>
+                <div class="control-row">
+                  <label for="ssB1Slider">Katsayı <span data-tex="b_1"></span> (<span data-tex="x[n-1]"></span>)</label>
+                  <input type="range" id="ssB1Slider" min="-3" max="3" step="0.5" value="0" />
+                  <span id="ssB1Val" class="val">0</span>
+                </div>
+                <div class="control-row">
+                  <label for="ssB2Slider">Katsayı <span data-tex="b_2"></span> (<span data-tex="x[n-2]"></span>)</label>
+                  <input type="range" id="ssB2Slider" min="-3" max="3" step="0.5" value="0" />
+                  <span id="ssB2Val" class="val">0</span>
+                </div>
+              </div>
+
+              <div id="ssEqBox" class="formula-box mt-16"></div>
+              <div id="ssMethod1Box" class="formula-box mt-12"></div>
+              <div id="ssMethod2Box" class="solution-panel mt-16"></div>
+            </div>
+
+            <div class="viz-column">
+              <div class="card canvas-card">
+                <div class="card-title-row">
+                  <h3>Kanonik Blok Diyagramı (Direct Form II · <span data-tex="q_1, q_2"></span>)</h3>
+                  <span id="ssDiagBadge" class="badge-val"></span>
+                </div>
+                <canvas id="ssDiagramCanvas" class="viz-canvas" height="310"></canvas>
+              </div>
+
+              <div class="card canvas-card">
+                <div class="card-title-row">
+                  <h3>Durum Değişkenleri ve Çıkış Doğrulaması</h3>
+                  <div class="segmented small" id="ssInputSwitch">
+                    <button class="seg-btn active" data-ssin="delta"><span data-tex="x[n] = \delta[n]"></span></button>
+                    <button class="seg-btn" data-ssin="step"><span data-tex="x[n] = u[n]"></span></button>
+                  </div>
+                </div>
+                <canvas id="ssSimCanvas" class="viz-canvas" height="240"></canvas>
+                <div class="legend-row">
+                  <span class="leg"><i class="dot blue"></i> <span data-tex="q_1[n] = e[n-2]"></span></span>
+                  <span class="leg"><i class="dot amber"></i> <span data-tex="q_2[n] = e[n-1]"></span></span>
+                  <span class="leg"><i class="dot green"></i> <span data-tex="y[n] = Cq[n] + Dx[n]"></span></span>
+                </div>
+                <div id="ssVerifyNote" class="formula-box mt-12"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- TAB 4: SLAYT ÖRNEKLERİ & ARA SINAV SORULARI (L04–L05)            -->
+        <!-- ================================================================ -->
+        <section id="tab-problems" class="tab-panel" role="tabpanel">
+          <div class="panel-header">
+            <div>
+              <h2>Slayt Örnekleri ve Ara Sınav Soruları (L04–L05)</h2>
+              <p class="subtitle">
+                `ders-sorular` içindeki <strong>Ara Sınav S4, S5, S6, S7, S8, S9, S15</strong> soruları ve L04–L05'in kritik slayt örnekleri. <strong>↗ Grafikte Gör</strong> ile her soruyu doğrudan laboratuvarda açabilirsiniz.
+              </p>
+            </div>
+            <div class="segmented" id="u2ProblemFilter">
+              <button class="seg-btn active" data-filter="all">Tümü</button>
+              <button class="seg-btn" data-filter="exam">Ara Sınav Soruları</button>
+              <button class="seg-btn" data-filter="slide">Slayt Örnekleri</button>
+            </div>
+          </div>
+
+          <div id="u2ProblemsRoot" class="exam-q-list"></div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <span>BSM307 İşaretler ve Sistemler — Ünite 2 (L04–L05: Fark ve Durum Denklemleri)</span>
+        <span class="hint">Kısayollar: <kbd>1</kbd>–<kbd>4</kbd> Sekmeler • <kbd>M</kbd> İçindekiler</span>
+      </footer>
+    </div>
+    <aside id="courseDrawer" class="course-drawer" aria-label="Ders İçindekiler Paneli" aria-hidden="true"></aside>
+  </div>
+
+  <!-- Local KaTeX + Shared & Unit 2 scripts (works via file:// without CORS issues) -->
+  <script defer src="vendor/katex/katex.min.js"></script>
+  <script defer src="js/math-engine.js"></script>
+  <script defer src="js/shell.js"></script>
+  <script defer src="js/notes-renderer.js"></script>
+  <script defer src="js/diff-state-lab.js"></script>
+</body>
+</html>

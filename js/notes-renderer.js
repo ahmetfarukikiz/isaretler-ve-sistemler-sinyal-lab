@@ -83,9 +83,10 @@
           </div>
         </div>
         <div class="exam-q-prompt">${q.promptHtml}</div>
-        ${q.promptTex ? texBlock(q.promptTex) : ''}
+        ${q.promptTex ? `<div class="exam-q-prompt-eq">${texBlock(q.promptTex)}</div>` : ''}
         ${q.hint ? `<div class="exam-q-hint" style="display:none;"><strong>İpucu:</strong> ${q.hint}</div>` : ''}
         <div class="exam-q-solution" style="display:none;">
+          <div class="exam-sol-label">Çözüm Adımları</div>
           <ol class="solution-steps">
             ${q.steps.map((st) => `
               <li>
