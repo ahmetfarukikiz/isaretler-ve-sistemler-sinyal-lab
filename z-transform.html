@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BSM307 Ünite 3 (L06–L09) — z-Dönüşümü ve Sistem Analizi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="vendor/katex/katex.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-page="unit-3">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">BSM307</div>
+      <div class="brand-text">
+        <h1>Ünite 3 — z-Dönüşümü ve Sistem Analizi</h1>
+        <p>Slayt L06 (z-Dönüşümü &amp; YB) • L07 (Özellikler) • L08 (Ters z) • L09 (H(z) &amp; Kararlılık)</p>
+      </div>
+    </div>
+
+    <nav class="main-nav" role="tablist" aria-label="Ünite 3 Sekmeleri">
+      <button class="nav-tab active" data-tab="notes" role="tab" aria-selected="true">
+        <span class="tab-num">1</span>
+        <span>Çalışma Notu <em class="pill pill-l10">L06–09</em></span>
+      </button>
+      <button class="nav-tab" data-tab="zplane" role="tab" aria-selected="false">
+        <span class="tab-num">2</span>
+        <span>Kutup–Sıfır &amp; YB Lab <em class="pill pill-l10">L06–09</em></span>
+      </button>
+      <button class="nav-tab" data-tab="invz" role="tab" aria-selected="false">
+        <span class="tab-num">3</span>
+        <span>Ters z &amp; H(z) Lab <em class="pill pill-l10">L08–09</em></span>
+      </button>
+      <button class="nav-tab" data-tab="problems" role="tab" aria-selected="false">
+        <span class="tab-num">4</span>
+        <span>Slayt &amp; Sınav Soruları</span>
+      </button>
+    </nav>
+
+    <div class="topbar-actions">
+      <div class="theme-picker" id="themePicker">
+        <button id="themeMenuBtn" class="btn-icon theme-trigger" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Tema Seç">
+          <span class="theme-dots" id="themeTriggerDots">
+            <i class="t-dot" style="background:#f6f8fb;border-color:#cbd5e1"></i>
+            <i class="t-dot" style="background:#0284c7"></i>
+          </span>
+          <span id="themeLabel">Aydınlık</span>
+          <span class="theme-caret" aria-hidden="true">▾</span>
+        </button>
+        <div id="themeMenu" class="theme-menu" role="menu" aria-label="Tema Listesi"></div>
+      </div>
+      <button id="drawerToggleBtn" class="btn-icon drawer-toggle-btn" type="button" aria-expanded="false" aria-controls="courseDrawer" title="Ders İçindekiler Paneli (M)">
+        <span aria-hidden="true">≡</span>
+        <span>İçindekiler</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="app-shell" id="appShell">
+    <div class="page-main">
+      <main class="container">
+        <!-- ================================================================ -->
+        <!-- TAB 1: ÇALIŞMA NOTU (L06–L09)                                    -->
+        <!-- ================================================================ -->
+        <section id="tab-notes" class="tab-panel active" role="tabpanel">
+          <div class="panel-header">
+            <div>
+              <h2>Ünite 3 Çalışma Notu: z-Dönüşümü, Yakınsama Bölgesi ve Sistem Analizi</h2>
+              <p class="subtitle">
+                Dr. Seçkin Arı'nın <strong>BSM307 L06, L07, L08 ve L09</strong> slaytlarındaki iki yanlı z-dönüşümü, <strong>YB (Yakınsama Bölgesi)</strong> kuralları, 6 temel özellik, EKDT kısmi kesirler ve <span data-tex="H(z)"></span> üzerinden nedensellik/kararlılık analizi.
+              </p>
+            </div>
+            <div class="action-group">
+              <button type="button" class="btn small btn-primary" id="u3JumpZPlaneBtn">Kutup–Sıfır &amp; YB Lab →</button>
+              <button type="button" class="btn small" id="u3JumpInvBtn">Ters z &amp; H(z) Lab →</button>
+              <a class="btn small" href="formulas.html#f-l06" style="text-decoration:none;">Formül Kağıdı</a>
+            </div>
+          </div>
+
+          <div id="u3NotesRoot"></div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- TAB 2: İNTERAKTİF KUTUP-SIFIR & YAKINSAMA BÖLGESİ (YB) LAB       -->
+        <!-- ================================================================ -->
+        <section id="tab-zplane" class="tab-panel" role="tabpanel">
+          <div class="panel-header">
+            <div>
+              <h2>İnteraktif z-Düzlemi: Kutup–Sıfır, Yakınsama Bölgesi (YB) ve <span data-tex="h[n]"></span></h2>
+              <p class="subtitle">
+                Aynı cebirsel <span data-tex="H(z)"></span> ifadesi farklı <strong>YB</strong> seçimleriyle bambaşka zaman işaretleri ve kararlılık/nedensellik davranışları üretir. Kutupları sürükleyip YB halkasını değiştirerek <span data-tex="h[n]"></span> ve birim çember (<span data-tex="|z|=1"></span>) ilişkisini canlı gözlemleyin.
+              </p>
+            </div>
+          </div>
+
+          <div class="preset-row">
+            <span class="preset-label">Slayt &amp; Sınav Senaryoları:</span>
+            <button class="chip active-chip" data-zp-preset="l09-ex5-ring">L09 Örnek 5 (Halka: <span data-tex="\frac{1}{2}<|z|<3"></span>)</button>
+            <button class="chip" data-zp-preset="l09-ex5-out">L09 Örnek 5 (Nedensel: <span data-tex="|z|>3"></span>)</button>
+            <button class="chip" data-zp-preset="l09-ex5-in">L09 Örnek 5 (Sol: <span data-tex="|z|<\frac{1}{2}"></span>)</button>
+            <button class="chip" data-zp-preset="final-2015">Final 2015 S1 (<span data-tex="k=2,\; |z|<2"></span>)</button>
+            <button class="chip" data-zp-preset="exam-s13">Ara Sınav S13 (<span data-tex="p=\frac{2}{3},\; z=2"></span>)</button>
+            <button class="chip" data-zp-preset="exam-s18">Ara Sınav S18 (<span data-tex="p_1=\frac{1}{5}, p_2=-\frac{1}{3}"></span>)</button>
+            <button class="chip" data-zp-preset="l06-ex15">L06 Örnek 15 (<span data-tex="\frac{1}{2}<|z|<2"></span>)</button>
+          </div>
+
+          <div class="grid-2-uneven">
+            <div class="card">
+              <div class="card-title-row">
+                <h3 id="zpPresetTitle">L09 Örnek 5</h3>
+                <span id="zpRocPill" class="pill pill-l10">YB</span>
+              </div>
+
+              <div class="control-stack">
+                <div class="control-row">
+                  <label for="zpModeSelect">Yakınsama Bölgesi (YB)</label>
+                  <select id="zpModeSelect" class="select-input">
+                    <option value="outer">Sağ Taraflı (Dış Bölge): |z| &gt; maks(|p₁|, |p₂|)</option>
+                    <option value="ring">Çift Taraflı (Halka): min(|p₁|, |p₂|) &lt; |z| &lt; maks(|p₁|, |p₂|)</option>
+                    <option value="inner">Sol Taraflı (İç Bölge): |z| &lt; min(|p₁|, |p₂|)</option>
+                  </select>
+                  <span class="hint"></span>
+                </div>
+
+                <div class="control-row">
+                  <label for="zpP1Slider">1. Kutup <span data-tex="p_1"></span></label>
+                  <input type="range" id="zpP1Slider" min="-2.5" max="2.5" step="0.1" value="0.5" />
+                  <span id="zpP1Val" class="val">1/2</span>
+                </div>
+
+                <div class="control-row">
+                  <label for="zpA1Slider">1. Kutup Katsayısı <span data-tex="A_1"></span></label>
+                  <input type="range" id="zpA1Slider" min="-3" max="3" step="0.5" value="1" />
+                  <span id="zpA1Val" class="val">1</span>
+                </div>
+
+                <div class="control-row">
+                  <label for="zpP2Slider">2. Kutup <span data-tex="p_2"></span></label>
+                  <input type="range" id="zpP2Slider" min="-3" max="3" step="0.1" value="3" />
+                  <span id="zpP2Val" class="val">3</span>
+                </div>
+
+                <div class="control-row">
+                  <label for="zpA2Slider">2. Kutup Katsayısı <span data-tex="A_2"></span></label>
+                  <input type="range" id="zpA2Slider" min="-3" max="3" step="0.5" value="2" />
+                  <span id="zpA2Val" class="val">2</span>
+                </div>
+              </div>
+
+              <div id="zpEqBox" class="formula-box mt-16"></div>
+              <div id="zpVerdictCards" class="prop-grid"></div>
+              <div id="zpTimeEqBox" class="formula-box mt-12"></div>
+            </div>
+
+            <div class="viz-column">
+              <div class="card canvas-card">
+                <div class="card-title-row">
+                  <h3>Karmaşık z-Düzlemi (Kutuplar ×, Sıfırlar ○, Birim Çember ve YB)</h3>
+                  <span class="hint">İpucu: Kutupları (×) fareyle eksen üzerinde sürükleyebilirsiniz</span>
+                </div>
+                <canvas id="zpPlaneCanvas" class="viz-canvas" height="330"></canvas>
+                <div class="legend-row">
+                  <span class="leg"><i class="dot red"></i> Kutuplar (<span data-tex="\times"></span>)</span>
+                  <span class="leg"><i class="dot blue"></i> Sıfırlar (<span data-tex="\circ"></span>)</span>
+                  <span class="leg"><i class="dot green"></i> Birim Çember (<span data-tex="|z| = 1"></span>)</span>
+                  <span class="leg"><i class="dot amber"></i> Taralı Yakınsama Bölgesi (YB)</span>
+                </div>
+              </div>
+
+              <div class="card canvas-card">
+                <div class="card-title-row">
+                  <h3>Zaman Domeni Birim Darbe Cevabı <span data-tex="h[n]"></span></h3>
+                  <span id="zpHnBadge" class="badge-val"></span>
+                </div>
+                <canvas id="zpHnCanvas" class="viz-canvas" height="225"></canvas>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- TAB 3: TERS z-DÖNÜŞÜMÜ & DURUM MATRİSİNDEN H(z) LAB (L08–L09)   -->
+        <!-- ================================================================ -->
+        <section id="tab-invz" class="tab-panel" role="tabpanel">
+          <div class="panel-header">
+            <div>
+              <h2>Ters z-Dönüşümü (EKDT &amp; Kısmi Kesirler) ve Durum Matrisinden <span data-tex="H(z)"></span></h2>
+              <p class="subtitle">
+                L08'deki <strong>EKDT bölme + kısmi kesirler</strong> yöntemini farklı YB seçimleriyle adım adım izleyin veya L09'daki <span data-tex="H(z) = C(zI - A)^{-1}B + D"></span> köprüsünü canlı matris hesabıyla inceleyin.
+              </p>
+            </div>
+            <div class="segmented" id="u3InvModeSwitch">
+              <button class="seg-btn active" data-mode="pfd">Ters z: EKDT &amp; Kısmi Kesirler (L08)</button>
+              <button class="seg-btn" data-mode="ss2hz">Durum Matrisi → <span data-tex="H(z)"></span> (L09)</button>
+            </div>
+          </div>
+
+          <!-- MODE A: L08 PARTIAL FRACTIONS & EKDT -->
+          <div id="u3ModePfd" class="mode-view active">
+            <div class="preset-row">
+              <span class="preset-label">Slayt L08 Örnekleri:</span>
+              <button class="chip active-chip" data-pfd-preset="l08-ex6">L08 Örnek 6 (EKDT Bölme + 2 Kutup)</button>
+              <button class="chip" data-pfd-preset="l08-ex5">L08 Örnek 5 (EKDT: <span data-tex="\frac{z^{-1}}{1-\frac{1}{4}z^{-1}}"></span>)</button>
+              <button class="chip" data-pfd-preset="l08-ex7">L08 Örnek 7 (Tekrarlı Kutup <span data-tex="(1-z^{-1})^2"></span>)</button>
+              <button class="chip" data-pfd-preset="l08-ex4">L08 Örnek 4 (Kuvvet Serisi / Uzun Bölme)</button>
+            </div>
+
+            <div class="grid-2-uneven">
+              <div class="card">
+                <div class="card-title-row">
+                  <h3 id="pfdTitle">L08 Örnek 6</h3>
+                  <div class="segmented small" id="pfdRocSwitch">
+                    <button class="seg-btn active" data-pfdroc="outer">Sağ Taraflı (<span data-tex="|z| > p_{\max}"></span>)</button>
+                    <button class="seg-btn" data-pfdroc="inner">Sol Taraflı (<span data-tex="|z| < p_{\min}"></span>)</button>
+                  </div>
+                </div>
+                <div id="pfdEqBox" class="formula-box"></div>
+                <div id="pfdStepsBox" class="solution-panel mt-16"></div>
+              </div>
+
+              <div class="viz-column">
+                <div class="card canvas-card">
+                  <div class="card-title-row">
+                    <h3>Elde Edilen Zaman İşareti <span data-tex="x[n]"></span></h3>
+                    <span id="pfdBadge" class="badge-val"></span>
+                  </div>
+                  <canvas id="pfdCanvas" class="viz-canvas" height="290"></canvas>
+                  <div id="pfdSeriesBox" class="formula-box mt-12"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- MODE B: L09 STATE MATRICES TO H(z) -->
+          <div id="u3ModeSs2Hz" class="mode-view">
+            <div class="preset-row">
+              <span class="preset-label">Slayt L09 Örnekleri:</span>
+              <button class="chip active-chip" data-shz-preset="l09-ex2">L09 Örnek 2 (S. 61–68)</button>
+              <button class="chip" data-shz-preset="l09-ex3">L09 Örnek 3 (S. 69–74)</button>
+              <button class="chip" data-shz-preset="exam-s9">Ara Sınav S9 (<span data-tex="y[n]-y[n-2]=x[n-1]"></span>)</button>
+              <button class="chip" data-shz-preset="stable">Kararlı Sistem (<span data-tex="\lambda = \frac{1}{2}, \frac{1}{3}"></span>)</button>
+            </div>
+
+            <div class="grid-2-uneven">
+              <div class="card">
+                <div class="card-title-row">
+                  <h3 id="shzTitle">L09 Örnek 2 — Durum Denklemlerinden H(z)</h3>
+                  <span class="pill pill-l10">L05 → L09 Köprüsü</span>
+                </div>
+                <div class="control-stack">
+                  <div class="control-row">
+                    <label for="shzA1Slider">Katsayı <span data-tex="a_1"></span></label>
+                    <input type="range" id="shzA1Slider" min="-4" max="4" step="0.5" value="-2" />
+                    <span id="shzA1Val" class="val">-2</span>
+                  </div>
+                  <div class="control-row">
+                    <label for="shzA2Slider">Katsayı <span data-tex="a_2"></span></label>
+                    <input type="range" id="shzA2Slider" min="-4" max="4" step="0.5" value="-3" />
+                    <span id="shzA2Val" class="val">-3</span>
+                  </div>
+                  <div class="control-row">
+                    <label for="shzB0Slider">Katsayı <span data-tex="b_0"></span></label>
+                    <input type="range" id="shzB0Slider" min="-3" max="3" step="0.5" value="1" />
+                    <span id="shzB0Val" class="val">1</span>
+                  </div>
+                  <div class="control-row">
+                    <label for="shzB1Slider">Katsayı <span data-tex="b_1"></span></label>
+                    <input type="range" id="shzB1Slider" min="-3" max="3" step="0.5" value="0" />
+                    <span id="shzB1Val" class="val">0</span>
+                  </div>
+                </div>
+                <div id="shzMatBox" class="formula-box mt-16"></div>
+              </div>
+
+              <div class="card">
+                <div id="shzStepsBox" class="solution-panel" style="margin-top:0;"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- TAB 4: SLAYT ÖRNEKLERİ & ARA SINAV / FİNAL SORULARI (L06–L09)    -->
+        <!-- ================================================================ -->
+        <section id="tab-problems" class="tab-panel" role="tabpanel">
+          <div class="panel-header">
+            <div>
+              <h2>Slayt Örnekleri, Ara Sınav (S10–S19) ve Final Soruları (L06–L09)</h2>
+              <p class="subtitle">
+                Her soru 3 kademeli okunabilir düzende, sözel açıklamalı adım adım çözümle ve <strong>↗ Grafikte Gör</strong> laboratuvar bağlantısıyla hazırlanmıştır.
+              </p>
+            </div>
+            <div class="segmented" id="u3ProblemFilter">
+              <button class="seg-btn active" data-filter="all">Tümü</button>
+              <button class="seg-btn" data-filter="exam">Ara Sınav &amp; Final</button>
+              <button class="seg-btn" data-filter="slide">Slayt Örnekleri</button>
+            </div>
+          </div>
+
+          <div id="u3ProblemsRoot" class="exam-q-list"></div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <span>BSM307 İşaretler ve Sistemler — Ünite 3 (L06–L09: z-Dönüşümü ve Sistem Analizi)</span>
+        <span class="hint">Kısayollar: <kbd>1</kbd>–<kbd>4</kbd> Sekmeler • <kbd>M</kbd> İçindekiler</span>
+      </footer>
+    </div>
+    <aside id="courseDrawer" class="course-drawer" aria-label="Ders İçindekiler Paneli" aria-hidden="true"></aside>
+  </div>
+
+  <!-- Local KaTeX + Shared & Unit 3 scripts (works via file:// without CORS issues) -->
+  <script defer src="vendor/katex/katex.min.js"></script>
+  <script defer src="js/math-engine.js"></script>
+  <script defer src="js/shell.js"></script>
+  <script defer src="js/notes-renderer.js"></script>
+  <script defer src="js/z-transform-lab.js"></script>
+</body>
+</html>

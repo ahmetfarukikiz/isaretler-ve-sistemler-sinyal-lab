@@ -129,9 +129,57 @@
       ]
     },
     {
+      id: 'f-l06',
+      label: 'L06–07 · z-Dönüşümü',
+      title: '6. L06–L07 — z-Dönüşümü Tanımı, Temel Çiftler ve 6 Özellik',
+      items: [
+        {
+          tag: 'İKİ YANLI z-DÖNÜŞÜMÜ & TEMEL ÜSTEL ÇİFTLER',
+          tex: '\\begin{aligned} X(z) &= \\sum_{n=-\\infty}^{\\infty} x(n)\\,z^{-n} \\\\[4pt] \\alpha^n u(n) &\\leftrightarrow \\frac{1}{1 - \\alpha z^{-1}} \\;(|z| > |\\alpha|), \\qquad -\\beta^n u(-n-1) \\leftrightarrow \\frac{1}{1 - \\beta z^{-1}} \\;(|z| < |\\beta|) \\end{aligned}',
+          sub: 'Birim darbe: ' + texInline('\\delta(n) \\leftrightarrow 1') + ' • Ötelenmiş darbe: ' + texInline('\\delta(n-k) \\leftrightarrow z^{-k}'),
+          fullSpan: true
+        },
+        {
+          tag: 'ÖTELEME, ÖLÇEKLEME VE TERS ÇEVİRME',
+          tex: '\\begin{aligned} x(n-k) &\\leftrightarrow z^{-k} X(z) \\\\[3pt] a^n x(n) &\\leftrightarrow X(a^{-1}z) \\\\[3pt] x(-n) &\\leftrightarrow X(z^{-1}) \\end{aligned}',
+          sub: 'YB ölçeklemede ' + texInline('|a|') + ' ile çarpılır, ters çevirmede ' + texInline('1/b') + ' olur.'
+        },
+        {
+          tag: 'TÜREV & KONVOLÜSYON ÖZELLİKLERİ',
+          tex: '\\begin{aligned} n\\,x(n) &\\leftrightarrow -z\\,\\frac{\\partial X(z)}{\\partial z} \\\\[3pt] n\\,a^n u(n) &\\leftrightarrow \\frac{a z^{-1}}{(1-a z^{-1})^2} \\;(|z|>|a|) \\\\[3pt] x_1(n)*x_2(n) &\\leftrightarrow X_1(z)\\,X_2(z) \\end{aligned}',
+          sub: 'Kutup–sıfır sadeleşmesi YB\'yi genişletebilir.'
+        }
+      ]
+    },
+    {
+      id: 'f-l08',
+      label: 'L08–09 · Ters z & H(z)',
+      title: '7. L08–L09 — Ters z-Dönüşümü (EKDT) ve Sistem Analizi H(z)',
+      items: [
+        {
+          tag: 'KISMİ KESİRLER & EKDT BÖLME (L08)',
+          tex: 'A_m = \\left.(1 - a_m z^{-1})X(z)\\right|_{z = a_m}, \\qquad \\frac{1}{(1-z^{-1})^2} \\xleftrightarrow{|z|>1} (n+1)u(n)',
+          sub: 'Şart: ' + texInline('A(z)_{\\text{EKDT}} > B(z)_{\\text{EKDT}}') + ' değilse önce en yüksek negatif ' + texInline('z^{-k}') + ' teriminden polinom bölmesi yapılır.',
+          fullSpan: true
+        },
+        {
+          tag: 'TRANSFER FONKSİYONU H(z)',
+          tex: 'H(z) = \\frac{Y(z)}{X(z)} = \\frac{\\sum_{k=0}^{M} b_k z^{-k}}{\\sum_{k=0}^{N} a_k z^{-k}} = \\mathbf{C}(z\\mathbf{I}-\\mathbf{A})^{-1}\\mathbf{B} + \\mathbf{D}',
+          sub: 'Fark denklemi ve durum matrislerinden doğrudan ' + texInline('H(z)') + ' geçişi.',
+          fullSpan: true
+        },
+        {
+          tag: 'H(z) ÜZERİNDEN NEDENSELLİK VE KARARLILIK (L09)',
+          tex: '\\text{Nedensel} \\iff \\text{YB: } |z| > |p_{\\max}|, \\qquad \\text{Kararlı} \\iff (|z| = 1) \\in \\text{YB}',
+          sub: 'Hafızasız ' + texInline('\\iff H(z) = K') + ' (sabit).',
+          fullSpan: true
+        }
+      ]
+    },
+    {
       id: 'f-l10',
       label: 'L10 · Fourier Serisi',
-      title: '6. L10 — Sürekli-Zaman Fourier Serisi (Stüdyo)',
+      title: '8. L10 — Sürekli-Zaman Fourier Serisi (Stüdyo)',
       items: [
         {
           tag: 'SENTEZ DENKLEMİ',

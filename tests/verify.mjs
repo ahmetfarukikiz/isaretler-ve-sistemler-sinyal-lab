@@ -206,6 +206,8 @@ const signalsConvSrc = fs.readFileSync(path.join(jsDir, 'signals-conv-lab.js'), 
 vm.runInContext(signalsConvSrc, sandbox, { filename: 'js/signals-conv-lab.js' });
 const diffStateSrc = fs.readFileSync(path.join(jsDir, 'diff-state-lab.js'), 'utf8');
 vm.runInContext(diffStateSrc, sandbox, { filename: 'js/diff-state-lab.js' });
+const zTransformSrc = fs.readFileSync(path.join(jsDir, 'z-transform-lab.js'), 'utf8');
+vm.runInContext(zTransformSrc, sandbox, { filename: 'js/z-transform-lab.js' });
 const formulasPageSrc = fs.readFileSync(path.join(jsDir, 'formulas-page.js'), 'utf8');
 vm.runInContext(formulasPageSrc, sandbox, { filename: 'js/formulas-page.js' });
 
@@ -589,9 +591,96 @@ assert(
 );
 
 // ============================================================================
-// 10. Kritik Geçmiş Hata & Arayüz Temizliği Regresyon Korumaları
+// 10. Ünite 3 (L06–L09) z-Dönüşümü, Ters z, H(z) & Katı KaTeX Doğrulaması
 // ============================================================================
-section('10. Geçmiş Hata & Arayüz Temizliği Regresyon Korumaları');
+section('10. Ünite 3 (L06–L09) z-Dönüşümü & Katı KaTeX Doğrulaması');
+const u3 = SL.ZTransformLab;
+const u3ErrBefore = strictKatexErrors.length;
+const u3NotesHtml = u3.renderNotesHtml();
+assert(u3NotesHtml.includes('key-formula') && u3NotesHtml.includes('notes-toc'), 'Ünite 3 Çalışma Notu # içindekiler ve kırmızı yıldızlı formüller üretiyor');
+
+for (const p of Object.values(u3.PFD_PRESETS)) {
+  SL.Math.texBlock(p.xzTex);
+  for (const isOuter of [true, false]) {
+    for (const st of p.steps(isOuter)) {
+      if (st.tex) SL.Math.texBlock(st.tex);
+    }
+  }
+}
+for (const q of u3.PROBLEMS) {
+  if (q.promptTex) SL.Math.texBlock(q.promptTex);
+  for (const st of q.steps) {
+    if (st.tex) SL.Math.texBlock(st.tex);
+  }
+}
+
+// Sayısal z-dönüşümü seri toplamı ≡ kapalı form X(z) doğrulamaları (YB içinde)
+const zChecks = [
+  {
+    name: 'Ara Sınav S10 (Doyumlu rampa N=5, z=2)',
+    num: u3.evalZSeries((n) => (n < 0 ? 0 : Math.min(n, 5)), 2, 0, 80),
+    exact: (0.5 * (1 - Math.pow(0.5, 5))) / Math.pow(1 - 0.5, 2)
+  },
+  {
+    name: 'Ara Sınav S11 ((-1)^n 2^{-n} u(n), z=2)',
+    num: u3.evalZSeries((n) => (n >= 0 ? Math.pow(-0.5, n) : 0), 2, 0, 80),
+    exact: 1 / (1 + 0.5 * 0.5)
+  },
+  {
+    name: 'Ara Sınav S12 ((1/2)^n u(-n+1), z=0.1)',
+    num: u3.evalZSeries((n) => (n <= 1 ? Math.pow(0.5, n) : 0), 0.1, -60, 1),
+    exact: (0.5 / 0.1) / (1 - 2 * 0.1)
+  },
+  {
+    name: 'Ara Sınav S13b (h(n)=(2/3)^n(u(n)-3u(n-1)), z=2)',
+    num: u3.evalZSeries((n) => (n < 0 ? 0 : Math.pow(2 / 3, n) * (1 - (n >= 1 ? 3 : 0))), 2, 0, 80),
+    exact: (1 - 2 * 0.5) / (1 - (2 / 3) * 0.5)
+  },
+  {
+    name: 'Ara Sınav S16 ((n+1)a^n u(n-1), a=1/2, z=2)',
+    num: u3.evalZSeries((n) => (n >= 1 ? (n + 1) * Math.pow(0.5, n) : 0), 2, 1, 80),
+    exact: (0.5 * 0.5 * (2 - 0.5 * 0.5)) / Math.pow(1 - 0.5 * 0.5, 2)
+  },
+  {
+    name: 'Final 2015 S1 (-2^n u(-n-1), z=1)',
+    num: u3.evalZSeries((n) => (n <= -1 ? -Math.pow(2, n) : 0), 1, -80, -1),
+    exact: 1 / (1 - 2 * 1)
+  },
+  {
+    name: 'L09 Örnek 5 (Halka YB 1/2<|z|<3, z=1)',
+    num: u3.evalZSeries((n) => (n >= 0 ? Math.pow(0.5, n) : -2 * Math.pow(3, n)), 1, -60, 60),
+    exact: 1 / (1 - 0.5) + 2 / (1 - 3)
+  },
+  {
+    name: 'L08 Örnek 6 (EKDT sağ taraflı, z=2)',
+    num: u3.evalZSeries(u3.PFD_PRESETS['l08-ex6'].evalFn(true), 2, 0, 80),
+    exact: (4 - 1.75 * 0.5 + 0.25 * 0.25) / (1 - 0.75 * 0.5 + 0.125 * 0.25)
+  }
+];
+for (const zc of zChecks) {
+  assertNear(zc.num, zc.exact, 1e-8, `z-Dönüşümü doğrulama (${zc.name})`);
+}
+
+// L09 C(zI-A)^{-1}B + D ≡ H(z) matris doğrulaması
+for (const [key, p] of Object.entries(u3.SHZ_PRESETS)) {
+  const zTest = 5;
+  const fromState = u3.evalStateHz(p, zTest);
+  const fromDiff = (p.b0 + p.b1 / zTest) / (1 + p.a1 / zTest + p.a2 / (zTest * zTest));
+  assertNear(fromState, fromDiff, 1e-12, `C(zI-A)⁻¹B+D ≡ H(z) (${key}, z=5)`);
+}
+
+const u3ErrCount = strictKatexErrors.length - u3ErrBefore;
+assert(
+  u3ErrCount === 0,
+  u3ErrCount === 0
+    ? 'Ünite 3 (Çalışma Notu, Kutup-Sıfır/YB, Ters z/EKDT, S10–S19 & Final 2015) katı KaTeX testinden geçti'
+    : `Ünite 3 KaTeX hataları: ${strictKatexErrors.slice(u3ErrBefore).join(' | ')}`
+);
+
+// ============================================================================
+// 11. Kritik Geçmiş Hata & Arayüz Temizliği Regresyon Korumaları
+// ============================================================================
+section('11. Geçmiş Hata & Arayüz Temizliği Regresyon Korumaları');
 assert(
   mathSrc.includes('canvas.dataset.cssHeight') && mathSrc.includes('canvas.style.height'),
   'HiDPI canvas setupCanvas() dataset.cssHeight koruması yerinde'
