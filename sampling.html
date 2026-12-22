@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BSM307 Ünite 7 (L13) — Örnekleme Teoremi ve Nyquist</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="vendor/katex/katex.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-page="unit-7">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">BSM307</div>
+      <div class="brand-text">
+        <h1>Ünite 7 — Örnekleme Teoremi ve Nyquist</h1>
+        <p>Slayt L13 (İdeal Örnekleme, X_s(ω), Nyquist Kriteri, Örtüşme &amp; Ayrık Zaman Periyodu) • Örnek 1–5 &amp; Final Soruları</p>
+      </div>
+    </div>
+
+    <nav class="main-nav" role="tablist" aria-label="Ünite 7 Sekmeleri">
+      <button class="nav-tab active" data-tab="notes" role="tab" aria-selected="true">
+        <span class="tab-num">1</span>
+        <span>Çalışma Notu <em class="pill pill-l12">L13</em></span>
+      </button>
+      <button class="nav-tab" data-tab="nyquist" role="tab" aria-selected="false">
+        <span class="tab-num">2</span>
+        <span>Spektrum &amp; Nyquist Lab</span>
+      </button>
+      <button class="nav-tab" data-tab="alias" role="tab" aria-selected="false">
+        <span class="tab-num">3</span>
+        <span>Sinüzoid Örtüşme &amp; Geri Çatma Lab</span>
+      </button>
+      <button class="nav-tab" data-tab="problems" role="tab" aria-selected="false">
+        <span class="tab-num">4</span>
+        <span>Slayt L13 (Ö1–Ö5) &amp; Final</span>
+      </button>
+    </nav>
+
+    <div class="topbar-actions">
+      <div class="theme-picker" id="themePicker">
+        <button id="themeMenuBtn" class="btn-icon theme-trigger" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Tema Seç">
+          <span class="theme-dots" id="themeTriggerDots">
+            <i class="t-dot" style="background:#f6f8fb;border-color:#cbd5e1"></i>
+            <i class="t-dot" style="background:#0284c7"></i>
+          </span>
+          <span id="themeLabel">Aydınlık</span>
+          <span class="theme-caret" aria-hidden="true">▾</span>
+        </button>
+        <div id="themeMenu" class="theme-menu" role="menu" aria-label="Tema Listesi"></div>
+      </div>
+      <button id="drawerToggleBtn" class="btn-icon drawer-toggle-btn" type="button" aria-expanded="false" aria-controls="courseDrawer" title="Ders İçindekiler Paneli (M)">
+        <span aria-hidden="true">≡</span>
+        <span>İçindekiler</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="app-shell" id="appShell">
+    <div class="page-main">
+      <main class="container">
+        <!-- ================================================================ -->
+        <!-- TAB 1: ÇALIŞMA NOTU (L13)                                        -->
+        <!-- ================================================================ -->
+        <section id="tab-notes" class="tab-panel active" role="tabpanel">
+          <div class="panel-header">
+            <div>
+              <h2>Ünite 7 Çalışma Notu: İdeal Örnekleme, Nyquist Kriteri ve Örtüşme (L13)</h2>
+              <p class="subtitle">
+                Dr. Seçkin Arı'nın <strong>BSM307_L13.pdf</strong> slaytlarındaki sürekli-zaman işaretin darbe dizisiyle örneklenmesi, spektrum kopyalanması (<span data-tex="X_s(\omega)"></span>), Nyquist şartı (<span data-tex="\omega_s > 2\omega_0"></span>), örtüşme (aliasing) ve ayrık zaman periyodiklik analizi.
+              </p>
+            </div>
+            <div class="action-group">
+              <button type="button" class="btn small btn-primary" id="u7JumpNyquistBtn">Spektrum &amp; Nyquist Lab →</button>
+              <button type="button" class="btn small" id="u7JumpAliasBtn">Örtüşme &amp; Geri Çatma Lab →</button>
+            </div>
+          </div>
+
+          <div id="u7NotesRoot"></div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- TAB 2: SPEKTRUM KOPYALANMASI & NYQUIST LAB (L13 S. 6–16)         -->
+        <!-- ================================================================ -->
+        <section id="tab-nyquist" class="tab-panel" role="tabpanel">
+          <div class="panel-header">
+            <div>
+              <h2>Bant-Sınırlı Spektrum Kopyalanması <span data-tex="X_s(\omega)"></span> ve Nyquist Kriteri Lab</h2>
+              <p class="subtitle">
+                Slayt L13 (S. 6–16): Örnekleme frekansı <span data-tex="\omega_s"></span> değerini <span data-tex="2\omega_0"></span> sınırının altına indirdiğinizde üçgen kopyaların üst üste binip toplam spektrumu nasıl geri dönülmez biçimde bozduğunu canlı gözlemleyin.
+              </p>
+            </div>
+          </div>
+
+          <div class="grid-2-uneven">
+            <div class="card">
+              <div class="card-title-row">
+                <h3>Nyquist Kriteri Kontrolü</h3>
+                <span id="nyqStatusPill" class="pill pill-l10">Güvenli (ω_s > 2ω₀)</span>
+              </div>
+
+              <div class="control-stack">
+                <div class="control-row">
+                  <label for="nyqW0Slider">İşaret Bant Genişliği <span data-tex="\omega_0 / \pi"></span></label>
+                  <input type="range" id="nyqW0Slider" min="1" max="5" step="0.5" value="2" />
+                  <span id="nyqW0Val" class="val">2π</span>
+                </div>
+                <div class="control-row">
+                  <label for="nyqWsSlider">Örnekleme Frekansı <span data-tex="\omega_s / \pi"></span></label>
+                  <input type="range" id="nyqWsSlider" min="2" max="12" step="0.5" value="6" />
+                  <span id="nyqWsVal" class="val">6π</span>
+                </div>
+              </div>
+
+              <div id="nyqSummaryBox" class="formula-box mt-16"></div>
+              <div id="nyqVerdictBox" class="formula-box mt-12"></div>
+            </div>
+
+            <div class="viz-column">
+              <div class="card canvas-card">
+                <div class="card-title-row">
+                  <h3>Orijinal Analog Spektrum <span data-tex="X_a(\omega)"></span> (<span data-tex="[-\omega_0, \omega_0]"></span>)</h3>
+                  <span id="nyqOrigBadge" class="badge-val"></span>
+                </div>
+                <canvas id="nyqOrigCanvas" class="viz-canvas" height="205"></canvas>
+              </div>
+
+              <div class="card canvas-card">
+                <div class="card-title-row">
+                  <h3>Örneklenmiş Spektrum <span data-tex="X_s(\omega) = \frac{1}{T_s}\sum X_a(\omega - k\omega_s)"></span></h3>
+                  <span id="nyqSampBadge" class="badge-val"></span>
+                </div>
+                <canvas id="nyqSampCanvas" class="viz-canvas" height="255"></canvas>
+                <div class="legend-row">
+                  <span class="leg"><i class="dot amber"></i> Ayrı kopyalar <span data-tex="X_a(\omega - k\omega_s)/T_s"></span> (kesikli)</span>
+                  <span class="leg"><i class="dot blue"></i> Toplam örneklenmiş spektrum <span data-tex="X_s(\omega)"></span></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- TAB 3: SİNÜZOİD ÖRTÜŞME, EŞDEĞER İŞARETLER & GERİ ÇATMA LAB      -->
+        <!-- ================================================================ -->
+        <section id="tab-alias" class="tab-panel" role="tabpanel">
+          <div class="panel-header">
+            <div>
+              <h2>Sinüzoid Örnekleme, Faz Terslenmesi, Sıfır Geçişi ve Geri Çatma Lab</h2>
+              <p class="subtitle">
+                <strong>L13 Örnek 4–5</strong> ve <strong>Final 2015 S6 (a–c) / Final 2016 S7–S8</strong> senaryolarını tek ekranda inceleyin: aynı örnek noktalarından geçen farklı analog sinüzoidleri, faz terslenmesini ve <span data-tex="y(t)=0"></span> Nyquist sınır iptalini canlı görün.
+              </p>
+            </div>
+          </div>
+
+          <div class="preset-row">
+            <span class="preset-label">Slayt L13 &amp; Final Senaryoları:</span>
+            <button class="chip active-chip" data-al-preset="ex5a">L13 Ö5a (<span data-tex="\omega_0=\pi, \omega_s=6\pi"></span>)</button>
+            <button class="chip" data-al-preset="ex5b">L13 Ö5b (<span data-tex="\omega_0=2\pi, \omega_s=6\pi"></span>)</button>
+            <button class="chip" data-al-preset="ex5c">L13 Ö5c (<span data-tex="\omega_0=5\pi \to \pi"></span> Örtüşme)</button>
+            <button class="chip" data-al-preset="f15q6a">Final 2015 S6a (Güvenli)</button>
+            <button class="chip" data-al-preset="f15q6b">Final 2015 S6b (Faz Terslenmesi!)</button>
+            <button class="chip" data-al-preset="f15q6c">Final 2015 S6c (Nyquist Sıfır İptali!)</button>
+            <button class="chip" data-al-preset="f16q8">Final 2016 S8 (<span data-tex="x[n]=(-1)^n"></span> 3 Analog)</button>
+            <button class="chip" data-al-preset="f16q7">Final 2016 S7 (Geniş LPF <span data-tex="[-3\pi,3\pi]"></span>)</button>
+          </div>
+
+          <div class="grid-2-uneven">
+            <div class="card">
+              <div class="card-title-row">
+                <h3 id="alTitle">L13 Örnek 5a — Örtüşmesiz Örnekleme</h3>
+                <span id="alStatusPill" class="pill pill-l10">Güvenli</span>
+              </div>
+
+              <div class="control-stack">
+                <div class="control-row" id="alW0Row">
+                  <label for="alW0Slider">İşaret Frekansı <span data-tex="\omega_0 / \pi"></span></label>
+                  <input type="range" id="alW0Slider" min="0.5" max="9" step="0.5" value="1" />
+                  <span id="alW0Val" class="val">1π</span>
+                </div>
+                <div class="control-row" id="alPhiRow">
+                  <label for="alPhiSlider">Başlangıç Fazı <span data-tex="\phi"></span> (derece)</label>
+                  <input type="range" id="alPhiSlider" min="-90" max="90" step="15" value="0" />
+                  <span id="alPhiVal" class="val">0°</span>
+                </div>
+                <div class="control-row" id="alWsRow">
+                  <label for="alWsSlider">Örnekleme Frekansı <span data-tex="\omega_s / \pi"></span></label>
+                  <input type="range" id="alWsSlider" min="2" max="10" step="1" value="6" />
+                  <span id="alWsVal" class="val">6π</span>
+                </div>
+              </div>
+
+              <div id="alStepsBox" class="solution-panel mt-16"></div>
+            </div>
+
+            <div class="viz-column">
+              <div class="card canvas-card">
+                <div class="card-title-row">
+                  <h3 id="alTimeTitle">Zaman Domeni: Orijinal <span data-tex="x_a(t)"></span>, Örnekler <span data-tex="x[n]"></span> ve Geri Çatılan <span data-tex="y(t)"></span></h3>
+                  <span id="alTimeBadge" class="badge-val"></span>
+                </div>
+                <canvas id="alTimeCanvas" class="viz-canvas" height="245"></canvas>
+                <div class="legend-row" id="alTimeLegend"></div>
+              </div>
+
+              <div class="card canvas-card">
+                <div class="card-title-row">
+                  <h3 id="alSpecTitle">Örneklenmiş Spektrum <span data-tex="X_s(\omega)"></span> ve Geri Çatma Filtresi <span data-tex="H(\omega)"></span></h3>
+                  <span id="alSpecBadge" class="badge-val"></span>
+                </div>
+                <canvas id="alSpecCanvas" class="viz-canvas" height="235"></canvas>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- TAB 4: SLAYT L13 (Ö1–Ö5) & ÖRNEK FİNAL SORULARI                  -->
+        <!-- ================================================================ -->
+        <section id="tab-problems" class="tab-panel" role="tabpanel">
+          <div class="panel-header">
+            <div>
+              <h2>Slayt L13 Örnekleri (Ö1–Ö5) ve Örnek Final Soruları (2015–2016)</h2>
+              <p class="subtitle">
+                <code>BSM307_L13.pdf</code> içindeki <strong>tüm 5 örnek</strong> (Örnek 5a, 5b, 5c dahil) ile Final 2015 S6 (a–c), Final 2016 S7 ve Final 2016 S8 sorularının eksiksiz çözümleri.
+              </p>
+            </div>
+            <div class="segmented" id="u7ProblemFilter">
+              <button class="seg-btn active" data-filter="all">Tümü</button>
+              <button class="seg-btn" data-filter="exam">Final Soruları</button>
+              <button class="seg-btn" data-filter="l13">Slayt L13 (Ö1–Ö5)</button>
+            </div>
+          </div>
+
+          <div id="u7ProblemsRoot" class="exam-q-list"></div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <span>BSM307 İşaretler ve Sistemler — Ünite 7 (L13: Örnekleme Teoremi ve Nyquist)</span>
+        <span class="hint">Kısayollar: <kbd>1</kbd>–<kbd>4</kbd> Sekmeler • <kbd>M</kbd> İçindekiler</span>
+      </footer>
+    </div>
+    <aside id="courseDrawer" class="course-drawer" aria-label="Ders İçindekiler Paneli" aria-hidden="true"></aside>
+  </div>
+
+  <script defer src="vendor/katex/katex.min.js"></script>
+  <script defer src="js/math-engine.js"></script>
+  <script defer src="js/shell.js"></script>
+  <script defer src="js/notes-renderer.js"></script>
+  <script defer src="js/sampling-lab.js"></script>
+</body>
+</html>
