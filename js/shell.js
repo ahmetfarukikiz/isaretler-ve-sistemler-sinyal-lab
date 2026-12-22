@@ -40,7 +40,7 @@
       ]
     },
     {
-      section: 'Ders Üniteleri · L01–L10',
+      section: 'Ders Üniteleri · L01–L13',
       items: [
         {
           id: 'unit-1',
@@ -69,12 +69,7 @@
           title: 'Fourier Serisi Ders Notu ve Sorular',
           href: 'fourier-l10.html',
           ready: true
-        }
-      ]
-    },
-    {
-      section: 'İleri Konular · L11–L13',
-      items: [
+        },
         {
           id: 'unit-5',
           code: 'L11',

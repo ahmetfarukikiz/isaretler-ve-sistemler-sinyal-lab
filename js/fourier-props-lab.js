@@ -811,19 +811,22 @@
   let problemFilter = 'all';
 
   function renderProblemsTab() {
+    const root = document.getElementById('u5ProblemsRoot');
+    if (!root) return;
     const filtered = problemFilter === 'all' ? PROBLEMS : PROBLEMS.filter((q) => q.category === problemFilter);
-    SL.Notes.mountExamQuestions('u5ProblemsRoot', filtered, {
-      onVisualize: (vizId) => {
-        if (!vizId) return;
-        const [kind, key] = vizId.split(':');
-        if (kind === 'fp') {
-          applyTransformPreset(key);
-          switchTab('transform');
-        } else if (kind === 'dm') {
-          dmState.mode = key;
-          document.querySelectorAll('[data-dm-mode]').forEach((b) => b.classList.toggle('active-chip', b.dataset.dmMode === key));
-          switchTab('diffmul');
-        }
+    SL.Notes.mountExamQuestions(root, filtered, (q) => {
+      if (!q.vizId) return;
+      const [kind, key] = q.vizId.split(':');
+      if (kind === 'fp') {
+        switchTab('transform');
+        applyTransformPreset(key);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else if (kind === 'dm') {
+        dmState.mode = key;
+        document.querySelectorAll('[data-dm-mode]').forEach((b) => b.classList.toggle('active-chip', b.dataset.dmMode === key));
+        switchTab('diffmul');
+        renderDiffMulLab();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     });
   }

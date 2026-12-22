@@ -700,15 +700,16 @@
   let problemFilter = 'all';
 
   function renderProblemsTab() {
+    const root = document.getElementById('u7ProblemsRoot');
+    if (!root) return;
     const filtered = problemFilter === 'all' ? PROBLEMS : PROBLEMS.filter((q) => q.category === problemFilter);
-    SL.Notes.mountExamQuestions('u7ProblemsRoot', filtered, {
-      onVisualize: (vizId) => {
-        if (!vizId) return;
-        const [kind, key] = vizId.split(':');
-        if (kind === 'al') {
-          applyAlPreset(key);
-          switchTab('alias');
-        }
+    SL.Notes.mountExamQuestions(root, filtered, (q) => {
+      if (!q.vizId) return;
+      const [kind, key] = q.vizId.split(':');
+      if (kind === 'al') {
+        switchTab('alias');
+        applyAlPreset(key);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     });
   }

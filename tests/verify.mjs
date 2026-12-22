@@ -455,8 +455,8 @@ assert(
 section('7. Ortak Shell & Çalışma Notu Motoru Doğrulaması');
 assert(SL.Shell && SL.Shell.THEMES.length === 9, `9 tema tanımlı (gelen: ${SL.Shell?.THEMES?.length})`);
 assert(
-  SL.Shell.COURSE_SECTIONS.length === 3 && SL.Shell.COURSE_SECTIONS.flatMap((s) => s.items).length === 9,
-  'İçindekiler kataloğu (Stüdyo + Formül Kağıdı + 7 Ders Ünitesi) eksiksiz'
+  SL.Shell.COURSE_SECTIONS.length === 2 && SL.Shell.COURSE_SECTIONS.flatMap((s) => s.items).length === 9,
+  'İçindekiler kataloğu (Stüdyo + Formül Kağıdı + L01–L13 7 Ders Ünitesi) eksiksiz'
 );
 const formulasHtml = SL.FormulasPage.renderFormulasHtml();
 assert(
@@ -915,6 +915,17 @@ assert(
   emojiHits.length === 0
     ? 'Arayüz ve JS modüllerinde dekoratif emoji/yıldız simgesi yok'
     : `Kalan dekoratif emojiler: ${emojiHits.join(', ')}`
+);
+const badMountHits = [];
+for (const f of jsFiles) {
+  const txt = fs.readFileSync(path.join(jsDir, f), 'utf8');
+  if (/mountExamQuestions\(\s*['"`]/.test(txt)) badMountHits.push(f);
+}
+assert(
+  badMountHits.length === 0,
+  badMountHits.length === 0
+    ? 'Tüm mountExamQuestions çağrıları DOM öğesi (metin ID değil) geçiriyor'
+    : `Hatalı mountExamQuestions çağrısı: ${badMountHits.join(', ')}`
 );
 
 // ============================================================================

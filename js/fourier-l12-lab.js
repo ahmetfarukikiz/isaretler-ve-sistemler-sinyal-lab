@@ -1087,18 +1087,20 @@
   let problemFilter = 'all';
 
   function renderProblemsTab() {
+    const root = document.getElementById('u6ProblemsRoot');
+    if (!root) return;
     const filtered = problemFilter === 'all' ? PROBLEMS : PROBLEMS.filter((q) => q.category === problemFilter);
-    SL.Notes.mountExamQuestions('u6ProblemsRoot', filtered, {
-      onVisualize: (vizId) => {
-        if (!vizId) return;
-        const [kind, key] = vizId.split(':');
-        if (kind === 'pair') {
-          applyPairPreset(key);
-          switchTab('pairs');
-        } else if (kind === 'sys') {
-          applySysPreset(key);
-          switchTab('ssb');
-        }
+    SL.Notes.mountExamQuestions(root, filtered, (q) => {
+      if (!q.vizId) return;
+      const [kind, key] = q.vizId.split(':');
+      if (kind === 'pair') {
+        switchTab('pairs');
+        applyPairPreset(key);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else if (kind === 'sys') {
+        switchTab('ssb');
+        applySysPreset(key);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     });
   }
