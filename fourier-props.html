@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BSM307 Ünite 5 (L11) — Fourier Serisi Özellikleri</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="vendor/katex/katex.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-page="unit-5">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">BSM307</div>
+      <div class="brand-text">
+        <h1>Ünite 5 — Fourier Serisi Özellikleri</h1>
+        <p>Slayt L11 (Doğrusallık, Öteleme, Ters Çevirme, Ölçekleme, Çarpma, Türev, İntegral) • Örnek 1–8 &amp; Final Soruları</p>
+      </div>
+    </div>
+
+    <nav class="main-nav" role="tablist" aria-label="Ünite 5 Sekmeleri">
+      <button class="nav-tab active" data-tab="notes" role="tab" aria-selected="true">
+        <span class="tab-num">1</span>
+        <span>Çalışma Notu <em class="pill pill-l10">L11</em></span>
+      </button>
+      <button class="nav-tab" data-tab="transform" role="tab" aria-selected="false">
+        <span class="tab-num">2</span>
+        <span>Öteleme &amp; Ölçekleme Lab</span>
+      </button>
+      <button class="nav-tab" data-tab="diffmul" role="tab" aria-selected="false">
+        <span class="tab-num">3</span>
+        <span>Türev, İntegral &amp; Çarpma Lab</span>
+      </button>
+      <button class="nav-tab" data-tab="problems" role="tab" aria-selected="false">
+        <span class="tab-num">4</span>
+        <span>Slayt L11 (Ö1–Ö8) &amp; Final</span>
+      </button>
+    </nav>
+
+    <div class="topbar-actions">
+      <div class="theme-picker" id="themePicker">
+        <button id="themeMenuBtn" class="btn-icon theme-trigger" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Tema Seç">
+          <span class="theme-dots" id="themeTriggerDots">
+            <i class="t-dot" style="background:#f6f8fb;border-color:#cbd5e1"></i>
+            <i class="t-dot" style="background:#0284c7"></i>
+          </span>
+          <span id="themeLabel">Aydınlık</span>
+          <span class="theme-caret" aria-hidden="true">▾</span>
+        </button>
+        <div id="themeMenu" class="theme-menu" role="menu" aria-label="Tema Listesi"></div>
+      </div>
+      <button id="drawerToggleBtn" class="btn-icon drawer-toggle-btn" type="button" aria-expanded="false" aria-controls="courseDrawer" title="Ders İçindekiler Paneli (M)">
+        <span aria-hidden="true">≡</span>
+        <span>İçindekiler</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="app-shell" id="appShell">
+    <div class="page-main">
+      <main class="container">
+        <!-- ================================================================ -->
+        <!-- TAB 1: ÇALIŞMA NOTU (L11)                                        -->
+        <!-- ================================================================ -->
+        <section id="tab-notes" class="tab-panel active" role="tabpanel">
+          <div class="panel-header">
+            <div>
+              <h2>Ünite 5 Çalışma Notu: Fourier Seri Açılım Özellikleri (L11)</h2>
+              <p class="subtitle">
+                Dr. Seçkin Arı'nın <strong>BSM307_L11.pdf</strong> slaytlarındaki 7 temel özellik — yeni bir integrale girmeden bilinen bir kare darbe veya kosinüsün katsayılarından karmaşık işaretlerin <span data-tex="a_k"></span> katsayılarını türetme sanatı.
+              </p>
+            </div>
+            <div class="action-group">
+              <button type="button" class="btn small btn-primary" id="u5JumpTransformBtn">Öteleme &amp; Ölçekleme Lab →</button>
+              <button type="button" class="btn small" id="u5JumpDiffBtn">Türev &amp; Çarpma Lab →</button>
+            </div>
+          </div>
+
+          <div id="u5NotesRoot"></div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- TAB 2: ÖTELEME, TERS ÇEVİRME, ÖLÇEKLEME & DOĞRUSALLIK LAB        -->
+        <!-- ================================================================ -->
+        <section id="tab-transform" class="tab-panel" role="tabpanel">
+          <div class="panel-header">
+            <div>
+              <h2>Zamanda Öteleme, Ters Çevirme, Ölçekleme ve Doğrusallık Laboratuvarı</h2>
+              <p class="subtitle">
+                Bir işareti zamanda kaydırdığınızda <span data-tex="|a_k|"></span> genlik spektrumunun <strong>hiç değişmediğini</strong>, yalnızca fazın <span data-tex="-k\omega_0 t_0"></span> kadar döndüğünü; ters çevirme ve ölçeklemenin katsayılara etkisini canlı gözlemleyin.
+              </p>
+            </div>
+          </div>
+
+          <div class="preset-row">
+            <span class="preset-label">Slayt L11 Örnekleri:</span>
+            <button class="chip active-chip" data-fp-preset="ex3-step">L11 Örnek 3 (İki Basamaklı Darbe, <span data-tex="T=5"></span>)</button>
+            <button class="chip" data-fp-preset="ex2-shift">L11 Örnek 2 (<span data-tex="\cos(2t-\pi/4)"></span> Öteleme)</button>
+            <button class="chip" data-fp-preset="ex4-rev">L11 Örnek 4 (<span data-tex="\cos(-2t-\pi/4)"></span> Ters Çevirme)</button>
+            <button class="chip" data-fp-preset="ex5-scale">L11 Örnek 5 (<span data-tex="\cos(-t-\pi/4)"></span> Ölçekleme)</button>
+            <button class="chip" data-fp-preset="ex8a-sq">L11 Örnek 8a (Kaydırılmış Kare Dalga <span data-tex="x_1(t)"></span>)</button>
+          </div>
+
+          <div class="grid-2-uneven">
+            <div class="card">
+              <div class="card-title-row">
+                <h3 id="fpTitle">L11 Örnek 3 — İki Basamaklı Merdiven Darbe</h3>
+                <span id="fpW0Badge" class="pill pill-l10">ω₀</span>
+              </div>
+
+              <div class="control-stack">
+                <div class="control-row">
+                  <label for="fpShiftSlider">Zaman Ötelemesi <span data-tex="t_0"></span></label>
+                  <input type="range" id="fpShiftSlider" min="-3" max="3" step="0.25" value="2.5" />
+                  <span id="fpShiftVal" class="val">5/2</span>
+                </div>
+                <div class="control-row">
+                  <label for="fpScaleSlider">Zaman Ölçekleme <span data-tex="\beta"></span> (<span data-tex="x(\beta t)"></span>)</label>
+                  <input type="range" id="fpScaleSlider" min="0.5" max="2" step="0.25" value="1" />
+                  <span id="fpScaleVal" class="val">1</span>
+                </div>
+                <div class="control-row">
+                  <label for="fpRevToggle">Zamanda Ters Çevirme (<span data-tex="x(-t)"></span>)</label>
+                  <input type="checkbox" id="fpRevToggle" />
+                  <span id="fpRevVal" class="val">Kapalı</span>
+                </div>
+                <div class="control-row">
+                  <label for="fpNSlider">Sentez Harmonik Sayısı <span data-tex="N"></span></label>
+                  <input type="range" id="fpNSlider" min="1" max="25" step="1" value="11" />
+                  <span id="fpNVal" class="val">N = 11</span>
+                </div>
+              </div>
+
+              <div id="fpRuleBox" class="formula-box mt-16"></div>
+              <div id="fpCoeffBox" class="formula-box mt-12"></div>
+            </div>
+
+            <div class="viz-column">
+              <div class="card canvas-card">
+                <div class="card-title-row">
+                  <h3>Zaman Domeni: Referans <span data-tex="x(t)"></span> vs Dönüştürülmüş <span data-tex="y(t)"></span></h3>
+                  <span id="fpPeriodBadge" class="badge-val"></span>
+                </div>
+                <canvas id="fpTimeCanvas" class="viz-canvas" height="245"></canvas>
+                <div class="legend-row">
+                  <span class="leg"><i class="dot amber"></i> Temel referans <span data-tex="x(t)"></span> (kesikli)</span>
+                  <span class="leg"><i class="dot blue"></i> Dönüştürülmüş işaret <span data-tex="y(t)"></span></span>
+                </div>
+              </div>
+
+              <div class="card canvas-card">
+                <div class="card-title-row">
+                  <h3>Katsayı Genliği <span data-tex="|b_k|"></span> ve Faz Kayması <span data-tex="\angle b_k"></span></h3>
+                  <span id="fpSpecBadge" class="badge-val"></span>
+                </div>
+                <canvas id="fpSpecCanvas" class="viz-canvas" height="235"></canvas>
+                <div class="legend-row">
+                  <span class="leg"><i class="dot blue"></i> Genlik <span data-tex="|b_k|"></span> (üst eksen)</span>
+                  <span class="leg"><i class="dot red"></i> Faz <span data-tex="\angle b_k"></span> radyan (alt eksen)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- TAB 3: TÜREV, İNTEGRAL & ÇARPMA LABORATUVARI                     -->
+        <!-- ================================================================ -->
+        <section id="tab-diffmul" class="tab-panel" role="tabpanel">
+          <div class="panel-header">
+            <div>
+              <h2>Zamanda Türev, İntegral ve Çarpma (Spektral Konvolüsyon) Laboratuvarı</h2>
+              <p class="subtitle">
+                Üçgen dalganın türevi olan kare dalgadan <span data-tex="1/k^2"></span> azalmasını türetin (<strong>L11 Örnek 8b</strong>) veya iki sinüzoidin çarpımının katsayı konvolüsyonuna (<span data-tex="c_k = \sum a_l b_{k-l}"></span>) dönüşmesini izleyin (<strong>L11 Örnek 6</strong>).
+              </p>
+            </div>
+          </div>
+
+          <div class="preset-row">
+            <span class="preset-label">İnceleme Modu:</span>
+            <button class="chip active-chip" data-dm-mode="ex8b">L11 Örnek 8b — Üçgen Dalga ↔ Kare Dalga Türevi</button>
+            <button class="chip" data-dm-mode="ex6">L11 Örnek 6 — Çarpma: <span data-tex="\cos(2t)\sin(2t)"></span></button>
+            <button class="chip" data-dm-mode="ex7">L11 Örnek 7a/7b — <span data-tex="\cos(2t)"></span> Türev &amp; İntegral</button>
+          </div>
+
+          <div class="grid-2-uneven">
+            <div class="card">
+              <div class="card-title-row">
+                <h3 id="dmTitle">L11 Örnek 8b — Zamanda Türev ile Üçgen Dalga</h3>
+                <span id="dmBadge" class="pill pill-l10">b_k = j k ω₀ a_k</span>
+              </div>
+
+              <div class="control-stack">
+                <div class="control-row">
+                  <label for="dmNSlider">Harmonik Sayısı <span data-tex="N"></span></label>
+                  <input type="range" id="dmNSlider" min="1" max="21" step="2" value="7" />
+                  <span id="dmNVal" class="val">N = 7</span>
+                </div>
+              </div>
+
+              <div id="dmStepsBox" class="solution-panel mt-16"></div>
+            </div>
+
+            <div class="viz-column">
+              <div class="card canvas-card">
+                <div class="card-title-row">
+                  <h3 id="dmTopTitle">Üçgen Dalga <span data-tex="x_2(t)"></span> ve Türevi Kare Dalga <span data-tex="x_1(t)"></span></h3>
+                  <span id="dmTopBadge" class="badge-val"></span>
+                </div>
+                <canvas id="dmTopCanvas" class="viz-canvas" height="245"></canvas>
+                <div class="legend-row" id="dmTopLegend"></div>
+              </div>
+
+              <div class="card canvas-card">
+                <div class="card-title-row">
+                  <h3 id="dmBotTitle">Katsayı Genlik Karşılaştırması: <span data-tex="|d_k| \propto 1/k^2"></span> vs <span data-tex="|c_k| \propto 1/k"></span></h3>
+                  <span id="dmBotBadge" class="badge-val"></span>
+                </div>
+                <canvas id="dmBotCanvas" class="viz-canvas" height="235"></canvas>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- TAB 4: SLAYT L11 (Ö1–Ö8) & FİNAL SORULARI                        -->
+        <!-- ================================================================ -->
+        <section id="tab-problems" class="tab-panel" role="tabpanel">
+          <div class="panel-header">
+            <div>
+              <h2>Slayt L11 Örnekleri (Ö1–Ö8) ve Final Sorusu Bağlantıları</h2>
+              <p class="subtitle">
+                <code>BSM307_L11.pdf</code> içindeki <strong>tüm 9 örnek</strong> (çift numaralanmış Örnek 7a Türev ve 7b İntegral dahil, Örnek 8a–8b iki parçalı) ile L11 özelliklerini kullanan örnek final çözümleri.
+              </p>
+            </div>
+            <div class="segmented" id="u5ProblemFilter">
+              <button class="seg-btn active" data-filter="all">Tümü</button>
+              <button class="seg-btn" data-filter="l11">Slayt L11 (Ö1–Ö8)</button>
+              <button class="seg-btn" data-filter="exam">Final Soruları</button>
+            </div>
+          </div>
+
+          <div id="u5ProblemsRoot" class="exam-q-list"></div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <span>BSM307 İşaretler ve Sistemler — Ünite 5 (L11: Fourier Serisi Özellikleri)</span>
+        <span class="hint">Kısayollar: <kbd>1</kbd>–<kbd>4</kbd> Sekmeler • <kbd>M</kbd> İçindekiler</span>
+      </footer>
+    </div>
+    <aside id="courseDrawer" class="course-drawer" aria-label="Ders İçindekiler Paneli" aria-hidden="true"></aside>
+  </div>
+
+  <script defer src="vendor/katex/katex.min.js"></script>
+  <script defer src="js/math-engine.js"></script>
+  <script defer src="js/shell.js"></script>
+  <script defer src="js/notes-renderer.js"></script>
+  <script defer src="js/fourier-props-lab.js"></script>
+</body>
+</html>
