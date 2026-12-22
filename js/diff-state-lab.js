@@ -696,20 +696,33 @@
 
     const eRhs = 'x(n)' + formatPolyTerm(-a1, 'e[n-1]', false) + formatPolyTerm(-a2, 'e[n-2]', false);
     const q2Next = 'x(n)' + formatPolyTerm(-a1, 'q_2(n)', false) + formatPolyTerm(-a2, 'q_1(n)', false);
+    const yRawTerms = [];
+    if (Math.abs(b0) > 1e-9) yRawTerms.push(formatPolyTerm(b0, 'e[n]', yRawTerms.length === 0));
+    if (Math.abs(b1) > 1e-9) yRawTerms.push(formatPolyTerm(b1, 'e[n-1]', yRawTerms.length === 0));
+    if (Math.abs(b2) > 1e-9) yRawTerms.push(formatPolyTerm(b2, 'e[n-2]', yRawTerms.length === 0));
+    const yRawTex = yRawTerms.join('') || '0';
+
     const yParts = [];
     if (Math.abs(c1) > 1e-9) yParts.push(formatPolyTerm(c1, 'q_1(n)', yParts.length === 0));
     if (Math.abs(c2) > 1e-9) yParts.push(formatPolyTerm(c2, 'q_2(n)', yParts.length === 0));
     if (Math.abs(D) > 1e-9) yParts.push(formatPolyTerm(D, 'x(n)', yParts.length === 0));
+
     setHtml('ssMethod2Box',
-      `<strong>2. Yöntem — Ara Değişken ${texInline('e[n]')} Türetimi (L05 S. 13–52):</strong>` +
-      texBlock(
-        `\\begin{aligned}` +
-        `e[n] &= ${eRhs} \\\\[4pt]` +
-        `q_1(n) &= e[n-2], \\quad q_2(n) = e[n-1] \\\\[4pt]` +
-        `q_1(n+1) &= q_2(n), \\quad q_2(n+1) = ${q2Next} \\\\[4pt]` +
-        `y[n] &= ${yParts.join('') || '0'}` +
-        `\\end{aligned}`
-      )
+      `<strong>2. Yöntem — Ara Değişken ${texInline('e[n]')} ile Adım Adım Türetim (L05 S. 13–52):</strong>` +
+      `<ol class="solution-steps mt-12">` +
+      `<li><span class="step-head">Ara değişken ${texInline('e[n]')} denklemini kurma</span>` +
+      `<p class="step-note">Fark denkleminin sol tarafında ${texInline('y \\to e')}, sağ tarafında yalnız ${texInline('x(n)')} bırakılır ve ${texInline('e[n]')} yalnız çekilir:</p>` +
+      texBlock(`e[n] = ${eRhs}`) + `</li>` +
+      `<li><span class="step-head">Gecikme (${texInline('z^{-1}')}) çıkışlarına durum değişkeni atama</span>` +
+      `<p class="step-note">${texInline('N=2')} gecikme bloğunun çıkışları <strong>en gecikmeliden en yeniye</strong> doğru ${texInline('q_1, q_2')} olarak adlandırılır:</p>` +
+      texBlock(`q_1(n) = e[n-2], \\qquad q_2(n) = e[n-1]`) + `</li>` +
+      `<li><span class="step-head">İndisi 1 ileri alarak (${texInline('n \\to n+1')}) durum denklemlerini yazma</span>` +
+      `<p class="step-note">${texInline('q_1(n+1) = e[n-1] = q_2(n)')} ve ${texInline('q_2(n+1) = e[n]')} eşitliğinde Adım 1 yerine yazılır:</p>` +
+      texBlock(`q_1(n+1) = q_2(n), \\qquad q_2(n+1) = ${q2Next}`) + `</li>` +
+      `<li><span class="step-head">Çıkış denklemini ${texInline('e[n]')} cinsinden yazıp yerine koyma</span>` +
+      `<p class="step-note">Orijinal sağ tarafta ${texInline('x \\to e')} yazılıp ${texInline('y[n] = ' + yRawTex)} elde edilir; ${texInline('e[n]')} yerine Adım 1, ${texInline('e[n-1]=q_2(n)')} ve ${texInline('e[n-2]=q_1(n)')} yerleştirilip benzer terimler toplanır:</p>` +
+      texBlock(`y[n] = ${yParts.join('') || '0'}`) + `</li>` +
+      `</ol>`
     );
 
     setHtml('ssDiagBadge', texInline(`c_1=${f(c1)},\\; c_2=${f(c2)},\\; D=${f(D)}`));
@@ -919,30 +932,52 @@
 
   // ==========================================================================
   // TAB 4: SLIDE EXAMPLES & MIDTERM QUESTIONS (L04–L05)
+  // Thorough, textbook-grade step-by-step solutions with verbal explanations
+  // and full Method 1 + Method 2 walkthroughs for all L05 state-space problems.
   // ==========================================================================
   const PROBLEMS = [
     {
       category: 'exam',
       source: 'Ara Sınav S4',
       title: 'Çift Kök + Giriş Çakışmalı Fark Denklemi Tam Çözümü',
-      promptHtml: texInline('n \\ge 0') + ' için verilen fark denkleminin ' + texInline('y(-1) = 1,\\; y(-2) = 0') + ' başlangıç koşulları ve ' + texInline('x(n) = u(n)') + ' girişi için toplam çözümünü (' + texInline('y_t(n)') + ') bulunuz.',
-      promptTex: 'y(n) - 2y(n-1) + y(n-2) = x(n), \\qquad x(n) = u(n)',
-      hint: 'Karakteristik denklem ' + texInline('(\\lambda-1)^2 = 0') + ' çift kök verir. Giriş ' + texInline('1^n u(n)') + ' bu çift kökle çakıştığı için özel çözüm ' + texInline('y_{\\text{ö}}(n) = K n^2 u(n)') + ' seçilir!',
+      promptHtml: texInline('n \\ge 0') + ' için ' + texInline('y(n) = 2y(n-1) - y(n-2) + x(n)') + ' fark denklemiyle verilen sistemin ' + texInline('y(-1) = 1,\\; y(-2) = 0') + ' başlangıç koşulları ve ' + texInline('x(n) = u(n)') + ' girişi için toplam çözümünü (' + texInline('y_t(n)') + ') bulunuz.',
+      promptTex: 'y(n) - 2y(n-1) + y(n-2) = x(n), \\qquad x(n) = u(n), \\quad y(-1) = 1,\\; y(-2) = 0',
+      hint: 'Karakteristik denklem ' + texInline('(\\lambda-1)^2 = 0') + ' çift kök verir. Giriş ' + texInline('u(n) = 1^n u(n)') + ' bu çift kökle çakıştığı için özel çözüm ' + texInline('y_{\\text{ö}}(n) = K n^2 u(n)') + ' seçilmelidir!',
       vizId: 'de:exam-s4',
       steps: [
         {
-          head: 'Karakteristik kökler ve doğal çözüm y_d(n)',
-          note: texInline('\\lambda^2 - 2\\lambda + 1 = (\\lambda-1)^2 = 0 \\implies \\lambda_{1,2} = 1') + ' (çift kök). Homojen denklem: ' + texInline('y_d(0) = 2(1)-0 = 2') + ', ' + texInline('y_d(1) = 2(2)-1 = 3') + '.',
-          tex: 'y_d(n) = C_1 + C_2 n \\implies C_1 = 2,\\; C_2 = 1 \\implies y_d(n) = (2 + n)u(n)'
+          head: 'Denklemi standart forma alma ve çözüm planı',
+          note: 'Tüm ' + texInline('y') + ' terimlerini sola, ' + texInline('x') + ' terimlerini sağa topluyoruz. Sistem 2. dereceden (' + texInline('N=2') + ') olduğu için önce başlangıç koşullarından gelen <strong>doğal çözümü ' + texInline('y_d(n)') + '</strong>, sonra girişten gelen <strong>zorlanmış çözümü ' + texInline('y_z(n)') + '</strong> bulup toplayacağız:',
+          tex: 'y(n) - 2y(n-1) + y(n-2) = x(n), \\qquad y_t(n) = y_d(n) + y_z(n)'
         },
         {
-          head: 'Özel çözüm y_ö(n) (Çift kök çakışması)',
-          note: texInline('B = 1 = \\lambda_{1,2}') + ' olduğundan ' + texInline('y_{\\text{ö}}(n) = K n^2 u(n)') + ' denenir:',
-          tex: 'K\\bigl(n^2 - 2(n-1)^2 + (n-2)^2\\bigr) = 1 \\implies 2K = 1 \\implies K = \\frac{1}{2} \\implies y_{\\text{ö}}(n) = \\frac{1}{2}n^2 u(n)'
+          head: 'Karakteristik denklemi çözme (Çift katlı kök)',
+          note: 'Homojen denklemde (' + texInline('x(n)=0') + ') ' + texInline('y(n)=\\lambda^n') + ' yazılıp en küçük üs olan ' + texInline('\\lambda^{n-2}') + ' parantezine alınır. İki kök birbirine eşit çıktığından ikinci terim ' + texInline('n') + ' ile çarpılır:',
+          tex: '\\lambda^{n-2}(\\lambda^2 - 2\\lambda + 1) = 0 \\implies (\\lambda - 1)^2 = 0 \\implies \\lambda_1 = \\lambda_2 = 1'
         },
         {
-          head: 'Zorlanmış çözüm y_z(n) ve toplam çözüm y_t(n)',
-          note: texInline('y(-1)=y(-2)=0') + ' ile ' + texInline('y_z(0) = 1,\\; y_z(1) = 3') + '. ' + texInline('y_z(n) = C_3 + C_4 n + \\frac{1}{2}n^2') + ' içine yazılırsa ' + texInline('C_3 = 1,\\; C_4 = \\frac{3}{2}') + '.',
+          head: 'Doğal çözüm y_d(n) için y_d(0) ve y_d(1) hesabı',
+          note: 'Doğal çözümde giriş sıfırlanır (' + texInline('x(n)=0') + ') ve yalnızca verilen başlangıç koşulları (' + texInline('y(-1)=1,\\; y(-2)=0') + ') kullanılarak fark denkleminden ilk iki değer doğrudan hesaplanır:',
+          tex: '\\begin{aligned} n=0 &: \\; y_d(0) = 2y(-1) - y(-2) = 2(1) - 0 = 2 \\\\ n=1 &: \\; y_d(1) = 2y_d(0) - y(-1) = 2(2) - 1 = 3 \\end{aligned}'
+        },
+        {
+          head: 'Doğal çözüm katsayıları C₁ ve C₂\'nin bulunması',
+          note: 'Çift kök yapısı ' + texInline('y_d(n) = C_1(1)^n + C_2 n(1)^n = C_1 + C_2 n') + ' içine ' + texInline('n=0') + ' ve ' + texInline('n=1') + ' yazılarak katsayılar eşleştirilir:',
+          tex: '\\begin{aligned} y_d(0) &= C_1 = 2 \\\\ y_d(1) &= C_1 + C_2 = 3 \\implies 2 + C_2 = 3 \\implies C_2 = 1 \\\\ y_d(n) &= (2 + n)u(n) \\end{aligned}'
+        },
+        {
+          head: 'Özel çözüm y_ö(n) seçimi (Çift kök çakışması!)',
+          note: 'Giriş işareti ' + texInline('x(n) = u(n) = 1^n u(n)') + ' biçimindedir (taban ' + texInline('B=1') + '). Normalde ' + texInline('K\\cdot 1^n') + ' seçilirdi; ancak ' + texInline('B=1') + ' karakteristik denklemin <strong>çift katlı kökü</strong> olduğu için hem ' + texInline('K') + ' hem de ' + texInline('K n') + ' homojen denklemi sıfırlar. Bu yüzden bir derece daha yükseltilerek ' + texInline('y_{\\text{ö}}(n) = K n^2 u(n)') + ' seçilir ve ' + texInline('n \\ge 2') + ' için fark denklemine yerleştirilir:',
+          tex: '\\begin{aligned} K n^2 - 2K(n-1)^2 + K(n-2)^2 &= 1 \\\\ K\\bigl[n^2 - 2(n^2 - 2n + 1) + (n^2 - 4n + 4)\\bigr] &= 1 \\\\ K\\bigl[(1-2+1)n^2 + (4-4)n + (-2+4)\\bigr] &= 1 \\implies 2K = 1 \\implies K = \\frac{1}{2} \\end{aligned}'
+        },
+        {
+          head: 'Zorlanmış çözüm y_z(n) için sıfır başlangıçla C₃, C₄ hesabı',
+          note: 'Zorlanmış çözümde tüm başlangıç koşulları sıfır kabul edilir (' + texInline('y(-1)=y(-2)=0') + ') ve ' + texInline('x(n)=u(n)') + ' uygulanarak ' + texInline('y_z(0), y_z(1)') + ' bulunur. Ardından ' + texInline('y_z(n) = C_3 + C_4 n + \\frac{1}{2}n^2') + ' yapısıyla eşleştirilir:',
+          tex: '\\begin{aligned} y_z(0) &= 2(0) - 0 + u(0) = 1 \\implies C_3 + 0 + 0 = 1 \\implies C_3 = 1 \\\\ y_z(1) &= 2y_z(0) - 0 + u(1) = 2(1) + 1 = 3 \\implies 1 + C_4 + \\frac{1}{2} = 3 \\implies C_4 = \\frac{3}{2} \\\\ y_z(n) &= \\left(1 + \\frac{3}{2}n + \\frac{1}{2}n^2\\right)u(n) \\end{aligned}'
+        },
+        {
+          head: 'Tam çözüm y_t(n) ve ilk terimlerle sağlama',
+          note: 'Doğal ve zorlanmış çözümleri topluyoruz. Sağlama: orijinal denklemden ' + texInline('y(0)=2(1)-0+1=3') + ', ' + texInline('y(1)=2(3)-1+1=6') + ', ' + texInline('y(2)=2(6)-3+1=10') + '; formülde ' + texInline('n=0 \\to 3,\\; n=1 \\to 3+\\frac{5}{2}+\\frac{1}{2}=6,\\; n=2 \\to 3+5+2=10') + ' birebir tutar:',
           tex: 'y_t(n) = y_d(n) + y_z(n) = (2+n)u(n) + \\left(1 + \\frac{3}{2}n + \\frac{1}{2}n^2\\right)u(n) = \\left(3 + \\frac{5}{2}n + \\frac{1}{2}n^2\\right)u(n)'
         }
       ]
@@ -951,22 +986,30 @@
       category: 'exam',
       source: 'Ara Sınav S5',
       title: '1. Derece Akümülatör Fark Denklemi Tam Çözümü',
-      promptHtml: texInline('n \\ge 0') + ' için ' + texInline('y(n) = y(n-1) + x(n)') + ' fark denkleminin ' + texInline('y(-1) = 1') + ' ve ' + texInline('x(n) = u(n)') + ' için toplam çözümünü bulunuz.',
+      promptHtml: texInline('n \\ge 0') + ' için ' + texInline('y(n) = y(n-1) + x(n)') + ' fark denklemiyle verilen 1. derece sistemin ' + texInline('y(-1) = 1') + ' başlangıç koşulu ve ' + texInline('x(n) = u(n)') + ' girişi için toplam çözümünü bulunuz.',
       promptTex: 'y(n) - y(n-1) = u(n), \\qquad y(-1) = 1',
-      hint: texInline('\\lambda = 1') + ' girişle çakıştığı için ' + texInline('y_{\\text{ö}}(n) = K n u(n)') + ' seçilir.',
+      hint: 'Karakteristik kök ' + texInline('\\lambda = 1') + ' giriş tabanıyla (' + texInline('1^n') + ') çakıştığı için ' + texInline('y_{\\text{ö}}(n) = K n u(n)') + ' seçilmelidir.',
       vizId: 'de:l04-ex8',
       steps: [
         {
-          head: 'Doğal çözüm y_d(n)',
-          tex: '\\lambda - 1 = 0 \\implies \\lambda = 1, \\quad y_d(0) = y(-1) = 1 \\implies y_d(n) = u(n)'
+          head: 'Karakteristik kök ve doğal çözüm y_d(n)',
+          note: 'Girişi sıfırlayıp (' + texInline('x(n)=0') + ') ' + texInline('y(n)=\\lambda^n') + ' yazarsak ' + texInline('\\lambda - 1 = 0 \\implies \\lambda = 1') + ' elde edilir. Başlangıç koşulu ' + texInline('y(-1)=1') + ' kullanılarak ' + texInline('y_d(0)') + ' bulunur:',
+          tex: 'y_d(0) = y(-1) = 1, \\qquad y_d(n) = C_1(1)^n \\implies C_1 = 1 \\implies y_d(n) = u(n)'
         },
         {
-          head: 'Özel ve zorlanmış çözüm (kök çakışması)',
-          tex: 'y_{\\text{ö}}(n) = K n u(n) \\implies K n - K(n-1) = 1 \\implies K = 1 \\implies y_z(n) = (1 + n)u(n)'
+          head: 'Özel çözüm y_ö(n) (Kök çakışması)',
+          note: 'Giriş ' + texInline('u(n)=1^n u(n)') + ' tabanı ' + texInline('\\lambda = 1') + ' tek köküyle çakıştığı için ' + texInline('K u(n)') + ' yerine ' + texInline('y_{\\text{ö}}(n) = K n u(n)') + ' seçilir ve ' + texInline('n \\ge 1') + ' için denkleme yerleştirilir:',
+          tex: 'K n - K(n-1) = 1 \\implies K n - K n + K = 1 \\implies K = 1 \\implies y_{\\text{ö}}(n) = n\\,u(n)'
         },
         {
-          head: 'Toplam çözüm',
-          tex: 'y_t(n) = y_d(n) + y_z(n) = (2 + n)u(n)'
+          head: 'Zorlanmış çözüm y_z(n) (y(-1) = 0)',
+          note: 'Başlangıç koşulunu sıfırlayarak ' + texInline('y_z(0) = 0 + u(0) = 1') + ' bulunur ve ' + texInline('y_z(n) = C_2(1)^n + n') + ' yapısıyla eşleştirilir:',
+          tex: 'y_z(0) = C_2 + 0 = 1 \\implies C_2 = 1 \\implies y_z(n) = (1 + n)u(n)'
+        },
+        {
+          head: 'Tam çözüm ve sağlama',
+          note: 'Doğal ve zorlanmış çözümler toplanır. Sağlama: ' + texInline('y(0)=1+1=2,\\; y(1)=2+1=3,\\; y(2)=3+1=4') + ' formülle birebir örtüşür:',
+          tex: 'y_t(n) = y_d(n) + y_z(n) = u(n) + (1+n)u(n) = (2 + n)u(n)'
         }
       ]
     },
@@ -974,24 +1017,40 @@
       category: 'exam',
       source: 'Ara Sınav S6',
       title: 'Sıfır Başlangıç Koşullu Çift Kök (λ = 2) Sistemi',
-      promptHtml: texInline('y(n) - 4y(n-1) + 4y(n-2) = x(n)') + ' sisteminin ' + texInline('y(-1) = y(-2) = 0') + ' ve ' + texInline('x(n) = u(n)') + ' için doğal, zorlanmış ve toplam çözümlerini bulunuz.',
+      promptHtml: texInline('y(n) - 4y(n-1) + 4y(n-2) = x(n)') + ' sisteminin ' + texInline('y(-1) = y(-2) = 0') + ' başlangıç koşulları ve ' + texInline('x(n) = u(n)') + ' girişine karşılık (a) doğal, (b) zorlanmış ve (c) toplam çözümlerini bulunuz.',
       promptTex: 'y(n) - 4y(n-1) + 4y(n-2) = u(n), \\qquad y(-1) = y(-2) = 0',
-      hint: 'Başlangıç koşulları sıfır olduğundan ' + texInline('y_d(n) = 0') + ' olur. Kök ' + texInline('\\lambda = 2 \\neq 1') + ' olduğundan ' + texInline('y_{\\text{ö}}(n) = K u(n)') + ' çakışmasız seçilir.',
+      hint: 'Başlangıç koşulları sıfır olduğundan ' + texInline('y_d(n) = 0') + ' çıkar. Kök ' + texInline('\\lambda = 2') + ' giriş tabanı ' + texInline('1') + '\'den farklı olduğu için ' + texInline('y_{\\text{ö}}(n) = K u(n)') + ' çakışmasız seçilir.',
       vizId: 'de:exam-s6',
       steps: [
         {
           head: 'a) Doğal çözüm y_d(n)',
-          note: 'Tüm başlangıç koşulları sıfır olduğu için homojen tepki sıfırdır.',
+          note: 'Doğal çözüm sistemin başlangıç enerjisine bağlı tepkisidir. Hem ' + texInline('y(-1)=0') + ' hem ' + texInline('y(-2)=0') + ' verildiği için ' + texInline('x(n)=0') + ' iken ' + texInline('y_d(0)=0,\\; y_d(1)=0') + ' ve tüm ' + texInline('n \\ge 0') + ' için çıkış sıfır kalır:',
           tex: 'y_d(n) = 0'
         },
         {
-          head: 'b) Özel çözüm ve zorlanmış çözüm y_z(n)',
-          note: texInline('(\\lambda-2)^2 = 0 \\implies \\lambda_{1,2} = 2') + '. ' + texInline('y_{\\text{ö}}(n) = K u(n) \\implies K(1-4+4)=1 \\implies K=1') + '. Ayrıca ' + texInline('y_z(0)=1,\\; y_z(1)=4(1)+1=5') + '.',
-          tex: '\\begin{aligned} y_z(n) &= (C_1 2^n + C_2 n 2^n + 1)u(n) \\\\ C_1 + 1 = 1 \\implies C_1 = 0, \\quad 2 C_2 + 1 = 5 \\implies C_2 = 2 \\\\ y_z(n) &= (2n\\cdot 2^n + 1)u(n) = (n 2^{n+1} + 1)u(n) \\end{aligned}'
+          head: 'b-1) Karakteristik denklem ve kökler',
+          note: 'Zorlanmış çözümün homojen kısmını kurmak için karakteristik kökler bulunur. Diskriminant sıfır olduğu için ' + texInline('\\lambda = 2') + ' çift katlı köktür:',
+          tex: '\\lambda^2 - 4\\lambda + 4 = (\\lambda - 2)^2 = 0 \\implies \\lambda_1 = \\lambda_2 = 2'
         },
         {
-          head: 'c) Toplam çözüm y_t(n)',
-          tex: 'y_t(n) = y_d(n) + y_z(n) = (n 2^{n+1} + 1)u(n)'
+          head: 'b-2) Özel çözüm y_ö(n) hesabı',
+          note: 'Giriş ' + texInline('x(n) = 1^n u(n)') + ' tabanı (' + texInline('B=1') + '), karakteristik köklerden (' + texInline('\\lambda = 2') + ') farklı olduğu için çakışma yoktur. ' + texInline('y_{\\text{ö}}(n) = K u(n)') + ' alınıp ' + texInline('n \\ge 2') + ' için denkleme yerleştirilir:',
+          tex: 'K - 4K + 4K = 1 \\implies K = 1 \\implies y_{\\text{ö}}(n) = u(n)'
+        },
+        {
+          head: 'b-3) Zorlanmış çözüm için y_z(0) ve y_z(1) başlangıç değerleri',
+          note: 'Başlangıç koşulları ' + texInline('y(-1)=y(-2)=0') + ' iken fark denkleminden ilk iki değer özyinelemeli hesaplanır:',
+          tex: '\\begin{aligned} n=0 &: \\; y_z(0) = 4(0) - 4(0) + u(0) = 1 \\\\ n=1 &: \\; y_z(1) = 4y_z(0) - 4(0) + u(1) = 4(1) + 1 = 5 \\end{aligned}'
+        },
+        {
+          head: 'b-4) C₁ ve C₂ katsayılarının çözülmesi',
+          note: 'Çift kök yapısına özel çözüm eklenerek ' + texInline('y_z(n) = (C_1 2^n + C_2 n 2^n + 1)u(n)') + ' yazılır ve ' + texInline('n=0, n=1') + ' değerleri yerine konur:',
+          tex: '\\begin{aligned} n=0 &: \\; C_1(1) + 0 + 1 = 1 \\implies C_1 = 0 \\\\ n=1 &: \\; 0 + C_2(1)(2) + 1 = 5 \\implies 2C_2 = 4 \\implies C_2 = 2 \\\\ y_z(n) &= (2n\\cdot 2^n + 1)u(n) = (n 2^{n+1} + 1)u(n) \\end{aligned}'
+        },
+        {
+          head: 'c) Toplam çözüm y_t(n) ve sağlama',
+          note: 'Sağlama: ' + texInline('n=2') + ' için denklemden ' + texInline('y(2)=4(5)-4(1)+1=17') + '; formülden ' + texInline('2\\cdot 2^3 + 1 = 17') + ' birebir eşleşir:',
+          tex: 'y_t(n) = y_d(n) + y_z(n) = 0 + (n 2^{n+1} + 1)u(n) = (n 2^{n+1} + 1)u(n)'
         }
       ]
     },
@@ -999,22 +1058,30 @@
       category: 'exam',
       source: 'Ara Sınav S7',
       title: '2. Derece Sistemin Birim Darbe Cevabı h(n)',
-      promptHtml: 'Fark denklemi aşağıda verilen 2. derece sistemin birim darbe cevabı ' + texInline('h(n)') + '\'yi bulunuz.',
+      promptHtml: 'Fark denklemi ' + texInline('y(n) - 2y(n-1) + y(n-2) = x(n) + x(n-1)') + ' olarak verilen 2. derece nedensel sistemin birim darbe cevabı ' + texInline('h(n)') + '\'yi bulunuz.',
       promptTex: 'y(n) - 2y(n-1) + y(n-2) = x(n) + x(n-1)',
-      hint: texInline('x(n) = \\delta(n)') + ' ve ' + texInline('h(-1)=h(-2)=0') + ' koyarak ' + texInline('h(0)=1') + ' ve ' + texInline('h(1)=3') + ' değerlerini elde edin.',
+      hint: texInline('x(n)=\\delta(n)') + ' ve nedensellik gereği ' + texInline('h(-1)=h(-2)=0') + ' koyup ' + texInline('h(0)') + ' ile ' + texInline('h(1)') + ' değerlerini hesaplayın; sonra çift kök yapısıyla eşleştirin.',
       vizId: 'de:exam-s7',
       steps: [
         {
-          head: 'Karakteristik kökler ve yapı',
-          tex: '\\lambda^2 - 2\\lambda + 1 = 0 \\implies \\lambda_{1,2} = 1 \\implies h(n) = (C_1 + C_2 n)u(n)'
+          head: 'Birim darbe denklemi ve nedensel başlangıç koşulları',
+          note: 'Birim darbe cevabı ' + texInline('h(n)') + ', sisteme ' + texInline('x(n)=\\delta(n)') + ' uygulandığında sıfır başlangıç koşullarıyla (' + texInline('h(-1)=h(-2)=0') + ') alınan çıkıştır. Sağ tarafın derecesi ' + texInline('M=1 < N=2') + ' olduğundan ' + texInline('\\delta(n)') + ' ek terimi gerekmez:',
+          tex: 'h(n) - 2h(n-1) + h(n-2) = \\delta(n) + \\delta(n-1)'
         },
         {
-          head: 'Başlangıç örnekleri h(0) ve h(1)',
-          tex: '\\begin{aligned} h(0) &= \\delta(0) + \\delta(-1) = 1 \\implies C_1 = 1 \\\\ h(1) &= 2h(0) - h(-1) + \\delta(1) + \\delta(0) = 2 + 1 = 3 \\implies 1 + C_2 = 3 \\implies C_2 = 2 \\end{aligned}'
+          head: 'Karakteristik kökler ve h(n) genel yapısı',
+          note: texInline('n \\ge 2') + ' için sağ taraftaki ' + texInline('\\delta(n)') + ' ve ' + texInline('\\delta(n-1)') + ' tamamen sıfırlanır; dolayısıyla ' + texInline('h(n)') + ' homojen çözüm yapısındadır:',
+          tex: '\\lambda^2 - 2\\lambda + 1 = (\\lambda - 1)^2 = 0 \\implies \\lambda_{1,2} = 1 \\implies h(n) = (C_1 + C_2 n)u(n)'
         },
         {
-          head: 'Sonuç',
-          tex: 'h(n) = (1 + 2n)u(n)'
+          head: 'h(0) ve h(1) değerlerinin fark denkleminden hesaplanması',
+          note: texInline('\\delta(0) = 1') + ', diğer tüm indislere karşılık ' + texInline('\\delta(k) = 0') + ' olduğu unutulmamalıdır:',
+          tex: '\\begin{aligned} n=0 &: \\; h(0) = 2h(-1) - h(-2) + \\delta(0) + \\delta(-1) = 0 - 0 + 1 + 0 = 1 \\\\ n=1 &: \\; h(1) = 2h(0) - h(-1) + \\delta(1) + \\delta(0) = 2(1) - 0 + 0 + 1 = 3 \\end{aligned}'
+        },
+        {
+          head: 'C₁, C₂ çözümü ve n = 2 sağlaması',
+          note: 'Sağlama: fark denkleminden ' + texInline('h(2) = 2h(1) - h(0) + 0 = 2(3) - 1 = 5') + '; formülden ' + texInline('1 + 2(2) = 5') + ' doğru:',
+          tex: '\\begin{aligned} h(0) &= C_1 = 1 \\\\ h(1) &= C_1 + C_2 = 3 \\implies 1 + C_2 = 3 \\implies C_2 = 2 \\\\ h(n) &= (1 + 2n)u(n) \\end{aligned}'
         }
       ]
     },
@@ -1022,23 +1089,39 @@
       category: 'exam',
       source: 'Ara Sınav S8',
       title: 'M = N Durumu ve İrrasyonel Köklerde Birim Darbe Cevabı h(n)',
-      promptHtml: texInline('n \\ge 0') + ' için verilen fark denkleminin birim darbe cevabı ' + texInline('h(n)') + '\'yi bulunuz.',
+      promptHtml: texInline('n \\ge 0') + ' için verilen ' + texInline('y(n) - 4y(n-1) - 4y(n-2) = x(n) + 2x(n-2)') + ' sisteminin birim darbe cevabı ' + texInline('h(n)') + '\'yi bulunuz.',
       promptTex: 'y(n) - 4y(n-1) - 4y(n-2) = x(n) + 2x(n-2)',
-      hint: 'Burada ' + texInline('b_2 = 2 \\neq 0') + ' olduğundan (' + texInline('M = N = 2') + ') ' + texInline('h(n)') + ' yapısında ' + texInline('A_0\\delta(n)') + ' terimi bulunur: ' + texInline('A_0 = b_2 / a_2 = 2/(-4) = -1/2') + '.',
+      hint: 'Sağ tarafta ' + texInline('2x(n-2)') + ' bulunduğundan (' + texInline('M = N = 2') + ') ' + texInline('h(n)') + ' ifadesinde ' + texInline('A_0\\delta(n)') + ' terimi yer alır ve ' + texInline('n=2') + ' denklemi ' + texInline('-4 A_0 = 2') + ' verir.',
       vizId: null,
       steps: [
         {
-          head: 'Karakteristik kökler ve A₀δ(n) terimi',
-          note: texInline('M = N = 2') + ' olduğundan ' + texInline('n=2') + ' anında ' + texInline('2\\delta(n-2)') + ' terimi homojen denklemi bozar; bu nedenle ' + texInline('h(n) = A_0\\delta(n) + (C_1\\lambda_1^n + C_2\\lambda_2^n)u(n)') + ' yazılır.',
-          tex: '\\lambda^2 - 4\\lambda - 4 = 0 \\implies \\lambda_{1,2} = 2 \\pm 2\\sqrt{2}, \\qquad -4 A_0 = 2 \\implies A_0 = -\\frac{1}{2}'
+          head: 'Karakteristik kökleri bulma (İrrasyonel kökler)',
+          note: 'Diskriminant formülü uygulanır: ' + texInline('\\Delta = (-4)^2 - 4(1)(-4) = 16 + 16 = 32 = (4\\sqrt{2})^2') + ':',
+          tex: '\\lambda^2 - 4\\lambda - 4 = 0 \\implies \\lambda_{1,2} = \\frac{4 \\pm 4\\sqrt{2}}{2} = 2 \\pm 2\\sqrt{2}'
         },
         {
-          head: 'h(0), h(1) değerleri ile C₁, C₂ çözümü',
-          note: texInline('h(0)=1,\\; h(1)=4,\\; h(2)=4(4)+4(1)+2=22') + '.',
-          tex: '\\begin{aligned} n=0 &: -\\frac{1}{2} + C_1 + C_2 = 1 \\implies C_1 + C_2 = \\frac{3}{2} \\\\ n=1 &: C_1(2+2\\sqrt{2}) + C_2(2-2\\sqrt{2}) = 4 \\implies C_1 - C_2 = \\frac{\\sqrt{2}}{4} \\\\ C_1 &= \\frac{3}{4} + \\frac{\\sqrt{2}}{8}, \\qquad C_2 = \\frac{3}{4} - \\frac{\\sqrt{2}}{8} \\end{aligned}'
+          head: 'Neden A₀δ(n) terimi gerekir? (M = N kuralı)',
+          note: 'Fark denkleminde ' + texInline('x(n) = \\delta(n)') + ' yazıldığında sağ tarafta ' + texInline('2\\delta(n-2)') + ' bulunur. Bu terim ' + texInline('n=2') + ' anında sıfırdan farklı olduğu için ' + texInline('h(n)') + ' yalnızca ' + texInline('n \\ge 1') + ' için saf homojen yapıdadır; ' + texInline('n=0') + ' noktasındaki farkı ' + texInline('A_0\\delta(n)') + ' taşır:',
+          tex: 'h(n) = A_0\\,\\delta(n) + \\bigl(C_1\\lambda_1^n + C_2\\lambda_2^n\\bigr)u(n)'
         },
         {
-          head: 'Kapalı sonuç',
+          head: 'İlk üç örneğin h(0), h(1), h(2) doğrudan hesaplanması',
+          note: 'Nedensel sıfır başlangıç koşulları (' + texInline('h(-1)=h(-2)=0') + ') ile fark denkleminden ilk 3 değer çıkarılır:',
+          tex: '\\begin{aligned} h(0) &= 4(0) + 4(0) + \\delta(0) + 2\\delta(-2) = 1 \\\\ h(1) &= 4h(0) + 4(0) + \\delta(1) + 2\\delta(-1) = 4 \\\\ h(2) &= 4h(1) + 4h(0) + \\delta(2) + 2\\delta(0) = 16 + 4 + 2 = 22 \\end{aligned}'
+        },
+        {
+          head: 'A₀ değerini n = 2 denkleminden çekme',
+          note: texInline('h(n)') + ' yapısını ' + texInline('n=2') + ' anında fark denklemine koyduğumuzda ' + texInline('C_1\\lambda_1^n + C_2\\lambda_2^n') + ' kısmı homojen denklemi özdeş sıfırlar; geriye yalnızca ' + texInline('A_0\\delta(n-2)') + ' terimi kalır:',
+          tex: '-4 A_0 \\delta(0) = 2\\delta(0) \\implies -4 A_0 = 2 \\implies A_0 = -\\frac{1}{2}'
+        },
+        {
+          head: 'h(0) ve h(1) ile C₁, C₂ katsayılarını çözme',
+          note: texInline('n=0') + ' denkleminden ' + texInline('C_1+C_2') + ', ' + texInline('n=1') + ' denkleminden ' + texInline('C_1-C_2') + ' elde edilip taraf tarafa toplanır:',
+          tex: '\\begin{aligned} n=0 &: \\; -\\frac{1}{2} + C_1 + C_2 = 1 \\implies C_1 + C_2 = \\frac{3}{2} \\\\ n=1 &: \\; 2(C_1+C_2) + 2\\sqrt{2}(C_1-C_2) = 4 \\implies 3 + 2\\sqrt{2}(C_1-C_2) = 4 \\implies C_1 - C_2 = \\frac{\\sqrt{2}}{4} \\\\ C_1 &= \\frac{3}{4} + \\frac{\\sqrt{2}}{8}, \\qquad C_2 = \\frac{3}{4} - \\frac{\\sqrt{2}}{8} \\end{aligned}'
+        },
+        {
+          head: 'Kapalı sonuç ve n = 2 sağlaması',
+          note: texInline('\\lambda_1^2 = 12 + 8\\sqrt{2},\\; \\lambda_2^2 = 12 - 8\\sqrt{2}') + ' olduğundan ' + texInline('h(2) = \\frac{3}{4}(24) + \\frac{\\sqrt{2}}{8}(16\\sqrt{2}) = 18 + 4 = 22') + ' tam tutar:',
           tex: 'h(n) = -\\frac{1}{2}\\delta(n) + \\left[\\left(\\frac{3}{4}+\\frac{\\sqrt{2}}{8}\\right)(2+2\\sqrt{2})^n + \\left(\\frac{3}{4}-\\frac{\\sqrt{2}}{8}\\right)(2-2\\sqrt{2})^n\\right]u(n)'
         }
       ]
@@ -1046,22 +1129,45 @@
     {
       category: 'exam',
       source: 'Ara Sınav S9 (L05)',
-      title: 'Fark Denkleminden Durum Denklemleri Elde Etme',
-      promptHtml: texInline('n \\ge 0') + ' için verilen fark denkleminin durum denklemlerini ve çıkış denklemini matris formunda yazınız.',
+      title: 'Fark Denkleminden Durum Denklemleri (1. Yöntem + 2. Yöntem Detaylı)',
+      promptHtml: texInline('n \\ge 0') + ' için verilen ' + texInline('y(n) - y(n-2) = x(n-1)') + ' fark denkleminin durum ve çıkış denklemlerini hem <strong>1. Yöntem</strong> hem de <strong>2. Yöntem (ara değişken ' + texInline('e[n]') + ')</strong> ile adım adım bulunuz.',
       promptTex: 'y(n) - y(n-2) = x(n-1)',
-      hint: 'Eksik terimleri sıfır katsayıyla açık yazın: ' + texInline('a_1 = 0,\\; a_2 = -1,\\; b_0 = 0,\\; b_1 = 1,\\; b_2 = 0') + '.',
+      hint: 'Eksik terimleri sıfır katsayıyla açık yazın: ' + texInline('y(n) + 0\\cdot y(n-1) - 1\\cdot y(n-2) = 0\\cdot x(n) + 1\\cdot x(n-1) + 0\\cdot x(n-2)') + '.',
       vizId: 'ss:exam-s9',
       steps: [
         {
-          head: 'Katsayıları okuma (a₀ = 1, N = 2)',
-          tex: 'a_1 = 0, \\quad a_2 = -1, \\quad b_0 = 0, \\quad b_1 = 1, \\quad b_2 = 0'
+          head: 'Standart form ve katsayıları eksiksiz okuma',
+          note: 'En büyük gecikme ' + texInline('y(n-2)') + ' olduğu için sistem derecesi ' + texInline('N=2') + '\'dir (2 gecikme bloğu ve 2 durum değişkeni: ' + texInline('q_1, q_2') + '). ' + texInline('a_0 = 1') + ' olduğu için bölme gerekmez; görünmeyen terimlerin katsayıları 0 yazılır:',
+          tex: 'y(n) + \\underbrace{0}_{a_1}y(n-1) + \\underbrace{(-1)}_{a_2}y(n-2) = \\underbrace{0}_{b_0}x(n) + \\underbrace{1}_{b_1}x(n-1) + \\underbrace{0}_{b_2}x(n-2)'
         },
         {
-          head: '1. Yöntem ile A, B, C, D matrisleri',
-          tex: 'c_1 = b_2 - b_0 a_2 = 0, \\qquad c_2 = b_1 - b_0 a_1 = 1, \\qquad D = b_0 = 0'
+          head: '1. Yöntem — Doğrudan Matris Şablonu (Hızlı kontrol)',
+          note: 'L05 şablonunda ' + texInline('A') + '\'nın son satırı ' + texInline('[-a_2,\\; -a_1]') + ', çıkış katsayıları ise ' + texInline('c_1 = b_2 - b_0 a_2') + ' ve ' + texInline('c_2 = b_1 - b_0 a_1') + ' formülünden gelir:',
+          tex: '\\begin{aligned} A &= \\begin{bmatrix} 0 & 1 \\\\ -a_2 & -a_1 \\end{bmatrix} = \\begin{bmatrix} 0 & 1 \\\\ 1 & 0 \\end{bmatrix}, \\qquad B = \\begin{bmatrix} 0 \\\\ 1 \\end{bmatrix} \\\\ c_1 &= 0 - 0(-1) = 0, \\quad c_2 = 1 - 0(0) = 1, \\quad D = b_0 = 0 \\implies C = \\begin{bmatrix} 0 & 1 \\end{bmatrix} \\end{aligned}'
         },
         {
-          head: 'Sonuç (Durum ve Çıkış Denklemleri)',
+          head: '2. Yöntem (Adım 1) — Ara değişken e[n] denklemini yazma',
+          note: 'Ezbere şablon yerine 2. yöntemde fark denkleminin sol tarafında ' + texInline('y \\to e') + ' yazılır, sağ taraf sadece ' + texInline('x(n)') + ' alınır ve ' + texInline('e[n]') + ' tek başına bırakılır:',
+          tex: 'e[n] - e[n-2] = x(n) \\implies e[n] = x(n) + e[n-2]'
+        },
+        {
+          head: '2. Yöntem (Adım 2) — Gecikme (z⁻¹) çıkışlarına q₁, q₂ atama',
+          note: 'Blok diyagramda ' + texInline('e[n]') + ' işareti art arda 2 adet ' + texInline('z^{-1}') + ' gecikme bloğundan geçer: ilk gecikmenin çıkışı ' + texInline('e[n-1]') + ', ikinci gecikmenin çıkışı ' + texInline('e[n-2]') + ' olur. L05 standardına göre <strong>en sağdan sola</strong> doğru durum adları verilir:',
+          tex: 'q_1(n) = e[n-2], \\qquad q_2(n) = e[n-1]'
+        },
+        {
+          head: '2. Yöntem (Adım 3) — İndisleri 1 ileri alarak (n → n+1) durum denklemlerini türetme',
+          note: 'Her iki atamada ' + texInline('n') + ' yerine ' + texInline('n+1') + ' yazılır: ' + texInline('q_1(n+1) = e[(n+1)-2] = e[n-1]') + ' zaten ' + texInline('q_2(n)') + '\'dir; ' + texInline('q_2(n+1) = e[n]') + ' yerine ise Adım 1\'deki ifade konur:',
+          tex: '\\begin{aligned} q_1(n+1) &= e[n-1] = q_2(n) \\\\ q_2(n+1) &= e[n] = x(n) + e[n-2] = q_1(n) + x(n) \\end{aligned}'
+        },
+        {
+          head: '2. Yöntem (Adım 4) — Çıkış denklemi y[n]\'nin türetilmesi',
+          note: 'Orijinal fark denkleminin sağ tarafı ' + texInline('x(n-1)') + ' içinde ' + texInline('x \\to e') + ' yazılarak çıkış doğrudan ' + texInline('e') + ' cinsinden okunur. Burada ' + texInline('e[n-1]') + ' doğrudan ' + texInline('q_2(n)') + ' olduğu için ekstra yerine koymaya bile gerek kalmaz:',
+          tex: 'y[n] = e[n-1] = q_2(n) = 0\\cdot q_1(n) + 1\\cdot q_2(n) + 0\\cdot x(n)'
+        },
+        {
+          head: 'Matris sonucu ve sayısal sağlama',
+          note: 'Her iki yöntem de aynı sonucu verir. Sağlama: ' + texInline('x(n)=\\delta(n)') + ' için ' + texInline('q(0)=[0,0]^T \\to y(0)=0,\\; q(1)=[0,1]^T \\to y(1)=1,\\; q(2)=[1,0]^T \\to y(2)=0') + ' orijinal denklemle özdeştir:',
           tex: '\\begin{bmatrix} q_1(n+1) \\\\ q_2(n+1) \\end{bmatrix} = \\begin{bmatrix} 0 & 1 \\\\ 1 & 0 \\end{bmatrix} \\begin{bmatrix} q_1(n) \\\\ q_2(n) \\end{bmatrix} + \\begin{bmatrix} 0 \\\\ 1 \\end{bmatrix} x(n), \\qquad y[n] = \\begin{bmatrix} 0 & 1 \\end{bmatrix} \\begin{bmatrix} q_1(n) \\\\ q_2(n) \\end{bmatrix}'
         }
       ]
@@ -1072,59 +1178,146 @@
       title: 'Birim Darbe Cevabı Toplamından Parametre Belirleme',
       promptHtml: texInline('y(n) = a\\,y(n-1) + b\\,x(n-1)') + ' fark denklemine ait sistemin birim darbe cevabının ' + texInline('\\sum_{n} h(n) = 1') + ' eşitliğini sağlaması için ' + texInline('b') + '\'nin ' + texInline('a') + ' cinsinden karşılığını bulunuz.',
       promptTex: 'y(n) = a\\,y(n-1) + b\\,x(n-1), \\qquad \\sum_{n=-\\infty}^{\\infty} h(n) = 1',
-      hint: texInline('x(n) = \\delta(n)') + ' için ' + texInline('h(0)=0,\\; h(1)=b,\\; h(2)=ba,\\; \\dots') + ' dizisini yazıp geometrik seri toplamını 1\'e eşitleyin.',
+      hint: texInline('x(n)=\\delta(n)') + ' ve ' + texInline('h(-1)=0') + ' koyarak ilk birkaç örneği (' + texInline('h(0), h(1), h(2), h(3)') + ') tek tek yazın; geometrik dizi örüntüsünü hemen göreceksiniz.',
       vizId: null,
       steps: [
         {
-          head: 'Birim darbe cevabı h(n)',
-          tex: 'h(0) = 0, \\quad h(1) = b, \\quad h(2) = b a \\implies h(n) = b\\,a^{n-1} u(n-1)'
+          head: 'Birim darbe girişi ile ilk örneklerin tek tek yazılması',
+          note: 'Giriş ' + texInline('x(n) = \\delta(n)') + ' ve nedensellik gereği ' + texInline('h(-1)=0') + ' alınır. Sağ tarafta ' + texInline('\\delta(n-1)') + ' bulunduğu için sistem dürtüyü ilk kez ' + texInline('n=1') + ' anında görür:',
+          tex: '\\begin{aligned} h(0) &= a\\,h(-1) + b\\,\\delta(-1) = 0 \\\\ h(1) &= a\\,h(0) + b\\,\\delta(0) = b \\\\ h(2) &= a\\,h(1) + b\\,\\delta(1) = b a \\\\ h(3) &= a\\,h(2) + b\\,\\delta(2) = b a^2 \\end{aligned}'
         },
         {
-          head: 'Geometrik toplam koşulu (|a| < 1)',
-          tex: '\\sum_{n=1}^{\\infty} b\\,a^{n-1} = b\\sum_{k=0}^{\\infty} a^k = \\frac{b}{1 - a} = 1 \\implies b = 1 - a'
+          head: 'Genel h(n) ifadesini çıkarma',
+          note: 'Örüntüden görüldüğü gibi dizi ' + texInline('n=1') + '\'de başlar ve her adımda ' + texInline('a') + ' ile çarpılır:',
+          tex: 'h(n) = b\\,a^{n-1}\\,u(n-1)'
+        },
+        {
+          head: 'Sonsuz geometrik seri toplamını 1\'e eşitleme',
+          note: 'Toplamın sonlu (1) çıkabilmesi için sistem kararlı yani ' + texInline('|a| < 1') + ' olmalıdır. ' + texInline('k = n - 1') + ' değişken değişimiyle toplam sıfırdan başlatılır:',
+          tex: '\\sum_{n=1}^{\\infty} b\\,a^{n-1} = b \\sum_{k=0}^{\\infty} a^k = \\frac{b}{1 - a} = 1 \\implies b = 1 - a \\quad (|a| < 1)'
         }
       ]
     },
     {
       category: 'slide',
-      source: 'Slayt L04 · Örnek 7 & 11',
-      title: 'Kök Çakışmalı Üstel Giriş — y_ö(n), y_z(n) ve y_t(n)',
-      promptHtml: 'L04 slaytlarının en kritik örneği: ' + texInline('y(n) - 3y(n-1) - 4y(n-2) = x(n) + 2x(n-1)') + ' sistemine karakteristik kökle çakışan ' + texInline('x(n) = 4^n u(n)') + ' girişi uygulandığında (' + texInline('y(-1)=5,\\; y(-2)=0') + ') tam çözümü bulunuz.',
+      source: 'Slayt L04 · Örnek 3, 7 & 11',
+      title: 'Kök Çakışmalı Üstel Giriş — y_d(n), y_ö(n), y_z(n) ve y_t(n)',
+      promptHtml: 'L04 slaytlarının en kritik örneği: ' + texInline('y(n) - 3y(n-1) - 4y(n-2) = x(n) + 2x(n-1)') + ' sistemine karakteristik kökle çakışan ' + texInline('x(n) = 4^n u(n)') + ' girişi uygulandığında (' + texInline('y(-1)=5,\\; y(-2)=0') + ') tüm çözüm adımlarını bulunuz.',
       promptTex: 'y(n) - 3y(n-1) - 4y(n-2) = x(n) + 2x(n-1), \\qquad x(n) = 4^n u(n)',
-      hint: texInline('\\lambda_1 = -1,\\; \\lambda_2 = 4') + ' olduğundan ' + texInline('y_{\\text{ö}}(n) = K n 4^n u(n)') + ' seçilir.',
+      hint: texInline('\\lambda_1 = -1,\\; \\lambda_2 = 4') + ' olduğundan giriş ' + texInline('4^n') + ' ile çakışır; ' + texInline('y_{\\text{ö}}(n) = K n 4^n u(n)') + ' seçip ' + texInline('4^{n-2}') + ' parantezine alın.',
       vizId: 'de:l04-ex11',
       steps: [
         {
-          head: 'Doğal çözüm (Örnek 3)',
-          tex: 'y_d(n) = \\bigl(-(-1)^n + 16(4)^n\\bigr)u(n)'
+          head: 'Karakteristik kökler (Slayt Örnek 3)',
+          note: 'Homojen denklemde ' + texInline('y(n)=\\lambda^n') + ' yazılır ve çarpanlara ayrılır:',
+          tex: '\\lambda^2 - 3\\lambda - 4 = (\\lambda + 1)(\\lambda - 4) = 0 \\implies \\lambda_1 = -1, \\quad \\lambda_2 = 4'
         },
         {
-          head: 'Özel çözüm (Örnek 7 — kök çakışması)',
-          tex: 'y_{\\text{ö}}(n) = K n 4^n u(n) \\implies K(16n - 12(n-1) - 4(n-2)) = 24 \\implies 20K = 24 \\implies K = \\frac{6}{5}'
+          head: 'Doğal çözüm y_d(n) (x(n) = 0, y(-1)=5, y(-2)=0)',
+          note: 'Önce ' + texInline('y_d(0) = 3(5) + 4(0) = 15') + ' ve ' + texInline('y_d(1) = 3(15) + 4(5) = 65') + ' hesaplanır, sonra ' + texInline('C_1(-1)^n + C_2(4)^n') + ' ile eşleştirilir:',
+          tex: '\\begin{aligned} C_1 + C_2 &= 15, \\quad -C_1 + 4C_2 = 65 \\implies 5C_2 = 80 \\implies C_2 = 16,\\; C_1 = -1 \\\\ y_d(n) &= \\bigl(-(-1)^n + 16(4)^n\\bigr)u(n) \\end{aligned}'
         },
         {
-          head: 'Zorlanmış ve tam çözüm (Örnek 11)',
-          note: texInline('y_z(0) = 1,\\; y_z(1) = 3(1) + 4 + 2 = 9') + ' ile ' + texInline('C_3 = -\\frac{1}{25},\\; C_4 = \\frac{26}{25}') + '.',
+          head: 'Özel çözüm y_ö(n) (Slayt Örnek 7 — Kök çakışması)',
+          note: 'Giriş tabanı ' + texInline('B = 4') + ', kök ' + texInline('\\lambda_2 = 4') + ' ile çakıştığından ' + texInline('y_{\\text{ö}}(n) = K n 4^n u(n)') + ' seçilir. ' + texInline('n \\ge 2') + ' için denkleme koyup iki tarafı en küçük üs olan ' + texInline('4^{n-2}') + ' parantezine alırız; ' + texInline('n') + '\'li terimler birbirini götürür:',
+          tex: '\\begin{aligned} K\\cdot 4^{n-2}\\bigl[16n - 12(n-1) - 4(n-2)\\bigr] &= 4^{n-1}(4 + 2) = 4^{n-2}\\cdot 24 \\\\ K\\bigl[(16 - 12 - 4)n + (12 + 8)\\bigr] &= 24 \\implies 20K = 24 \\implies K = \\frac{6}{5} \\\\ y_{\\text{ö}}(n) &= \\frac{6}{5} n (4)^n u(n) \\end{aligned}'
+        },
+        {
+          head: 'Zorlanmış çözüm y_z(n) için başlangıç örnekleri (y(-1)=y(-2)=0)',
+          note: 'Sıfır başlangıçla tam fark denkleminden ' + texInline('y_z(0)') + ' ve ' + texInline('y_z(1)') + ' bulunur (sağ taraftaki ' + texInline('2x(n-1)') + ' terimine dikkat!):',
+          tex: '\\begin{aligned} y_z(0) &= 3(0) + 4(0) + 4^0 u(0) + 2(0) = 1 \\\\ y_z(1) &= 3y_z(0) + 4(0) + 4^1 u(1) + 2\\cdot 4^0 u(0) = 3 + 4 + 2 = 9 \\end{aligned}'
+        },
+        {
+          head: 'C₃ ve C₄ katsayılarının çözülmesi (Slayt Örnek 11)',
+          note: texInline('y_z(n) = \\bigl(C_3(-1)^n + C_4(4)^n + \\frac{6}{5}n 4^n\\bigr)u(n)') + ' içine ' + texInline('n=0') + ' ve ' + texInline('n=1') + ' yazılır:',
+          tex: '\\begin{aligned} n=0 &: \\; C_3 + C_4 = 1 \\\\ n=1 &: \\; -C_3 + 4C_4 + \\frac{24}{5} = 9 \\implies -C_3 + 4C_4 = \\frac{21}{5} \\\\ 5C_4 &= \\frac{26}{5} \\implies C_4 = \\frac{26}{25}, \\qquad C_3 = 1 - \\frac{26}{25} = -\\frac{1}{25} \\end{aligned}'
+        },
+        {
+          head: 'Tam çözüm y_t(n) = y_d(n) + y_z(n)',
+          note: 'Aynı tabanlı terimler birleştirilir: ' + texInline('-1 - \\frac{1}{25} = -\\frac{26}{25}') + ' ve ' + texInline('16 + \\frac{26}{25} = \\frac{426}{25}') + ':',
           tex: 'y_t(n) = \\left(-\\frac{26}{25}(-1)^n + \\frac{426}{25}(4)^n + \\frac{6}{5}n(4)^n\\right)u(n)'
         }
       ]
     },
     {
       category: 'slide',
+      source: 'Slayt L05 · Örnek 1',
+      title: 'Basit Fark Denkleminden Durum Denklemleri ve Diyagram (1. ve 2. Yöntem)',
+      promptHtml: 'L05 slaytlarının ilk tam örneği (S. 53–92): ' + texInline('y(n) - 2y(n-1) - 3y(n-2) = x(n)') + ' sisteminin durum denklemlerini <strong>2. Yöntem (' + texInline('e[n]') + ' ara değişkeni)</strong> ile adım adım türetiniz ve 1. Yöntemle doğrulayınız.',
+      promptTex: 'y(n) - 2y(n-1) - 3y(n-2) = x(n)',
+      hint: 'Sağ tarafta yalnızca ' + texInline('x(n)') + ' bulunduğu için ' + texInline('y[n] = e[n]') + ' çıkar; yani ' + texInline('y[n]') + ' doğrudan ' + texInline('q_2(n+1)') + ' düğümüne eşittir.',
+      vizId: 'ss:l05-ex1',
+      steps: [
+        {
+          head: 'Parametreleri belirleme (a₀ = 1, N = 2)',
+          note: 'Sistem 2. dereceden olduğu için 2 adet ' + texInline('z^{-1}') + ' gecikme elemanı ve 2 durum değişkeni (' + texInline('q_1, q_2') + ') kullanılacaktır:',
+          tex: 'a_1 = -2, \\quad a_2 = -3, \\quad b_0 = 1, \\quad b_1 = 0, \\quad b_2 = 0'
+        },
+        {
+          head: '2. Yöntem (Adım 1) — Ara değişken e[n] denklemi',
+          note: 'Sol tarafta ' + texInline('y \\to e') + ', sağ tarafta yalnız ' + texInline('x(n)') + ' yazılıp ' + texInline('e[n]') + ' yalnız bırakılır (eksi işaretler karşıya artı geçer!):',
+          tex: 'e[n] - 2e[n-1] - 3e[n-2] = x(n) \\implies e[n] = x(n) + 2e[n-1] + 3e[n-2]'
+        },
+        {
+          head: '2. Yöntem (Adım 2) — Gecikme çıkışlarını q₁, q₂ olarak isimlendirme',
+          note: texInline('e[n] \\xrightarrow{z^{-1}} e[n-1] \\xrightarrow{z^{-1}} e[n-2]') + ' zincirinde en gecikmeli çıkış ' + texInline('q_1') + ', bir önceki ' + texInline('q_2') + ' seçilir:',
+          tex: 'q_1(n) = e[n-2], \\qquad q_2(n) = e[n-1]'
+        },
+        {
+          head: '2. Yöntem (Adım 3) — n → n+1 kaydırması ile durum denklemleri',
+          note: texInline('q_1(n+1)') + ' doğrudan ' + texInline('e[n-1] = q_2(n)') + ' olur; ' + texInline('q_2(n+1) = e[n]') + ' içine ise Adım 1\'deki ifade yerleştirilir:',
+          tex: '\\begin{aligned} q_1(n+1) &= q_2(n) \\\\ q_2(n+1) &= e[n] = 3q_1(n) + 2q_2(n) + x(n) \\end{aligned}'
+        },
+        {
+          head: '2. Yöntem (Adım 4) — Çıkış denklemi y[n] ve yerine koyma',
+          note: 'Orijinal sağ taraf yalnız ' + texInline('1\\cdot x(n)') + ' olduğundan ' + texInline('y[n] = e[n]') + ' yazılır. Ancak çıkış denkleminde ' + texInline('e[n]') + ' kalamaz; sadece ' + texInline('q_1(n), q_2(n), x(n)') + ' cinsinden yazmak için Adım 1 tekrar yerine konur:',
+          tex: 'y[n] = e[n] = 3q_1(n) + 2q_2(n) + x(n)'
+        },
+        {
+          head: 'Matris formu ve 1. Yöntemle doğrulama',
+          note: '1. Yöntem kontrolü: ' + texInline('c_1 = b_2 - b_0 a_2 = 0 - 1(-3) = 3') + ', ' + texInline('c_2 = b_1 - b_0 a_1 = 0 - 1(-2) = 2') + ', ' + texInline('D = b_0 = 1') + ' — birebir aynı!',
+          tex: '\\begin{bmatrix} q_1(n+1) \\\\ q_2(n+1) \\end{bmatrix} = \\begin{bmatrix} 0 & 1 \\\\ 3 & 2 \\end{bmatrix} \\begin{bmatrix} q_1(n) \\\\ q_2(n) \\end{bmatrix} + \\begin{bmatrix} 0 \\\\ 1 \\end{bmatrix} x(n), \\qquad y[n] = \\begin{bmatrix} 3 & 2 \\end{bmatrix} \\begin{bmatrix} q_1(n) \\\\ q_2(n) \\end{bmatrix} + x(n)'
+        }
+      ]
+    },
+    {
+      category: 'slide',
       source: 'Slayt L05 · Örnek 2',
-      title: 'Gecikmeli Girişli Fark Denkleminden Durum Denklemleri ve Diyagram',
-      promptHtml: texInline('y(n) - 3y(n-1) - 4y(n-2) = x(n) + 2x(n-1)') + ' sisteminin durum matrislerini iki yöntemle de doğrulayarak bulunuz.',
+      title: 'Gecikmeli Girişli Fark Denkleminden Durum Denklemleri (2. Yöntem Detaylı)',
+      promptHtml: 'L05 slaytlarının 2. ana örneği (S. 93–125): ' + texInline('y(n) - 3y(n-1) - 4y(n-2) = x(n) + 2x(n-1)') + ' sisteminin durum matrislerini ve blok diyagram bağlantılarını <strong>hem 1. hem 2. yöntemle</strong> adım adım çıkarınız.',
       promptTex: 'y(n) - 3y(n-1) - 4y(n-2) = x(n) + 2x(n-1)',
-      hint: texInline('a_1=-3,\\; a_2=-4,\\; b_0=1,\\; b_1=2,\\; b_2=0') + ' değerleriyle ' + texInline('c_1 = b_2 - b_0 a_2 = 4') + ' ve ' + texInline('c_2 = b_1 - b_0 a_1 = 5') + ' çıkar.',
+      hint: '2. Yöntemde ' + texInline('y[n] = e[n] + 2e[n-1]') + ' yazdıktan sonra ' + texInline('e[n]') + ' açılımından gelen ' + texInline('3q_2(n)') + ' ile ' + texInline('2e[n-1] = 2q_2(n)') + ' toplanarak ' + texInline('5q_2(n)') + ' verir!',
       vizId: 'ss:l05-ex2',
       steps: [
         {
-          head: '1. Yöntem: Doğrudan Matrisler (L05 S. 101–104)',
-          tex: 'A = \\begin{bmatrix} 0 & 1 \\\\ 4 & 3 \\end{bmatrix}, \\quad B = \\begin{bmatrix} 0 \\\\ 1 \\end{bmatrix}, \\quad C = \\begin{bmatrix} 4 & 5 \\end{bmatrix}, \\quad D = \\begin{bmatrix} 1 \\end{bmatrix}'
+          head: 'Katsayıları okuma (a₀ = 1, N = 2)',
+          note: 'Sol taraftaki geri besleme katsayıları ve sağ taraftaki giriş katsayıları açıkça listelenir:',
+          tex: 'a_1 = -3, \\quad a_2 = -4, \\quad b_0 = 1, \\quad b_1 = 2, \\quad b_2 = 0'
         },
         {
-          head: '2. Yöntem: e[n] ara değişkeni ile doğrulama (L05 S. 105–125)',
-          tex: 'y[n] = e[n] + 2e[n-1] = \\bigl(x(n) + 3q_2(n) + 4q_1(n)\\bigr) + 2q_2(n) = 4q_1(n) + 5q_2(n) + x(n)'
+          head: '2. Yöntem (Adım 1) — Ara değişken e[n] denklemini kurma',
+          note: 'Sağ taraftaki ' + texInline('2x(n-1)') + ' şimdilik bir kenara bırakılır; yalnız sol taraf katsayılarıyla ara sistem ' + texInline('e[n] - 3e[n-1] - 4e[n-2] = x(n)') + ' yazılır ve ' + texInline('e[n]') + ' yalnız bırakılır:',
+          tex: 'e[n] = x(n) + 3e[n-1] + 4e[n-2]'
+        },
+        {
+          head: '2. Yöntem (Adım 2) — Durum değişkenlerini atama',
+          note: 'İki gecikme bloğunun (' + texInline('z^{-1}') + ') çıkışlarına sağdan sola durum adları atanır:',
+          tex: 'q_1(n) = e[n-2], \\qquad q_2(n) = e[n-1]'
+        },
+        {
+          head: '2. Yöntem (Adım 3) — Durum denklemleri (q₁(n+1) ve q₂(n+1))',
+          note: 'Her iki ifadeyi 1 adım ileri kaydırıp ' + texInline('e[n]') + ' yerine Adım 1\'i yazarak ' + texInline('A') + ' ve ' + texInline('B') + ' matrislerini elde ederiz:',
+          tex: '\\begin{aligned} q_1(n+1) &= e[n-1] = q_2(n) \\\\ q_2(n+1) &= e[n] = 4q_1(n) + 3q_2(n) + x(n) \\end{aligned}'
+        },
+        {
+          head: '2. Yöntem (Adım 4) — Çıkış denklemi y[n]\'de benzer terimleri toplama',
+          note: 'Şimdi kenara bıraktığımız sağ tarafı (' + texInline('x(n) + 2x(n-1)') + ') ara değişken ' + texInline('e') + ' cinsinden yazıp ' + texInline('e[n]') + ' ifadesini yerine yerleştiriyoruz. ' + texInline('q_2(n)') + ' terimlerinin nasıl ' + texInline('3 + 2 = 5') + ' olduğuna dikkat edin:',
+          tex: '\\begin{aligned} y[n] &= e[n] + 2e[n-1] \\\\ &= \\bigl(x(n) + 3e[n-1] + 4e[n-2]\\bigr) + 2e[n-1] \\\\ &= 4\\underbrace{e[n-2]}_{q_1(n)} + (3+2)\\underbrace{e[n-1]}_{q_2(n)} + x(n) = 4q_1(n) + 5q_2(n) + x(n) \\end{aligned}'
+        },
+        {
+          head: '1. Yöntemle hızlı doğrulama ve matris sonucu',
+          note: '1. Yöntem şablonuyla kontrol: ' + texInline('c_1 = b_2 - b_0 a_2 = 0 - 1(-4) = 4') + ', ' + texInline('c_2 = b_1 - b_0 a_1 = 2 - 1(-3) = 5') + ', ' + texInline('D = b_0 = 1') + '. Diyagramda giriş toplayıcısına ' + texInline('q_2') + '\'den ' + texInline('3') + ' ve ' + texInline('q_1') + '\'den ' + texInline('4') + ' geri beslenir; çıkış toplayıcısına ise ' + texInline('q_1') + '\'den ' + texInline('4') + ', ' + texInline('q_2') + '\'den ' + texInline('5') + ' ve ' + texInline('x[n]') + '\'den ' + texInline('1') + ' ileri beslenir:',
+          tex: '\\begin{bmatrix} q_1(n+1) \\\\ q_2(n+1) \\end{bmatrix} = \\begin{bmatrix} 0 & 1 \\\\ 4 & 3 \\end{bmatrix} \\begin{bmatrix} q_1(n) \\\\ q_2(n) \\end{bmatrix} + \\begin{bmatrix} 0 \\\\ 1 \\end{bmatrix} x(n), \\qquad y[n] = \\begin{bmatrix} 4 & 5 \\end{bmatrix} \\begin{bmatrix} q_1(n) \\\\ q_2(n) \\end{bmatrix} + [1]\\,x(n)'
         }
       ]
     }
