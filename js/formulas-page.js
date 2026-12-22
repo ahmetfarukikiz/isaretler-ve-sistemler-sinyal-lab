@@ -179,7 +179,7 @@
     {
       id: 'f-l10',
       label: 'L10 · Fourier Serisi',
-      title: '8. L10 — Sürekli-Zaman Fourier Serisi (Stüdyo)',
+      title: '8. L10 — Sürekli-Zaman Fourier Serisi',
       items: [
         {
           tag: 'SENTEZ DENKLEMİ',
@@ -195,6 +195,18 @@
           tag: 'PERİYODİK İŞARET FOURIER SPEKTRUMU',
           tex: 'X(\\omega) = \\sum_{k=-\\infty}^{\\infty} 2\\pi a_k\\,\\delta(\\omega - k\\omega_0)',
           sub: 'Her harmonik ' + texInline('\\omega = k\\omega_0') + ' noktasında ağırlığı ' + texInline('2\\pi a_k') + ' olan dürtü üretir.',
+          fullSpan: true
+        },
+        {
+          tag: 'KARE DARBE & DÜRTÜ KATARI (L10 Ö8–Ö9)',
+          tex: 'a_0 = \\frac{2T_1}{T},\\; a_k = \\frac{\\sin\\!\\left(k\\frac{2\\pi T_1}{T}\\right)}{\\pi k} \\qquad \\Big| \\qquad \\sum_{m} \\delta(t-mT) \\iff a_k = \\frac{1}{T}',
+          sub: 'Kare darbe ' + texInline('[-T_1, T_1]') + ' aralığında 1; dürtü katarının tüm katsayıları ' + texInline('1/T') + ' sabitine eşittir.',
+          fullSpan: true
+        },
+        {
+          tag: 'İDEAL FİLTRE GEÇİŞİ (FİNAL S3)',
+          tex: 'Y(\\omega) = H(\\omega)X(\\omega) = \\sum_{k=-\\infty}^{\\infty} 2\\pi\\,a_k H(k\\omega_0)\\,\\delta(\\omega - k\\omega_0)',
+          sub: 'Yalnızca ' + texInline('H(k\\omega_0)=1') + ' bandındaki harmonikler geçer; çıkışın yeni temel frekansı geçen frekansların EBOB\'udur.',
           fullSpan: true
         }
       ]

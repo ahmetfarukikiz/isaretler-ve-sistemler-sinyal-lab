@@ -208,6 +208,8 @@ const diffStateSrc = fs.readFileSync(path.join(jsDir, 'diff-state-lab.js'), 'utf
 vm.runInContext(diffStateSrc, sandbox, { filename: 'js/diff-state-lab.js' });
 const zTransformSrc = fs.readFileSync(path.join(jsDir, 'z-transform-lab.js'), 'utf8');
 vm.runInContext(zTransformSrc, sandbox, { filename: 'js/z-transform-lab.js' });
+const fourierL10Src = fs.readFileSync(path.join(jsDir, 'fourier-l10-lab.js'), 'utf8');
+vm.runInContext(fourierL10Src, sandbox, { filename: 'js/fourier-l10-lab.js' });
 const formulasPageSrc = fs.readFileSync(path.join(jsDir, 'formulas-page.js'), 'utf8');
 vm.runInContext(formulasPageSrc, sandbox, { filename: 'js/formulas-page.js' });
 
@@ -678,9 +680,82 @@ assert(
 );
 
 // ============================================================================
-// 11. Kritik Geçmiş Hata & Arayüz Temizliği Regresyon Korumaları
+// 11. Ünite 4 (L10) Fourier Serisi, İdeal Filtre & Katı KaTeX Doğrulaması
 // ============================================================================
-section('11. Geçmiş Hata & Arayüz Temizliği Regresyon Korumaları');
+section('11. Ünite 4 (L10) Fourier Serisi & Katı KaTeX Doğrulaması');
+const u4 = SL.FourierL10Lab;
+const u4ErrBefore = strictKatexErrors.length;
+const u4NotesHtml = u4.renderNotesHtml();
+assert(
+  u4NotesHtml.includes('key-formula') && u4NotesHtml.includes('notes-toc'),
+  'Ünite 4 Çalışma Notu # içindekiler ve kırmızı yıldızlı formüller üretiyor'
+);
+
+const sampleFwState = { N: 9, duty: 4, Tparam: 3 };
+for (const p of Object.values(u4.FW_PRESETS)) {
+  SL.Math.texBlock(p.defTex(sampleFwState));
+  SL.Math.texBlock(p.akTex(sampleFwState));
+  SL.Math.tex(p.w0Tex(sampleFwState));
+  p.noteHtml(sampleFwState);
+}
+for (const q of u4.PROBLEMS) {
+  if (q.promptTex) SL.Math.texBlock(q.promptTex);
+  for (const st of q.steps) {
+    if (st.tex) SL.Math.texBlock(st.tex);
+  }
+}
+
+// Sayısal Fourier analiz integrali ≡ kapalı form a_k doğrulamaları
+const fsChecks = [
+  { key: 'final16-q1', label: 'Final 2016 S1 (Tek bipolar darbe, T0=6)', st: { N: 9, duty: 4, Tparam: 3 } },
+  { key: 'final16-q2', label: 'Final 2016 S2 (Simetrik kare dalga, T0=1)', st: { N: 9, duty: 4, Tparam: 3 } },
+  { key: 'l10-ex8', label: 'L10 Örnek 8 (Kare darbe katarı, T=4T1)', st: { N: 9, duty: 4, Tparam: 3 } }
+];
+for (const fc of fsChecks) {
+  const p = u4.FW_PRESETS[fc.key];
+  const T0 = p.T0(fc.st);
+  const origFn = p.evalOrig(fc.st);
+  const akFn = p.evalAk(fc.st);
+  const numCoeffs = SL.Math.computeFourierSeriesCoeffs(origFn, T0, 5, 2048);
+  let maxErr = 0;
+  for (let k = -5; k <= 5; k++) {
+    const ex = akFn(k);
+    const nm = numCoeffs[k];
+    maxErr = Math.max(maxErr, Math.hypot(ex.re - nm.re, ex.im - nm.im));
+  }
+  assert(maxErr < 2e-3, `Fourier analiz integrali ≡ a_k (${fc.label}): maxErr=${maxErr.toExponential(1)}`);
+}
+
+// İdeal filtre yeniden indeksleme doğrulamaları (Final 2016 S3a/b/c)
+const baseFlt = { a0: 1, a1: 0.25, a2: 0.5, a3: 1 / 3 };
+const fltA = u4.evaluateFilter({ ...baseFlt, ...u4.FLT_PRESETS.q3a });
+assert(
+  fltA.newW0Pi === 2 && fltA.reindexed.length === 2 && fltA.reindexed[0].m === 0 && fltA.reindexed[1].m === 1,
+  'Final 2016 S3a (LPF |ω|≤3π): ω₀,y = 2π, b₀=1, b±1=1/4'
+);
+const fltB = u4.evaluateFilter({ ...baseFlt, ...u4.FLT_PRESETS.q3b });
+assert(
+  fltB.newW0Pi === 4 && fltB.reindexed.length === 1 && fltB.reindexed[0].m === 1 && Math.abs(fltB.reindexed[0].a - 0.5) < 1e-9,
+  'Final 2016 S3b (BPF 3π≤|ω|≤5π): ω₀,y = 4π, b±1=1/2'
+);
+const fltC = u4.evaluateFilter({ ...baseFlt, ...u4.FLT_PRESETS.q3c });
+assert(
+  fltC.newW0Pi === 6 && fltC.reindexed.length === 1 && fltC.reindexed[0].m === 1 && Math.abs(fltC.reindexed[0].a - 1 / 3) < 1e-9,
+  'Final 2016 S3c (HPF |ω|≥5π): ω₀,y = 6π, b±1=1/3'
+);
+
+const u4ErrCount = strictKatexErrors.length - u4ErrBefore;
+assert(
+  u4ErrCount === 0,
+  u4ErrCount === 0
+    ? 'Ünite 4 (Çalışma Notu, Dalga & Filtre Lab, L10 Ö1–9 & Final 2015–2016) katı KaTeX testinden geçti'
+    : `Ünite 4 KaTeX hataları: ${strictKatexErrors.slice(u4ErrBefore).join(' | ')}`
+);
+
+// ============================================================================
+// 12. Kritik Geçmiş Hata & Arayüz Temizliği Regresyon Korumaları
+// ============================================================================
+section('12. Geçmiş Hata & Arayüz Temizliği Regresyon Korumaları');
 assert(
   mathSrc.includes('canvas.dataset.cssHeight') && mathSrc.includes('canvas.style.height'),
   'HiDPI canvas setupCanvas() dataset.cssHeight koruması yerinde'
