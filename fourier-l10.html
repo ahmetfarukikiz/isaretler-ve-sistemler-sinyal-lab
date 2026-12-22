@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BSM307 Ünite 4 (L10) — Fourier Serisi Ders Notu ve Final Soruları</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="vendor/katex/katex.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-page="unit-4">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">BSM307</div>
+      <div class="brand-text">
+        <h1>Ünite 4 — Fourier Serisi Ders Notu ve Final Soruları</h1>
+        <p>Slayt L10 (Sentez, Analiz, Spektrum X(ω), Kare Dalga &amp; Dürtü Katarı) • Örnek Final 2015–2016</p>
+      </div>
+    </div>
+
+    <nav class="main-nav" role="tablist" aria-label="Ünite 4 Sekmeleri">
+      <button class="nav-tab active" data-tab="notes" role="tab" aria-selected="true">
+        <span class="tab-num">1</span>
+        <span>Çalışma Notu <em class="pill pill-l10">L10</em></span>
+      </button>
+      <button class="nav-tab" data-tab="wave" role="tab" aria-selected="false">
+        <span class="tab-num">2</span>
+        <span>Dalga &amp; Yakınsama Lab</span>
+      </button>
+      <button class="nav-tab" data-tab="filter" role="tab" aria-selected="false">
+        <span class="tab-num">3</span>
+        <span>İdeal Filtre &amp; Spektrum Lab</span>
+      </button>
+      <button class="nav-tab" data-tab="problems" role="tab" aria-selected="false">
+        <span class="tab-num">4</span>
+        <span>Slayt L10 &amp; Final Soruları</span>
+      </button>
+    </nav>
+
+    <div class="topbar-actions">
+      <div class="theme-picker" id="themePicker">
+        <button id="themeMenuBtn" class="btn-icon theme-trigger" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Tema Seç">
+          <span class="theme-dots" id="themeTriggerDots">
+            <i class="t-dot" style="background:#f6f8fb;border-color:#cbd5e1"></i>
+            <i class="t-dot" style="background:#0284c7"></i>
+          </span>
+          <span id="themeLabel">Aydınlık</span>
+          <span class="theme-caret" aria-hidden="true">▾</span>
+        </button>
+        <div id="themeMenu" class="theme-menu" role="menu" aria-label="Tema Listesi"></div>
+      </div>
+      <button id="drawerToggleBtn" class="btn-icon drawer-toggle-btn" type="button" aria-expanded="false" aria-controls="courseDrawer" title="Ders İçindekiler Paneli (M)">
+        <span aria-hidden="true">≡</span>
+        <span>İçindekiler</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="app-shell" id="appShell">
+    <div class="page-main">
+      <main class="container">
+        <!-- ================================================================ -->
+        <!-- TAB 1: ÇALIŞMA NOTU (L10)                                        -->
+        <!-- ================================================================ -->
+        <section id="tab-notes" class="tab-panel active" role="tabpanel">
+          <div class="panel-header">
+            <div>
+              <h2>Ünite 4 Çalışma Notu: Sürekli-Zaman Fourier Seri Açılımı (L10)</h2>
+              <p class="subtitle">
+                Dr. Seçkin Arı'nın <strong>BSM307_L10.pdf</strong> slaytlarındaki sentez, analiz, periyodik frekans spektrumu (<span data-tex="X(\omega)"></span>), kare dalga/dürtü katarı integralleri ve ideal filtre geçiş kuralları. 3D Sarmal ve Fazör animasyonları için Stüdyo sayfasına tek tıkla geçebilirsiniz.
+              </p>
+            </div>
+            <div class="action-group">
+              <button type="button" class="btn small btn-primary" id="u4JumpWaveBtn">Dalga &amp; Yakınsama Lab →</button>
+              <button type="button" class="btn small" id="u4JumpFilterBtn">İdeal Filtre Lab →</button>
+              <a class="btn small" href="index.html" style="text-decoration:none;">↗ 3D &amp; Fazör Stüdyosu</a>
+            </div>
+          </div>
+
+          <div id="u4NotesRoot"></div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- TAB 2: FİNAL DALGA & YAKINSAMA LABORATUVARI                      -->
+        <!-- ================================================================ -->
+        <section id="tab-wave" class="tab-panel" role="tabpanel">
+          <div class="panel-header">
+            <div>
+              <h2>Periyodik İşaret Analizi, Kısmi Toplam <span data-tex="x_N(t)"></span> ve Spektrum <span data-tex="X(\omega)"></span></h2>
+              <p class="subtitle">
+                Örnek Final 2015–2016 dalga şekillerini ve L10 Örnek 8–9'u harmonik sayısı <span data-tex="N"></span> arttıkça nasıl yakınsadığını ve <span data-tex="2\pi a_k"></span> spektrum dürtülerini canlı inceleyin.
+              </p>
+            </div>
+          </div>
+
+          <div class="preset-row">
+            <span class="preset-label">Final &amp; Slayt L10 İşaretleri:</span>
+            <button class="chip active-chip" data-fw-preset="final16-q1">Final 2016 S1 (Tek Kare, <span data-tex="T_0=6"></span>)</button>
+            <button class="chip" data-fw-preset="final16-q2">Final 2016 S2 (Simetrik Kare, <span data-tex="T_0=1"></span>)</button>
+            <button class="chip" data-fw-preset="l10-ex8">L10 Örnek 8 (Darbe Katarı, <span data-tex="T_1/T"></span>)</button>
+            <button class="chip" data-fw-preset="l10-ex9">L10 Örnek 9 (Dürtü Katarı <span data-tex="\sum\delta(t-kT)"></span>)</button>
+            <button class="chip" data-fw-preset="final15-q2">Final 2015 S2 (Alternatif Dürtü)</button>
+            <button class="chip" data-fw-preset="final15-q3b">Final 2015 S3b (Üçlü Dürtü Katarı)</button>
+          </div>
+
+          <div class="grid-2-uneven">
+            <div class="card">
+              <div class="card-title-row">
+                <h3 id="fwTitle">Final 2016 S1</h3>
+                <span id="fwW0Badge" class="pill pill-l10">ω₀</span>
+              </div>
+
+              <div class="control-stack">
+                <div class="control-row">
+                  <label for="fwNSlider">Harmonik Sayısı <span data-tex="N"></span></label>
+                  <input type="range" id="fwNSlider" min="1" max="35" step="1" value="9" />
+                  <span id="fwNVal" class="val">N = 9</span>
+                </div>
+
+                <div class="control-row" id="fwDutyRow" style="display:none;">
+                  <label for="fwDutySlider">Görev Oranı <span data-tex="T / T_1"></span> (L10 S. 114)</label>
+                  <input type="range" id="fwDutySlider" min="4" max="16" step="2" value="4" />
+                  <span id="fwDutyVal" class="val">T = 4T₁</span>
+                </div>
+
+                <div class="control-row" id="fwTRow" style="display:none;">
+                  <label for="fwTSlider">Periyot Parametresi <span data-tex="T"></span></label>
+                  <input type="range" id="fwTSlider" min="2" max="6" step="1" value="3" />
+                  <span id="fwTVal" class="val">T = 3</span>
+                </div>
+              </div>
+
+              <div id="fwDefBox" class="formula-box mt-16"></div>
+              <div id="fwAkBox" class="formula-box mt-12"></div>
+              <div id="fwNoteBox" class="formula-box mt-12"></div>
+            </div>
+
+            <div class="viz-column">
+              <div class="card canvas-card">
+                <div class="card-title-row">
+                  <h3>Zaman Domeni: Orijinal <span data-tex="x(t)"></span> ve <span data-tex="N"></span>-Terimli Sentez <span data-tex="x_N(t)"></span></h3>
+                  <span id="fwRmseBadge" class="badge-val"></span>
+                </div>
+                <canvas id="fwTimeCanvas" class="viz-canvas" height="255"></canvas>
+                <div class="legend-row">
+                  <span class="leg"><i class="dot blue"></i> Sentez <span data-tex="x_N(t)"></span></span>
+                  <span class="leg"><i class="dot amber"></i> Orijinal <span data-tex="x(t)"></span> (kesikli / dürtü)</span>
+                </div>
+              </div>
+
+              <div class="card canvas-card">
+                <div class="card-title-row">
+                  <h3>Frekans Spektrumu <span data-tex="|2\pi a_k|"></span> (<span data-tex="\omega = k\omega_0"></span>)</h3>
+                  <span id="fwSpecBadge" class="badge-val"></span>
+                </div>
+                <canvas id="fwSpecCanvas" class="viz-canvas" height="235"></canvas>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- TAB 3: İDEAL FİLTRE & SPEKTRUM LAB (FİNAL 2016 S3)               -->
+        <!-- ================================================================ -->
+        <section id="tab-filter" class="tab-panel" role="tabpanel">
+          <div class="panel-header">
+            <div>
+              <h2>Periyodik İşaretlerin İdeal Filtreden Geçişi (<span data-tex="Y(\omega) = H(\omega)X(\omega)"></span>)</h2>
+              <p class="subtitle">
+                <strong>Örnek Final 2016 Soru 3 (a, b, c)</strong> mantığını canlı test edin: hangi harmonikler filtreden geçer, çıkış işareti <span data-tex="y(t)"></span>'nin <strong>yeni temel frekansı <span data-tex="\omega_{0,y}"></span></strong> ve yeniden indekslenen Fourier katsayıları nasıl değişir?
+              </p>
+            </div>
+          </div>
+
+          <div class="preset-row">
+            <span class="preset-label">Final 2016 S3 Filtreleri:</span>
+            <button class="chip active-chip" data-flt-preset="q3a">Final 2016 S3a — Alçak Geçiren (<span data-tex="[-3\pi, 3\pi]"></span>)</button>
+            <button class="chip" data-flt-preset="q3b">Final 2016 S3b — Bant Geçiren (<span data-tex="[3\pi, 5\pi]"></span>)</button>
+            <button class="chip" data-flt-preset="q3c">Final 2016 S3c — Yüksek Geçiren (<span data-tex="|\omega| > 5\pi"></span>)</button>
+            <button class="chip" data-flt-preset="allpass">Tüm Geçiren (<span data-tex="|\omega| \le 7\pi"></span>)</button>
+          </div>
+
+          <div class="grid-2-uneven">
+            <div class="card">
+              <div class="card-title-row">
+                <h3 id="fltTitle">Final 2016 S3a — Alçak Geçiren Filtre</h3>
+                <span id="fltOutW0Pill" class="pill pill-l10">ω₀,y = 2π</span>
+              </div>
+
+              <div class="control-stack">
+                <div class="control-row">
+                  <label for="fltA0Slider">DC Bileşen <span data-tex="a_0"></span> (<span data-tex="\omega = 0"></span>)</label>
+                  <input type="range" id="fltA0Slider" min="0" max="2" step="0.25" value="1" />
+                  <span id="fltA0Val" class="val">1</span>
+                </div>
+                <div class="control-row">
+                  <label for="fltA1Slider">1. Harmonik <span data-tex="a_{\pm 1}"></span> (<span data-tex="\pm 2\pi"></span>)</label>
+                  <input type="range" id="fltA1Slider" min="0" max="1" step="0.05" value="0.25" />
+                  <span id="fltA1Val" class="val">1/4</span>
+                </div>
+                <div class="control-row">
+                  <label for="fltA2Slider">2. Harmonik <span data-tex="a_{\pm 2}"></span> (<span data-tex="\pm 4\pi"></span>)</label>
+                  <input type="range" id="fltA2Slider" min="0" max="1" step="0.05" value="0.5" />
+                  <span id="fltA2Val" class="val">1/2</span>
+                </div>
+                <div class="control-row">
+                  <label for="fltA3Slider">3. Harmonik <span data-tex="a_{\pm 3}"></span> (<span data-tex="\pm 6\pi"></span>)</label>
+                  <input type="range" id="fltA3Slider" min="0" max="1" step="0.05" value="0.3333" />
+                  <span id="fltA3Val" class="val">1/3</span>
+                </div>
+                <div class="control-row">
+                  <label for="fltLowSlider">Alt Kesim <span data-tex="\omega_L / \pi"></span></label>
+                  <input type="range" id="fltLowSlider" min="0" max="7" step="0.5" value="0" />
+                  <span id="fltLowVal" class="val">0</span>
+                </div>
+                <div class="control-row">
+                  <label for="fltHighSlider">Üst Kesim <span data-tex="\omega_H / \pi"></span></label>
+                  <input type="range" id="fltHighSlider" min="0.5" max="8" step="0.5" value="3" />
+                  <span id="fltHighVal" class="val">3π</span>
+                </div>
+              </div>
+
+              <div id="fltStepsBox" class="solution-panel mt-16"></div>
+            </div>
+
+            <div class="viz-column">
+              <div class="card canvas-card">
+                <div class="card-title-row">
+                  <h3>Giriş Spektrumu <span data-tex="X(\omega)"></span> ve Filtre Maskesi <span data-tex="H(\omega)"></span></h3>
+                  <span id="fltBandBadge" class="badge-val"></span>
+                </div>
+                <canvas id="fltSpecCanvas" class="viz-canvas" height="250"></canvas>
+                <div class="legend-row">
+                  <span class="leg"><i class="dot green"></i> Geçen harmonikler</span>
+                  <span class="leg"><i class="dot red"></i> Engellenen harmonikler</span>
+                </div>
+              </div>
+
+              <div class="card canvas-card">
+                <div class="card-title-row">
+                  <h3>Zaman Domeni: Giriş <span data-tex="x(t)"></span> vs Filtre Çıkışı <span data-tex="y(t)"></span></h3>
+                  <span id="fltTimeBadge" class="badge-val"></span>
+                </div>
+                <canvas id="fltTimeCanvas" class="viz-canvas" height="245"></canvas>
+                <div class="legend-row">
+                  <span class="leg"><i class="dot blue"></i> Giriş <span data-tex="x(t)"></span> (kesikli)</span>
+                  <span class="leg"><i class="dot green"></i> Filtre Çıkışı <span data-tex="y(t)"></span> (düz)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- TAB 4: SLAYT L10 (Ö1–Ö9) & ÖRNEK FİNAL SORULARI                  -->
+        <!-- ================================================================ -->
+        <section id="tab-problems" class="tab-panel" role="tabpanel">
+          <div class="panel-header">
+            <div>
+              <h2>Slayt L10 Örnekleri (Ö1–Ö9) ve Örnek Final Soruları (2015–2016)</h2>
+              <p class="subtitle">
+                `ders-sorular` içindeki tüm Fourier Serisi final soruları ve `BSM307_L10.pdf`'teki 9 örneğin tamamı, ayrıntılı sözel çözüm adımları ve laboratuvar bağlantılarıyla.
+              </p>
+            </div>
+            <div class="segmented" id="u4ProblemFilter">
+              <button class="seg-btn active" data-filter="all">Tümü</button>
+              <button class="seg-btn" data-filter="exam">Örnek Final Soruları</button>
+              <button class="seg-btn" data-filter="l10">Slayt L10 (Ö1–Ö9)</button>
+            </div>
+          </div>
+
+          <div id="u4ProblemsRoot" class="exam-q-list"></div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <span>BSM307 İşaretler ve Sistemler — Ünite 4 (L10: Fourier Serisi Ders Notu ve Final Soruları)</span>
+        <span class="hint">Kısayollar: <kbd>1</kbd>–<kbd>4</kbd> Sekmeler • <kbd>M</kbd> İçindekiler</span>
+      </footer>
+    </div>
+    <aside id="courseDrawer" class="course-drawer" aria-label="Ders İçindekiler Paneli" aria-hidden="true"></aside>
+  </div>
+
+  <!-- Local KaTeX + Shared & Unit 4 scripts (works via file:// without CORS issues) -->
+  <script defer src="vendor/katex/katex.min.js"></script>
+  <script defer src="js/math-engine.js"></script>
+  <script defer src="js/shell.js"></script>
+  <script defer src="js/notes-renderer.js"></script>
+  <script defer src="js/fourier-l10-lab.js"></script>
+</body>
+</html>

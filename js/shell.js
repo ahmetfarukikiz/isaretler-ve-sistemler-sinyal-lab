@@ -68,8 +68,7 @@
           code: 'L10',
           title: 'Fourier Serisi Ders Notu ve Sorular',
           href: 'fourier-l10.html',
-          ready: false,
-          phase: 'Faz E'
+          ready: true
         }
       ]
     },
