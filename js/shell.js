@@ -80,24 +80,21 @@
           code: 'L11',
           title: 'Fourier Serisi Özellikleri',
           href: 'fourier-props.html',
-          ready: false,
-          phase: 'Faz F'
+          ready: true
         },
         {
           id: 'unit-6',
           code: 'L12',
           title: 'Sürekli-Zaman Fourier Dönüşümü',
           href: 'fourier-transform.html',
-          ready: false,
-          phase: 'Faz F'
+          ready: true
         },
         {
           id: 'unit-7',
           code: 'L13',
           title: 'Örnekleme Teoremi ve Nyquist',
           href: 'sampling.html',
-          ready: false,
-          phase: 'Faz F'
+          ready: true
         }
       ]
     }
