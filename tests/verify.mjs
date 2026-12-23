@@ -337,6 +337,49 @@ const solverCases = [
     isPeriodic: false,
     expectedFn: (t) => Math.cos(2 * t) + Math.cos(Math.PI * t),
     checkCoeffs: () => {}
+  },
+  {
+    name: 'L11 Örnek 6 çarpımı: cos(2t)*sin(2t)',
+    expr: 'cos(2t)*sin(2t)',
+    w0: 4,
+    isPeriodic: true,
+    expectedFn: (t) => Math.cos(2 * t) * Math.sin(2 * t),
+    checkCoeffs: (res) => {
+      const a1 = res.coeffsSummary.find((c) => c.k === 1);
+      assertNear(a1.ak.re, 0, 1e-9, 'cos(2t)*sin(2t): Re{a_1} = 0');
+      assertNear(a1.ak.im, -0.25, 1e-9, 'cos(2t)*sin(2t): Im{a_1} = -1/4');
+    }
+  },
+  {
+    name: 'L12 Örnek 18 çarpımı: cos(pi*t/4)*sin(2*pi*t/3)',
+    expr: 'cos(pi*t/4)*sin(2*pi*t/3)',
+    w0: Math.PI / 12,
+    isPeriodic: true,
+    expectedFn: (t) => Math.cos((Math.PI * t) / 4) * Math.sin((2 * Math.PI * t) / 3),
+    checkCoeffs: (res) => {
+      assert(res.coeffsSummary.length === 4, 'cos(πt/4)sin(2πt/3): 4 aktif dürtü (±5π/12, ±11π/12)');
+    }
+  },
+  {
+    name: 'L12 Örnek 19 çarpımı (DC iptali): cos(pi*t/4)*sin(pi*t/4)',
+    expr: 'cos(pi*t/4)*sin(pi*t/4)',
+    w0: Math.PI / 2,
+    isPeriodic: true,
+    expectedFn: (t) => Math.cos((Math.PI * t) / 4) * Math.sin((Math.PI * t) / 4),
+    checkCoeffs: (res) => {
+      assert(res.coeffsSummary.length === 2, 'cos(πt/4)sin(πt/4): ω=0 iptal olur, yalnız ±π/2 kalır');
+    }
+  },
+  {
+    name: 'Çarpım kuralı: 2*cos(3t)*cos(5t)',
+    expr: '2*cos(3t)*cos(5t)',
+    w0: 2,
+    isPeriodic: true,
+    expectedFn: (t) => 2 * Math.cos(3 * t) * Math.cos(5 * t),
+    checkCoeffs: (res) => {
+      const ks = res.coeffsSummary.map((c) => c.k).sort((a, b) => a - b);
+      assert(JSON.stringify(ks) === JSON.stringify([-4, -1, 1, 4]), '2*cos(3t)*cos(5t): k ∈ {-4, -1, 1, 4}');
+    }
   }
 ];
 
@@ -376,6 +419,26 @@ for (const [label, bad] of invalidExprs) {
   assert(Boolean(res && res.error), `Geçersiz ifade reddedildi (${label}: "${bad}")`);
 }
 
+// CustomSolver anlık L11 dönüşüm doğrulamaları (Öteleme, Ters Çevirme, Ölçekleme, Türev, İntegral)
+const l11ShiftRes = solveExpression('cos(2t)', { shift: Math.PI / 8, rev: false, scale: 1, op: 'none' });
+const shA1 = l11ShiftRes.coeffsSummary.find((c) => c.k === 1);
+assertNear(shA1.ak.re, Math.SQRT2 / 4, 1e-9, 'CustomSolver L11 Öteleme (t₀=π/8): Re{b₁} = √2/4');
+assertNear(shA1.ak.im, -Math.SQRT2 / 4, 1e-9, 'CustomSolver L11 Öteleme (t₀=π/8): Im{b₁} = -√2/4');
+
+const l11RevRes = solveExpression('cos(2t - pi/4)', { shift: 0, rev: true, scale: 1, op: 'none' });
+const rvA1 = l11RevRes.coeffsSummary.find((c) => c.k === 1);
+assertNear(rvA1.ak.im, Math.SQRT2 / 4, 1e-9, 'CustomSolver L11 Ters Çevirme x(-t): Im{b₁} = +√2/4');
+
+const l11ScaleRes = solveExpression('cos(2t)', { shift: 0, rev: false, scale: 0.5, op: 'none' });
+assertNear(l11ScaleRes.w0, 1, 1e-9, 'CustomSolver L11 Ölçekleme (β=1/2): ω₀,yeni = 1');
+
+const l11DiffRes = solveExpression('cos(2t) + 5', { shift: 0, rev: false, scale: 1, op: 'diff' });
+assert(!l11DiffRes.coeffsSummary.some((c) => c.k === 0), 'CustomSolver L11 Türev: DC terimi sıfırlanır');
+assertNear(l11DiffRes.evalReal(Math.PI / 4), -2 * Math.sin(Math.PI / 2), 1e-9, 'CustomSolver L11 Türev: d/dt(cos 2t) = -2 sin(2t)');
+
+const l11IntRes = solveExpression('cos(2t)', { shift: 0, rev: false, scale: 1, op: 'int' });
+assertNear(l11IntRes.evalReal(Math.PI / 4), 0.5 * Math.sin(Math.PI / 2), 1e-9, 'CustomSolver L11 İntegral: ∫cos(2t)dt = (1/2)sin(2t)');
+
 assert(
   strictKatexErrors.length === 0,
   strictKatexErrors.length === 0
@@ -409,7 +472,10 @@ for (const ex of SL.ExamplesLab.EXAMPLES) {
     paramSets.push({ ...ex.defaults, ph4: 45 });
   }
   if (ex.isCustom) {
-    paramSets.push({ expr: 'cos(2*pi*t) + 1/2*sin(6*pi*t - 30°)' });
+    paramSets.push(
+      { expr: 'cos(2*pi*t) + 1/2*sin(6*pi*t - 30°)', shift: 0, rev: 0, scale: 1, op: 'none' },
+      { expr: 'cos(2t)*sin(2t)', shift: 0.5, rev: 1, scale: 0.5, op: 'diff' }
+    );
   }
   for (const p of paramSets) {
     exampleRuns++;
@@ -422,8 +488,8 @@ for (const ex of SL.ExamplesLab.EXAMPLES) {
     }
   }
 }
-// Bileşen sarmallarının toplamı analitik sarmala eşit mi? (Örnek 4, 5, 6, 7)
-for (const exId of [4, 5, 6, 7]) {
+// Bileşen sarmallarının toplamı analitik sarmala eşit mi? (L10 Ö4–7 + L11 Ö8b)
+for (const exId of [4, 5, 6, 7, 109]) {
   const ex = SL.ExamplesLab.EXAMPLES.find((e) => e.id === exId);
   const data = ex.getData({ ...ex.defaults }, fakeColors);
   const comps = SL.ExamplesLab.buildHelixComponents(data.impulses, data, fakeColors);
@@ -441,6 +507,8 @@ for (const exId of [4, 5, 6, 7]) {
   }
   assert(maxDiff < 1e-9, `Örnek ${exId}: ${comps.length} bileşen sarmalının toplamı z(t) ile birebir örtüşüyor`);
 }
+const l11StudioCount = SL.ExamplesLab.EXAMPLES.filter((e) => e.group === 'l11').length;
+assert(l11StudioCount === 9, `Stüdyo Sekme 4'te tüm 9 Slayt 11 örneği (Ö1–Ö8b) tanımlı (gelen: ${l11StudioCount})`);
 const exErrCount = strictKatexErrors.length - exErrBefore;
 assert(
   exErrCount === 0,

@@ -4,6 +4,10 @@ slaytlar/
 slides/
 ders-sorular/
 
+# Yerel geliştirme, devir ve planlama notları
+HANDOFF_PROMPT.md
+PROJECT_PLAN.md
+
 # İşletim sistemi & editör artıkları
 .DS_Store
 Thumbs.db
