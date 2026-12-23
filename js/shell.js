@@ -34,7 +34,7 @@
           id: 'formulas',
           code: 'ÖZT',
           title: 'Formül Kağıdı (Hızlı Özet)',
-          href: 'formulas.html',
+          href: 'pages/formulas.html',
           ready: true
         }
       ]
@@ -46,49 +46,49 @@
           id: 'unit-1',
           code: 'L01–03',
           title: 'İşaretler, Sistemler ve Konvolüsyon',
-          href: 'signals-conv.html',
+          href: 'pages/signals-conv.html',
           ready: true
         },
         {
           id: 'unit-2',
           code: 'L04–05',
           title: 'Fark ve Durum Denklemleri',
-          href: 'diff-state.html',
+          href: 'pages/diff-state.html',
           ready: true
         },
         {
           id: 'unit-3',
           code: 'L06–09',
           title: 'z-Dönüşümü ve Sistem Analizi',
-          href: 'z-transform.html',
+          href: 'pages/z-transform.html',
           ready: true
         },
         {
           id: 'unit-4',
           code: 'L10',
           title: 'Fourier Serisi Ders Notu ve Sorular',
-          href: 'fourier-l10.html',
+          href: 'pages/fourier-l10.html',
           ready: true
         },
         {
           id: 'unit-5',
           code: 'L11',
           title: 'Fourier Serisi Özellikleri',
-          href: 'fourier-props.html',
+          href: 'pages/fourier-props.html',
           ready: true
         },
         {
           id: 'unit-6',
           code: 'L12',
           title: 'Sürekli-Zaman Fourier Dönüşümü',
-          href: 'fourier-transform.html',
+          href: 'pages/fourier-transform.html',
           ready: true
         },
         {
           id: 'unit-7',
           code: 'L13',
           title: 'Örnekleme Teoremi ve Nyquist',
-          href: 'sampling.html',
+          href: 'pages/sampling.html',
           ready: true
         }
       ]
@@ -207,6 +207,7 @@
     const drawer = document.getElementById('courseDrawer');
     if (!drawer) return;
     const currentId = getActivePageId();
+    const rootPrefix = (document.body && document.body.dataset && document.body.dataset.root) || '';
 
     const sectionsHtml = COURSE_SECTIONS.map((sec) => {
       const itemsHtml = sec.items.map((item) => {
@@ -218,7 +219,7 @@
 
         if (item.ready) {
           return `
-            <a class="toc-row ${isCurrent ? 'active' : ''}" href="${item.href}" data-unit-id="${item.id}">
+            <a class="toc-row ${isCurrent ? 'active' : ''}" href="${rootPrefix}${item.href}" data-unit-id="${item.id}">
               ${codeHtml}
               <span class="toc-title">${item.title}</span>
               ${statusHtml}

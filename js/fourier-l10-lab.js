@@ -125,7 +125,7 @@
       [
         {
           label: '3D Sarmal ve Fazör İncelemesi',
-          html: 'Yukarıdaki Örnek 1–9\'un tamamının sürgülü 3D karmaşık sarmal ve fazör zinciri görselleştirmeleri bağımsız <a href="index.html">Sinyal &amp; Fourier Stüdyosu</a> sayfasındaki 4. sekmede yer almaktadır.'
+          html: 'Yukarıdaki Örnek 1–9\'un tamamının sürgülü 3D karmaşık sarmal ve fazör zinciri görselleştirmeleri bağımsız <a href="../index.html">Sinyal &amp; Fourier Stüdyosu</a> sayfasındaki 4. sekmede yer almaktadır.'
         }
       ]
     );

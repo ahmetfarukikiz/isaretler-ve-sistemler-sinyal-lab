@@ -66,14 +66,23 @@ for (const file of jsFiles) {
 }
 
 // ============================================================================
-// 2. HTML Varlık & DOM ID Tutarlılığı (Tüm HTML Sayfaları)
+// 2. HTML Varlık & DOM ID Tutarlılığı (Kök index.html + pages/*.html)
 // ============================================================================
 section('2. HTML Varlık & DOM ID Tutarlılığı');
-const htmlFiles = fs.readdirSync(ROOT).filter((f) => f.endsWith('.html')).sort();
-const htmlContents = htmlFiles.map((f) => ({ name: f, src: fs.readFileSync(path.join(ROOT, f), 'utf8') }));
+const pagesDir = path.join(ROOT, 'pages');
+const rootHtmlFiles = fs.readdirSync(ROOT).filter((f) => f.endsWith('.html')).sort();
+const subHtmlFiles = fs.existsSync(pagesDir)
+  ? fs.readdirSync(pagesDir).filter((f) => f.endsWith('.html')).sort().map((f) => `pages/${f}`)
+  : [];
+const htmlFiles = [...rootHtmlFiles, ...subHtmlFiles];
+const htmlContents = htmlFiles.map((rel) => ({
+  name: rel,
+  dir: path.dirname(path.join(ROOT, rel)),
+  src: fs.readFileSync(path.join(ROOT, rel), 'utf8')
+}));
 const indexHtml = htmlContents.find((h) => h.name === 'index.html').src;
 
-// Yerel <script src="..."> ve <link href="..."> dosyaları mevcut mu?
+// Yerel <script src="...">, <link href="..."> ve <a href="...html"> yolları mevcut mu?
 const assetRegex = /<(?:script|link)\b[^>]*\b(?:src|href)="([^"]+)"/g;
 const checkedAssets = new Set();
 for (const hf of htmlContents) {
@@ -84,8 +93,16 @@ for (const hf of htmlContents) {
     const key = `${hf.name}:${ref}`;
     if (checkedAssets.has(key)) continue;
     checkedAssets.add(key);
-    const target = path.join(ROOT, ref);
+    const target = path.resolve(hf.dir, ref);
     assert(fs.existsSync(target), `Yerel varlık mevcut (${hf.name}): ${ref}`);
+  }
+  const linkRegex = /<a\b[^>]*\bhref="([^"#?]+\.html)(?:[#?][^"]*)?"/g;
+  let linkMatch;
+  while ((linkMatch = linkRegex.exec(hf.src)) !== null) {
+    const ref = linkMatch[1];
+    if (/^https?:\/\//i.test(ref)) continue;
+    const target = path.resolve(hf.dir, ref);
+    assert(fs.existsSync(target), `HTML sayfa bağlantısı mevcut (${hf.name}): ${ref}`);
   }
 }
 
@@ -526,6 +543,9 @@ assert(
   SL.Shell.COURSE_SECTIONS.length === 2 && SL.Shell.COURSE_SECTIONS.flatMap((s) => s.items).length === 9,
   'İçindekiler kataloğu (Stüdyo + Formül Kağıdı + L01–L13 7 Ders Ünitesi) eksiksiz'
 );
+for (const item of SL.Shell.COURSE_SECTIONS.flatMap((s) => s.items)) {
+  assert(fs.existsSync(path.join(ROOT, item.href)), `İçindekiler hedef sayfası mevcut: ${item.href}`);
+}
 const formulasHtml = SL.FormulasPage.renderFormulasHtml();
 assert(
   formulasHtml.includes('formula-sheet-grid') && formulasHtml.includes('katex'),
