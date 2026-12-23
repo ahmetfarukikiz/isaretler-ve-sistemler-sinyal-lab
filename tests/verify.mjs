@@ -534,6 +534,13 @@ const ex10Same = SL.ExamplesLab.EXAMPLES.find((e) => e.id === 10);
 const ex10SameData = ex10Same.getData({ expr: '2*cos(2t) - sin(2t)', shift: 0, rev: 0, scale: 1, op: 'none' }, fakeColors);
 const ex10SameComps = SL.ExamplesLab.buildHelixComponents(ex10SameData.impulses, ex10SameData, fakeColors);
 assert(ex10SameComps.length === 2, 'CustomSolver (2*cos(2t)-sin(2t)): aynı frekanslı cos ve sin bileşenleri ayrı gösteriliyor');
+
+const l11Ex1 = SL.ExamplesLab.EXAMPLES.find((e) => e.id === 101);
+const l11Ex1Data = l11Ex1.getData({ ...l11Ex1.defaults }, fakeColors);
+assert(
+  l11Ex1Data.impulses.every((im) => im.label.includes('√5π')),
+  `L11 Örnek 1 spektrum etiketi π sembolik formunda (${l11Ex1Data.impulses.map((i) => i.label).join(', ')})`
+);
 const l11StudioCount = SL.ExamplesLab.EXAMPLES.filter((e) => e.group === 'l11').length;
 assert(l11StudioCount === 9, `Stüdyo Sekme 4'te tüm 9 Slayt 11 örneği (Ö1–Ö8b) tanımlı (gelen: ${l11StudioCount})`);
 const exErrCount = strictKatexErrors.length - exErrBefore;

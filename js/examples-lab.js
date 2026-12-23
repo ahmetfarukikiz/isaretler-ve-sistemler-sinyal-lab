@@ -1168,12 +1168,25 @@
         const X1 = C.scale(c1, TWO_PI);
         const Xm1 = C.scale(cm1, TWO_PI);
         const mag = Math.hypot(p.A, p.B);
+        const sq = p.A * p.A + p.B * p.B;
+        let magPiStr;
+        if (Math.abs(mag - Math.round(mag * 4) / 4) < 1e-4) {
+          magPiStr = fmtPiFrac(mag);
+        } else if (Math.abs(sq - Math.round(sq)) < 1e-4) {
+          magPiStr = `√${Math.round(sq)}π`;
+        } else if (Math.abs(sq * 4 - Math.round(sq * 4)) < 1e-4) {
+          magPiStr = `√${Math.round(sq * 4)}π/2`;
+        } else {
+          magPiStr = fmtPiFrac(mag);
+        }
+        const ang1 = rad2deg(C.arg(X1));
+        const angStr = (d) => `${d < 0 ? '−' : ''}${fmtNum(Math.abs(d), 1)}°`;
         return {
           tMin: -PI, tMax: PI, yLim: Math.max(2, (p.A + p.B) * 0.9, mag * 1.25),
           wLim: p.w0 + 2, valLim: Math.max(PI * 2, C.abs(X1) * 1.4),
           impulses: [
-            { w: -p.w0, re: Xm1.re, im: Xm1.im, color: c.purple, label: fmtComplexPolarFrac(Xm1) },
-            { w: p.w0, re: X1.re, im: X1.im, color: c.purple, label: fmtComplexPolarFrac(X1) }
+            { w: -p.w0, re: Xm1.re, im: Xm1.im, color: c.purple, label: `${magPiStr}∠${angStr(-ang1)}` },
+            { w: p.w0, re: X1.re, im: X1.im, color: c.purple, label: `${magPiStr}∠${angStr(ang1)}` }
           ],
           customComponents: [
             { key: 'l11_ex1_cos', labelTex: `${texFrac(p.A)}\\cos(${p.w0}t)`, color: c.green, w: p.w0, akRe: p.A / 2, akIm: 0 },
