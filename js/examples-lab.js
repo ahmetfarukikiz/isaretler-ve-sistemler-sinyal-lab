@@ -83,6 +83,58 @@
   function buildHelixComponents(impulses, data, c) {
     // Reserve c.blue for the main total helix z(t) so solid component helices never blend into it
     const palette = [c.red, c.purple, c.pink, c.amber, c.green, '#0891b2'];
+
+    // If an example defines explicit term-level components (e.g. same-frequency cos & sin in L11 Ö1, L10 Ö4/Ö7, CustomSolver)
+    if (Array.isArray(data && data.customComponents) && data.customComponents.length >= 2) {
+      const used = new Set([c.blue]);
+      let pi = 0;
+      return data.customComponents.slice(0, 6).map((item, idx) => {
+        let col = item.color;
+        if (!col || used.has(col)) {
+          while (used.has(palette[pi % palette.length]) && pi < palette.length * 2) pi++;
+          col = palette[pi % palette.length];
+          pi++;
+        }
+        used.add(col);
+        const w = item.w || 0;
+        const akRe = item.akRe || 0;
+        const akIm = item.akIm || 0;
+        if (Math.abs(w) < 1e-6) {
+          return {
+            key: item.key || `cc_dc_${idx}`,
+            labelTex: item.labelTex || `\\text{DC}\\ (${texFrac(akRe)})`,
+            color: col,
+            wallColor: col + 'cc',
+            evalC: () => ({ re: akRe, im: 0 }),
+            evalRe: () => akRe,
+            width: 1.9,
+            dash: [],
+            isComponent: true,
+            projectRe: true
+          };
+        }
+        return {
+          key: item.key || `cc_${idx}`,
+          labelTex: item.labelTex,
+          color: col,
+          wallColor: col + 'cc',
+          evalC: (t) => {
+            const cs = Math.cos(w * t);
+            const sn = Math.sin(w * t);
+            return {
+              re: 2 * (akRe * cs - akIm * sn),
+              im: 2 * (akRe * sn + akIm * cs)
+            };
+          },
+          evalRe: (t) => 2 * (akRe * Math.cos(w * t) - akIm * Math.sin(w * t)),
+          width: 2.0,
+          dash: [],
+          isComponent: true,
+          projectRe: true
+        };
+      });
+    }
+
     const comps = [];
     const usePiHint = Boolean(data.wFormat);
 
@@ -455,10 +507,25 @@
 
         const evalCos = (t) => p.A1 * Math.cos(p.w1 * t + ph1);
         const evalSin = (t) => p.A2 * Math.sin(p.w2 * t + ph2);
+        const a1c = C.fromPolar(p.A1 / 2, ph1);
+        const a2s = C.fromPolar(p.A2 / 2, ph2 - PI / 2);
+        const customComponents = p.w1 === p.w2 ? [
+          {
+            key: 'ex4_cos',
+            labelTex: `${Math.abs(p.A1 - 1) < 1e-3 ? '' : texFrac(p.A1)}\\cos(${p.w1}t${texPhaseTerm(p.phi1)})`,
+            color: c.green, w: p.w1, akRe: a1c.re, akIm: a1c.im
+          },
+          {
+            key: 'ex4_sin',
+            labelTex: `${Math.abs(p.A2 - 1) < 1e-3 ? '' : texFrac(p.A2)}\\sin(${p.w2}t${texPhaseTerm(p.phi2)})`,
+            color: c.red, w: p.w2, akRe: a2s.re, akIm: a2s.im
+          }
+        ] : null;
         return {
           tMin: -PI, tMax: PI, yLim: Math.max(2.3, (p.A1 + p.A2) * 1.2),
           wLim: Math.max(p.w1, p.w2) + 2, valLim: Math.max(PI * 1.45, Math.max(p.A1, p.A2) * PI * 1.4),
           impulses,
+          customComponents,
           evalReal: (t) => evalCos(t) + evalSin(t),
           timeMeta: `EBOB ω₀ = ${w0} rad/sn`,
           specMeta: `k=±${p.w1 / w0} (Re), l=±${p.w2 / w0} (Im)`,
@@ -706,10 +773,24 @@
           { w: 2 * p.w0, re: p.A2 * PI, im: 0, color: c.blue, label: fmtPiFrac(p.A2) }
         ];
         const T0 = TWO_PI / p.w0;
+        const customComponents = [];
+        if (Math.abs(p.dc) > 1e-4) {
+          customComponents.push({ key: 'ex7_dc', labelTex: `\\text{DC}\\ (${texFrac(p.dc)})`, color: c.amber, w: 0, akRe: p.dc, akIm: 0 });
+        }
+        customComponents.push({ key: 'ex7_sin', labelTex: `\\sin(${p.w0}t)`, color: c.red, w: p.w0, akRe: 0, akIm: -0.5 });
+        customComponents.push({
+          key: 'ex7_mcos',
+          labelTex: `-\\cos(${p.w0}t${texPhaseTerm(p.phaseDeg)})`,
+          color: c.purple, w: p.w0, akRe: -0.5 * Math.cos(phi), akIm: -0.5 * Math.sin(phi)
+        });
+        if (Math.abs(p.A2) > 1e-4) {
+          customComponents.push({ key: 'ex7_cos2', labelTex: `${texFrac(p.A2)}\\cos(${2 * p.w0}t)`, color: c.green, w: 2 * p.w0, akRe: p.A2 / 2, akIm: 0 });
+        }
         return {
           tMin: -T0, tMax: T0, yLim: Math.max(4.5, p.dc + p.A2 + 2.3),
           wLim: 3 * p.w0, valLim: Math.max(TWO_PI * 1.35, Math.max(p.A2, 2 * p.dc, 2 * mag1) * PI * 1.3),
           impulses,
+          customComponents,
           evalReal: (t) => p.dc + Math.sin(p.w0 * t) + p.A2 * Math.cos(2 * p.w0 * t) - Math.cos(p.w0 * t + phi),
           timeMeta: `ω₀ = ${p.w0} rad/sn`,
           specMeta: `a₁ = ${fmtComplexPolarFrac(a1)}`,
@@ -999,10 +1080,36 @@
             label: lbl
           };
         });
+        // Build explicit term-level components when 2+ terms share the same positive frequency
+        let customComponents = null;
+        if (Array.isArray(res.termComponents) && res.termComponents.length >= 2) {
+          const dcSum = res.termComponents
+            .filter((tc) => Math.abs(tc.w) < 1e-6)
+            .reduce((s, tc) => s + tc.ak.re, 0);
+          const posTerms = res.termComponents.filter((tc) => tc.w > 1e-6 && C.abs(tc.ak) > 1e-5);
+          const uniquePosCount = res.coeffsSummary.filter((cs) => cs.w > 1e-6).length;
+          if (posTerms.length > uniquePosCount && posTerms.length >= 2) {
+            customComponents = [];
+            if (Math.abs(dcSum) > 1e-5) {
+              customComponents.push({ key: 'cust_dc', labelTex: `\\text{DC}\\ (${texFrac(dcSum)})`, color: c.amber, w: 0, akRe: dcSum, akIm: 0 });
+            }
+            posTerms.forEach((tc, idx) => {
+              customComponents.push({
+                key: `cust_t_${idx}`,
+                labelTex: tc.labelTex,
+                color: c[tc.colorKey] || c.red,
+                w: tc.w,
+                akRe: tc.ak.re,
+                akIm: tc.ak.im
+              });
+            });
+          }
+        }
         return {
           tMin: res.tMin, tMax: res.tMax, yLim: res.yLim, wLim: res.wLim, valLim: res.valLim,
           wFormat: res.isPiUnit ? (v) => SL.CustomSolver.fmtOmega(v, true) : null,
           impulses,
+          customComponents,
           evalReal: res.evalReal,
           timeMeta: res.timeMeta,
           specMeta: res.specMeta,
@@ -1033,7 +1140,10 @@
         mode: 'multi', exId: 101,
         title: `L11 Ö1: ${fmtFrac(p.A)}cos(${p.w0}t) − ${fmtFrac(p.B)}sin(${p.w0}t)`,
         dc: 0, tSpan: TWO_PI / p.w0, hasN: false,
-        terms: [{ label: `k=±1 (ω=${p.w0})`, w: p.w0, ak: C.make(p.A / 2, p.B / 2), colorKey: 'purple' }]
+        terms: [
+          { label: `${fmtFrac(p.A)}cos(${p.w0}t)`, w: p.w0, ak: C.make(p.A / 2, 0), colorKey: 'green' },
+          { label: `−${fmtFrac(p.B)}sin(${p.w0}t)`, w: p.w0, ak: C.make(0, p.B / 2), colorKey: 'red' }
+        ]
       }),
       titleTex: (p) => `x(t) = ${texFrac(p.A)}\\cos(${p.w0}t) - ${texFrac(p.B)}\\sin(${p.w0}t)`,
       steps: (p) => {
@@ -1059,11 +1169,15 @@
         const Xm1 = C.scale(cm1, TWO_PI);
         const mag = Math.hypot(p.A, p.B);
         return {
-          tMin: -PI, tMax: PI, yLim: Math.max(2, mag * 1.25),
+          tMin: -PI, tMax: PI, yLim: Math.max(2, (p.A + p.B) * 0.9, mag * 1.25),
           wLim: p.w0 + 2, valLim: Math.max(PI * 2, C.abs(X1) * 1.4),
           impulses: [
             { w: -p.w0, re: Xm1.re, im: Xm1.im, color: c.purple, label: fmtComplexPolarFrac(Xm1) },
             { w: p.w0, re: X1.re, im: X1.im, color: c.purple, label: fmtComplexPolarFrac(X1) }
+          ],
+          customComponents: [
+            { key: 'l11_ex1_cos', labelTex: `${texFrac(p.A)}\\cos(${p.w0}t)`, color: c.green, w: p.w0, akRe: p.A / 2, akIm: 0 },
+            { key: 'l11_ex1_sin', labelTex: `-${texFrac(p.B)}\\sin(${p.w0}t)`, color: c.red, w: p.w0, akRe: 0, akIm: p.B / 2 }
           ],
           evalReal: (t) => p.A * Math.cos(p.w0 * t) - p.B * Math.sin(p.w0 * t),
           timeMeta: `ω₀ = ${p.w0} rad/sn, |c₁| = ${fmtFrac(C.abs(c1))}`,

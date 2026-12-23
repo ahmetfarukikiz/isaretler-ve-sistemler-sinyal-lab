@@ -505,8 +505,8 @@ for (const ex of SL.ExamplesLab.EXAMPLES) {
     }
   }
 }
-// Bileşen sarmallarının toplamı analitik sarmala eşit mi? (L10 Ö4–7 + L11 Ö8b)
-for (const exId of [4, 5, 6, 7, 109]) {
+// Bileşen sarmallarının toplamı analitik sarmala eşit mi? (L10 Ö4–7 + L11 Ö1, Ö8b)
+for (const exId of [4, 5, 6, 7, 101, 109]) {
   const ex = SL.ExamplesLab.EXAMPLES.find((e) => e.id === exId);
   const data = ex.getData({ ...ex.defaults }, fakeColors);
   const comps = SL.ExamplesLab.buildHelixComponents(data.impulses, data, fakeColors);
@@ -522,8 +522,18 @@ for (const exId of [4, 5, 6, 7, 109]) {
     }
     maxDiff = Math.max(maxDiff, Math.hypot(zTot.re - sRe, zTot.im - sIm));
   }
-  assert(maxDiff < 1e-9, `Örnek ${exId}: ${comps.length} bileşen sarmalının toplamı z(t) ile birebir örtüşüyor`);
+  assert(comps.length >= 2 && maxDiff < 1e-9, `Örnek ${exId}: ${comps.length} bileşen sarmalının toplamı z(t) ile birebir örtüşüyor`);
 }
+// Aynı frekanslı özel durumlar: L10 Ö4 (w1=w2), L10 Ö7 (4 terim) ve CustomSolver ('2*cos(2t)-sin(2t)')
+const ex4Same = SL.ExamplesLab.EXAMPLES.find((e) => e.id === 4);
+const ex4SameData = ex4Same.getData({ ...ex4Same.defaults, w1: 4, w2: 4 }, fakeColors);
+const ex4SameComps = SL.ExamplesLab.buildHelixComponents(ex4SameData.impulses, ex4SameData, fakeColors);
+assert(ex4SameComps.length === 2, 'L10 Örnek 4 (w1=w2): cos ve sin bileşen sarmalları ayrı ayrı korunuyor');
+
+const ex10Same = SL.ExamplesLab.EXAMPLES.find((e) => e.id === 10);
+const ex10SameData = ex10Same.getData({ expr: '2*cos(2t) - sin(2t)', shift: 0, rev: 0, scale: 1, op: 'none' }, fakeColors);
+const ex10SameComps = SL.ExamplesLab.buildHelixComponents(ex10SameData.impulses, ex10SameData, fakeColors);
+assert(ex10SameComps.length === 2, 'CustomSolver (2*cos(2t)-sin(2t)): aynı frekanslı cos ve sin bileşenleri ayrı gösteriliyor');
 const l11StudioCount = SL.ExamplesLab.EXAMPLES.filter((e) => e.group === 'l11').length;
 assert(l11StudioCount === 9, `Stüdyo Sekme 4'te tüm 9 Slayt 11 örneği (Ö1–Ö8b) tanımlı (gelen: ${l11StudioCount})`);
 const exErrCount = strictKatexErrors.length - exErrBefore;

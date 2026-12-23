@@ -356,7 +356,8 @@
     }
 
     const eulerLines = [];
-    const palette = ['blue', 'red', 'green', 'purple', 'pink', 'amber'];
+    const termEntries = []; // Individual term contributions for 2D/3D component waves (even when sharing same ω)
+    const palette = ['red', 'green', 'purple', 'pink', 'amber'];
     let colorIdx = 0;
     const positiveFreqs = [];
     let anyPiFreq = false;
@@ -365,6 +366,7 @@
     for (const term of parsedTerms) {
       if (term.kind === 'dc') {
         addFreq(0, C.make(term.val, 0), `DC(${fmtFrac(term.val)})`, 'amber');
+        termEntries.push({ w: 0, ak: C.make(term.val, 0), labelTex: `\\text{DC}\\ (${texFrac(term.val)})`, colorKey: 'amber' });
         eulerLines.push(`\\text{DC}:\\quad ${texFrac(term.val)} \\;\\longrightarrow\\; a_0 \\mathrel{+}= ${texFrac(term.val)}`);
         continue;
       }
@@ -389,6 +391,7 @@
         const aM = C.conj(aP);
         addFreq(omega, aP, term.raw, col);
         addFreq(-omega, aM, term.raw, col);
+        termEntries.push({ w: omega, ak: aP, labelTex: rawTex, colorKey: col });
         eulerLines.push(
           `${rawTex} = \\left(${texComplexFrac(aP)}\\right)e^{+j${wTex}\\,t} + \\left(${texComplexFrac(aM)}\\right)e^{-j${wTex}\\,t}`
         );
@@ -397,6 +400,7 @@
         const aM = C.conj(aP);
         addFreq(omega, aP, term.raw, col);
         addFreq(-omega, aM, term.raw, col);
+        termEntries.push({ w: omega, ak: aP, labelTex: rawTex, colorKey: col });
         eulerLines.push(
           `${rawTex} = \\left(${texComplexFrac(aP)}\\right)e^{+j${wTex}\\,t} + \\left(${texComplexFrac(aM)}\\right)e^{-j${wTex}\\,t}`
         );
@@ -407,6 +411,8 @@
         addFreq(0, C.make(dcPart, 0), term.raw, 'amber');
         addFreq(2 * omega, aP, term.raw, col);
         addFreq(-2 * omega, aM, term.raw, col);
+        termEntries.push({ w: 0, ak: C.make(dcPart, 0), labelTex: `\\text{DC}\\ (${texFrac(dcPart)})`, colorKey: 'amber' });
+        termEntries.push({ w: 2 * omega, ak: aP, labelTex: `${texFrac(-amp / 2)}\\cos(${w2Tex}t)`, colorKey: col });
         eulerLines.push(
           `${rawTex} = ${texFrac(dcPart)} + \\left(${texComplexFrac(aP)}\\right)e^{+j${w2Tex}\\,t} + \\left(${texComplexFrac(aM)}\\right)e^{-j${w2Tex}\\,t}`
         );
@@ -417,6 +423,8 @@
         addFreq(0, C.make(dcPart, 0), term.raw, 'amber');
         addFreq(2 * omega, aP, term.raw, col);
         addFreq(-2 * omega, aM, term.raw, col);
+        termEntries.push({ w: 0, ak: C.make(dcPart, 0), labelTex: `\\text{DC}\\ (${texFrac(dcPart)})`, colorKey: 'amber' });
+        termEntries.push({ w: 2 * omega, ak: aP, labelTex: `${texFrac(amp / 2)}\\cos(${w2Tex}t)`, colorKey: col });
         eulerLines.push(
           `${rawTex} = ${texFrac(dcPart)} + \\left(${texComplexFrac(aP)}\\right)e^{+j${w2Tex}\\,t} + \\left(${texComplexFrac(aM)}\\right)e^{-j${w2Tex}\\,t}`
         );
@@ -438,9 +446,14 @@
     const l11RuleParts = [];
     let droppedDcOnInt = false;
 
+    let activeTerms = termEntries.filter((e) => C.abs(e.ak) > 1e-6);
     if (hasL11) {
       if (Math.abs(l11Shift) > 1e-6) {
         activeEntries = activeEntries.map((e) => ({
+          ...e,
+          ak: C.mul(e.ak, C.fromPolar(1, -e.w * l11Shift))
+        }));
+        activeTerms = activeTerms.map((e) => ({
           ...e,
           ak: C.mul(e.ak, C.fromPolar(1, -e.w * l11Shift))
         }));
@@ -448,20 +461,29 @@
       }
       if (l11Rev) {
         activeEntries = activeEntries.map((e) => ({ ...e, w: -e.w }));
+        // For positive-frequency analytic term components, x(-t) maps a_k -> conj(a_k) at +w!
+        activeTerms = activeTerms.map((e) => ({ ...e, ak: Math.abs(e.w) > 1e-6 ? C.conj(e.ak) : e.ak }));
         l11RuleParts.push('\\text{Ters Çevirme } x(-t):\\; b_k = a_{-k}');
       }
       if (Math.abs(l11Scale - 1) > 1e-6) {
         activeEntries = activeEntries.map((e) => ({ ...e, w: e.w * l11Scale }));
+        activeTerms = activeTerms.map((e) => ({ ...e, w: e.w * l11Scale }));
         l11RuleParts.push(`\\text{Ölçekleme } x(${texFrac(l11Scale, 8, 2)}t):\\; b_k = a_k,\\; \\omega_{0,\\text{yeni}} = ${texFrac(l11Scale, 8, 2)}\\omega_0`);
       }
       if (l11Op === 'diff') {
         activeEntries = activeEntries
           .map((e) => ({ ...e, ak: C.mul(C.make(0, e.w), e.ak) }))
           .filter((e) => C.abs(e.ak) > 1e-6);
+        activeTerms = activeTerms
+          .map((e) => ({ ...e, ak: C.mul(C.make(0, e.w), e.ak) }))
+          .filter((e) => C.abs(e.ak) > 1e-6);
         l11RuleParts.push('\\text{Türev } \\tfrac{dx}{dt}:\\; b_k = j k \\omega_0 a_k \\;(b_0 = 0)');
       } else if (l11Op === 'int') {
         if (activeEntries.some((e) => Math.abs(e.w) < 1e-6)) droppedDcOnInt = true;
         activeEntries = activeEntries
+          .filter((e) => Math.abs(e.w) > 1e-6)
+          .map((e) => ({ ...e, ak: C.make(e.ak.im / e.w, -e.ak.re / e.w) }));
+        activeTerms = activeTerms
           .filter((e) => Math.abs(e.w) > 1e-6)
           .map((e) => ({ ...e, ak: C.make(e.ak.im / e.w, -e.ak.re / e.w) }));
         l11RuleParts.push('\\text{İntegral } \\int x(t)\\,dt:\\; b_k = \\frac{a_k}{j k \\omega_0} \\;(k \\neq 0)');
@@ -624,6 +646,7 @@
       isPeriodic,
       hasL11,
       coeffsSummary,
+      termComponents: activeTerms,
       steps,
       evalReal,
       tMin: -tSpan,
