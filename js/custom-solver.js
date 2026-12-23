@@ -138,14 +138,93 @@
     return { isConstant: false, omega, omegaHasPi, phaseRad };
   }
 
+  function makeTrigSubterm(fn, amp, omega, omegaHasPi, phaseRad, raw) {
+    if (Math.abs(amp) < 1e-12) return null;
+    if (Math.abs(omega) < 1e-9) {
+      const v = fn === 'cos' ? Math.cos(phaseRad) : Math.sin(phaseRad);
+      const val = amp * v;
+      return Math.abs(val) < 1e-9 ? null : { kind: 'dc', val, raw };
+    }
+    let w = omega;
+    let ph = phaseRad;
+    let a = amp;
+    if (w < 0) {
+      w = -w;
+      ph = -ph;
+      if (fn === 'sin') a = -a;
+    }
+    return { kind: 'trig', fn, pow: 1, amp: a, omega: w, omegaHasPi, phaseRad: ph, raw };
+  }
+
   function parseSingleTerm(rawTerm) {
     const norm = rawTerm.replace(/²/g, '^2');
-    // Match optional coef, optional '*', (cos|sin), optional '^2', '(...)'
+
+    // 1) Check product of two sinusoids: A * fn1(arg1) * fn2(arg2)
+    const pm = norm.match(/^([+-]?[^a-zA-Z()]*)?\*?(cos|sin)\(([^()]+)\)\*?(cos|sin)\(([^()]+)\)$/i);
+    if (pm) {
+      let coefRaw = (pm[1] || '').trim();
+      if (coefRaw.endsWith('*')) coefRaw = coefRaw.slice(0, -1);
+      let amp = 1;
+      if (coefRaw === '' || coefRaw === '+') amp = 1;
+      else if (coefRaw === '-') amp = -1;
+      else {
+        const sc = parseScalar(coefRaw, true);
+        if (!sc) return { error: `"${rawTerm}" çarpım katsayısı geçersiz.` };
+        amp = sc.val;
+      }
+      const fn1 = pm[2].toLowerCase();
+      const arg1 = parseTrigArg(pm[3]);
+      const fn2 = pm[4].toLowerCase();
+      const arg2 = parseTrigArg(pm[5]);
+      if (!arg1 || !arg2) {
+        return { error: `"${rawTerm}" çarpımındaki trigonometrik argüman geçersiz.` };
+      }
+      const w1 = arg1.isConstant ? 0 : arg1.omega;
+      const p1 = arg1.phaseRad;
+      const w2 = arg2.isConstant ? 0 : arg2.omega;
+      const p2 = arg2.phaseRad;
+      const hasPi1 = Boolean(!arg1.isConstant && arg1.omegaHasPi);
+      const hasPi2 = Boolean(!arg2.isConstant && arg2.omegaHasPi);
+      const mixedPi = !arg1.isConstant && !arg2.isConstant && hasPi1 !== hasPi2;
+      const outHasPi = !mixedPi && (hasPi1 || hasPi2);
+
+      const wSum = w1 + w2, pSum = p1 + p2;
+      const wDiff = w1 - w2, pDiff = p1 - p2;
+      const subs = [];
+      let prodIdentityTex = '';
+      if (fn1 === 'cos' && fn2 === 'cos') {
+        subs.push(makeTrigSubterm('cos', amp * 0.5, wSum, outHasPi, pSum, rawTerm));
+        subs.push(makeTrigSubterm('cos', amp * 0.5, wDiff, outHasPi, pDiff, rawTerm));
+        prodIdentityTex = '\\cos A\\cos B = \\tfrac{1}{2}[\\cos(A+B)+\\cos(A-B)]';
+      } else if (fn1 === 'sin' && fn2 === 'sin') {
+        subs.push(makeTrigSubterm('cos', amp * 0.5, wDiff, outHasPi, pDiff, rawTerm));
+        subs.push(makeTrigSubterm('cos', -amp * 0.5, wSum, outHasPi, pSum, rawTerm));
+        prodIdentityTex = '\\sin A\\sin B = \\tfrac{1}{2}[\\cos(A-B)-\\cos(A+B)]';
+      } else if (fn1 === 'sin' && fn2 === 'cos') {
+        subs.push(makeTrigSubterm('sin', amp * 0.5, wSum, outHasPi, pSum, rawTerm));
+        subs.push(makeTrigSubterm('sin', amp * 0.5, wDiff, outHasPi, pDiff, rawTerm));
+        prodIdentityTex = '\\sin A\\cos B = \\tfrac{1}{2}[\\sin(A+B)+\\sin(A-B)]';
+      } else {
+        // cos(A)*sin(B) = 1/2[sin(A+B) - sin(A-B)]
+        subs.push(makeTrigSubterm('sin', amp * 0.5, wSum, outHasPi, pSum, rawTerm));
+        subs.push(makeTrigSubterm('sin', -amp * 0.5, wDiff, outHasPi, pDiff, rawTerm));
+        prodIdentityTex = '\\cos A\\sin B = \\tfrac{1}{2}[\\sin(A+B)-\\sin(A-B)]';
+      }
+      return {
+        kind: 'product',
+        raw: rawTerm,
+        mixedPi,
+        identityTex: prodIdentityTex,
+        subterms: subs.filter(Boolean)
+      };
+    }
+
+    // 2) Match single trig term: optional coef, optional '*', (cos|sin), optional '^2', '(...)'
     const m = norm.match(/^([+-]?[^a-zA-Z()]*)?\*?(cos|sin)(\^2)?\((.+)\)$/i);
     if (!m) {
       // Try pure constant DC term
       const sc = parseScalar(norm, true);
-      if (!sc) return { error: `"${rawTerm}" terimi anlaşılamadı. Örn: 2*cos(4t), -sin(6t + pi/4), sin^2(2t) veya sabit sayı yazın.` };
+      if (!sc) return { error: `"${rawTerm}" terimi anlaşılamadı. Örn: 2*cos(4t), cos(2t)*sin(2t), -sin(6t + pi/4), sin^2(2t) veya sabit sayı yazın.` };
       return { kind: 'dc', val: sc.val, raw: rawTerm };
     }
 
@@ -229,18 +308,36 @@
       (eqTex ? texBlock(eqTex) : '');
   }
 
-  function solveExpression(rawInput) {
+  function solveExpression(rawInput, l11Opts = null) {
     const clean = (rawInput || '').trim();
-    if (!clean) return { error: 'Lütfen bir sinüsoidal işaret girin (ör. 3*cos(4t) - sin(6t + pi/4) + 1).' };
+    if (!clean) return { error: 'Lütfen bir sinüsoidal işaret girin (ör. 3*cos(4t) - sin(6t + pi/4) + 1 veya cos(2t)*sin(2t)).' };
 
     const rawTerms = splitTopLevelTerms(clean);
     if (!rawTerms) return { error: 'Parantez eşleşmesi hatalı. Açılan her "(" için ")" kapatılmalıdır.' };
 
     const parsedTerms = [];
+    const productNotes = [];
+    let hasMixedPiProduct = false;
     for (const rt of rawTerms) {
       const pt = parseSingleTerm(rt);
       if (pt.error) return { error: pt.error };
-      parsedTerms.push(pt);
+      if (pt.kind === 'product') {
+        if (pt.mixedPi) hasMixedPiProduct = true;
+        const rawTex = pt.raw
+          .replace(/pi/gi, '\\pi ')
+          .replace(/\*/g, '\\cdot ')
+          .replace(/\b(cos|sin)\b/gi, (_, fnName) => `\\${fnName.toLowerCase()}`);
+        const expParts = pt.subterms.map((st) => {
+          if (st.kind === 'dc') return texFrac(st.val);
+          const aStr = Math.abs(Math.abs(st.amp) - 1) < 1e-6 ? (st.amp < 0 ? '-' : '') : texFrac(st.amp);
+          const phStr = Math.abs(st.phaseRad) < 1e-4 ? '' : (st.phaseRad > 0 ? `+${texFrac(st.phaseRad / PI)}\\pi` : `-${texFrac(-st.phaseRad / PI)}\\pi`);
+          return `${aStr}\\${st.fn}\\!\\left(${texOmega(st.omega, st.omegaHasPi)}t${phStr}\\right)`;
+        });
+        productNotes.push(`${rawTex} = ${expParts.length ? expParts.join(' + ').replace(/\+ -/g, '- ') : '0'} \\quad\\big(${pt.identityTex}\\big)`);
+        for (const st of pt.subterms) parsedTerms.push(st);
+      } else {
+        parsedTerms.push(pt);
+      }
     }
 
     // Collect complex contributions at exact angular frequencies w
@@ -263,7 +360,7 @@
     let colorIdx = 0;
     const positiveFreqs = [];
     let anyPiFreq = false;
-    let anyPlainFreq = false;
+    let anyPlainFreq = hasMixedPiProduct;
 
     for (const term of parsedTerms) {
       if (term.kind === 'dc') {
@@ -327,9 +424,50 @@
     }
 
     // Filter out cancelled frequencies (where sum became ~0)
-    const activeEntries = freqMap
+    let activeEntries = freqMap
       .filter((e) => C.abs(e.ak) > 1e-5)
       .sort((a, b) => a.w - b.w);
+
+    // Optional L11 live property transformations (shift, reverse, scale, diff, int)
+    const l11 = l11Opts || {};
+    const l11Shift = Number.isFinite(l11.shift) ? l11.shift : 0;
+    const l11Rev = Boolean(l11.rev);
+    const l11Scale = Number.isFinite(l11.scale) && l11.scale > 0.05 ? l11.scale : 1;
+    const l11Op = l11.op === 'diff' || l11.op === 'int' ? l11.op : 'none';
+    const hasL11 = Math.abs(l11Shift) > 1e-6 || l11Rev || Math.abs(l11Scale - 1) > 1e-6 || l11Op !== 'none';
+    const l11RuleParts = [];
+    let droppedDcOnInt = false;
+
+    if (hasL11) {
+      if (Math.abs(l11Shift) > 1e-6) {
+        activeEntries = activeEntries.map((e) => ({
+          ...e,
+          ak: C.mul(e.ak, C.fromPolar(1, -e.w * l11Shift))
+        }));
+        l11RuleParts.push(`\\text{Öteleme } (t_0=${texFrac(l11Shift, 12, 2)}):\\; b_k = e^{-jk\\omega_0(${texFrac(l11Shift, 12, 2)})}a_k`);
+      }
+      if (l11Rev) {
+        activeEntries = activeEntries.map((e) => ({ ...e, w: -e.w }));
+        l11RuleParts.push('\\text{Ters Çevirme } x(-t):\\; b_k = a_{-k}');
+      }
+      if (Math.abs(l11Scale - 1) > 1e-6) {
+        activeEntries = activeEntries.map((e) => ({ ...e, w: e.w * l11Scale }));
+        l11RuleParts.push(`\\text{Ölçekleme } x(${texFrac(l11Scale, 8, 2)}t):\\; b_k = a_k,\\; \\omega_{0,\\text{yeni}} = ${texFrac(l11Scale, 8, 2)}\\omega_0`);
+      }
+      if (l11Op === 'diff') {
+        activeEntries = activeEntries
+          .map((e) => ({ ...e, ak: C.mul(C.make(0, e.w), e.ak) }))
+          .filter((e) => C.abs(e.ak) > 1e-6);
+        l11RuleParts.push('\\text{Türev } \\tfrac{dx}{dt}:\\; b_k = j k \\omega_0 a_k \\;(b_0 = 0)');
+      } else if (l11Op === 'int') {
+        if (activeEntries.some((e) => Math.abs(e.w) < 1e-6)) droppedDcOnInt = true;
+        activeEntries = activeEntries
+          .filter((e) => Math.abs(e.w) > 1e-6)
+          .map((e) => ({ ...e, ak: C.make(e.ak.im / e.w, -e.ak.re / e.w) }));
+        l11RuleParts.push('\\text{İntegral } \\int x(t)\\,dt:\\; b_k = \\frac{a_k}{j k \\omega_0} \\;(k \\neq 0)');
+      }
+      activeEntries.sort((a, b) => a.w - b.w);
+    }
 
     // Determine fundamental frequency w0 via rational GCD
     const isPiUnit = anyPiFreq && !anyPlainFreq;
@@ -346,7 +484,9 @@
 
     if (uniquePosW.length === 0) {
       w0 = 0;
-      periodicNote = 'İşaret yalnızca sabit (DC) bileşenden oluşur.';
+      periodicNote = activeEntries.length === 0
+        ? 'Uygulanan işlem (ör. sabit işaretin türevi) sonucunda tüm katsayılar sıfırlandı: y(t) = 0.'
+        : 'İşaret yalnızca sabit (DC) bileşenden oluşur.';
     } else if (anyPiFreq && anyPlainFreq) {
       isPeriodic = false;
       w0 = Math.min(...uniquePosW);
@@ -379,13 +519,21 @@
 
     // Build clean textbook KaTeX steps
     const steps = [];
+    if (productNotes.length > 0) {
+      steps.push(stepItem(
+        'Çarpım–Toplam Açılımı (L11 Örnek 6 / L12 Örnek 18–19)',
+        'Sinüzoid çarpımları trigonometrik çarpım–toplam özdeşlikleriyle (frekansta konvolüsyonla özdeş) ayrıştırılır:',
+        `\\begin{aligned} ${productNotes.join(' \\\\[6pt] ')} \\end{aligned}`
+      ));
+    }
+
     if (uniquePosW.length > 0 && isPeriodic) {
       const wListTex = uniquePosW.map((w) => texOmega(w, isPiUnit)).join(',\\;');
       const T0 = TWO_PI / w0;
       const T0Tex = isPiUnit ? texFrac(T0) : texPiFrac(2 / w0);
       steps.push(stepItem(
         'Temel Frekans (EBOB) ve Periyot',
-        `İfade ${parsedTerms.length} terime ayrıldı; pozitif frekansların en büyük ortak böleni temel frekansı verir:`,
+        `İfade ${parsedTerms.length} bileşene ayrıldı; pozitif frekansların en büyük ortak böleni temel frekansı verir:`,
         `\\omega_0 = \\operatorname{EBOB}\\!\\left(${wListTex}\\right) = ${texOmega(w0, isPiUnit)}\\ \\text{rad/sn}, \\qquad T_0 = \\frac{2\\pi}{\\omega_0} = ${T0Tex}\\ \\text{sn}`
       ));
     } else {
@@ -395,18 +543,28 @@
     steps.push(stepItem(
       'Terim Terim Euler Açılımı',
       'Her sinüsoidal ve kareli terim karmaşık üstel bileşenlerine ayrılır:',
-      `\\begin{aligned} ${eulerLines.join(' \\\\[6pt] ')} \\end{aligned}`
+      eulerLines.length ? `\\begin{aligned} ${eulerLines.join(' \\\\[6pt] ')} \\end{aligned}` : 'x(t) = 0'
     ));
 
+    if (hasL11) {
+      steps.push(stepItem(
+        'Uygulanan L11 Özellik Dönüşümü',
+        (droppedDcOnInt ? 'Not: Periyodik integral için DC bileşen (a₀) sıfır alınmıştır. ' : '') +
+          'Temel işaretin katsayılarına aşağıdaki L11 özellikleri sırayla uygulandı:',
+        `\\begin{aligned} ${l11RuleParts.join(' \\\\[5pt] ')} \\end{aligned}`
+      ));
+    }
+
+    const coefSym = hasL11 ? 'b' : 'a';
     const akTexLines = coeffsSummary.map((cs) => {
-      const kLbl = cs.k !== null ? `a_{${cs.k}}` : `a(\\omega=${texOmega(cs.w, isPiUnit)})`;
+      const kLbl = cs.k !== null ? `${coefSym}_{${cs.k}}` : `${coefSym}(\\omega=${texOmega(cs.w, isPiUnit)})`;
       const comb = cs.sources.length > 1 ? '\\quad\\text{(birleştirildi)}' : '';
       return `${kLbl} &= ${texComplexFrac(cs.ak)} = ${texComplexPolar(cs.ak)} ${comb}`;
     });
     steps.push(stepItem(
-      'Fourier Seri Katsayıları',
+      hasL11 ? 'Dönüştürülmüş Fourier Seri Katsayıları' : 'Fourier Seri Katsayıları',
       'Aynı frekanstaki üstel terimler toplanarak dikdörtgen ve kutupsal katsayılar elde edilir:',
-      akTexLines.length ? `\\begin{aligned} ${akTexLines.join(' \\\\[6pt] ')} \\end{aligned}` : 'a_k = 0'
+      akTexLines.length ? `\\begin{aligned} ${akTexLines.join(' \\\\[6pt] ')} \\end{aligned}` : `${coefSym}_k = 0`
     ));
 
     const specTexLines = coeffsSummary.map((cs) => {
@@ -420,7 +578,7 @@
     });
     steps.push(stepItem(
       'Frekans Spektrumu',
-      `Her harmonik ${texInline('2\\pi a_k')} ağırlığıyla ${texInline('\\omega = k\\omega_0')} noktasına yerleşir:`,
+      `Her harmonik ${texInline(`2\\pi ${coefSym}_k`)} ağırlığıyla ${texInline('\\omega = k\\omega_0')} noktasına yerleşir:`,
       specTexLines.length ? `X(\\omega) = ${specTexLines.join(' + ')}` : 'X(\\omega) = 0'
     ));
 
@@ -452,7 +610,7 @@
     const phasorCfg = {
       mode: 'multi',
       exId: 0,
-      title: `Özel İşaret: ${clean}`,
+      title: hasL11 ? `Özel İşaret (L11): ${clean}` : `Özel İşaret: ${clean}`,
       dc: dcEntry ? dcEntry.ak.re : 0,
       tSpan: w0 > 1e-5 ? Math.min(TWO_PI, Math.max(1.5, TWO_PI / w0)) : TWO_PI,
       hasN: false,
@@ -464,6 +622,7 @@
       w0,
       isPiUnit,
       isPeriodic,
+      hasL11,
       coeffsSummary,
       steps,
       evalReal,
@@ -475,7 +634,7 @@
       phasorCfg,
       timeMeta: w0 > 1e-5 && isPeriodic
         ? `ω₀ = ${fmtOmega(w0, isPiUnit)} rad/sn, T₀ = ${fmtNum(TWO_PI / w0, 2)} sn`
-        : (w0 === 0 ? 'Saf DC İşaret' : 'Periyodik olmayan bileşim'),
+        : (activeEntries.length === 0 ? 'Sıfır İşaret' : (w0 === 0 ? 'Saf DC İşaret' : 'Periyodik olmayan bileşim')),
       specMeta: `${coeffsSummary.length} aktif spektrum bileşeni`
     };
   }
