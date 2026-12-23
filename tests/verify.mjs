@@ -538,8 +538,25 @@ assert(ex10SameComps.length === 2, 'CustomSolver (2*cos(2t)-sin(2t)): aynı frek
 const l11Ex1 = SL.ExamplesLab.EXAMPLES.find((e) => e.id === 101);
 const l11Ex1Data = l11Ex1.getData({ ...l11Ex1.defaults }, fakeColors);
 assert(
-  l11Ex1Data.impulses.every((im) => im.label.includes('√5π')),
-  `L11 Örnek 1 spektrum etiketi π sembolik formunda (${l11Ex1Data.impulses.map((i) => i.label).join(', ')})`
+  l11Ex1Data.impulses.every((im) => im.label.includes('π') && !im.label.includes('7.02')),
+  `L11 Örnek 1 spektrum etiketi merkezi fmtSpectrumPiLabel ile π koruyor (${l11Ex1Data.impulses.map((i) => i.label).join(', ')})`
+);
+
+// Kalıcı genel koruma: Tüm L10, L11 ve Özel Çözücü örneklerindeki her dolu spektrum etiketi π içermelidir
+const nonPiLabels = [];
+for (const ex of SL.ExamplesLab.EXAMPLES) {
+  const data = ex.getData({ ...ex.defaults }, fakeColors);
+  for (const imp of data.impulses) {
+    if (imp.label && !imp.label.includes('π')) {
+      nonPiLabels.push(`Örnek ${ex.id}: "${imp.label}"`);
+    }
+  }
+}
+assert(
+  nonPiLabels.length === 0,
+  nonPiLabels.length === 0
+    ? 'Tüm L10/L11/Özel Çözücü spektrum etiketleri π değerini açmadan sembolik koruyor'
+    : `π içermeyen spektrum etiketleri: ${nonPiLabels.join(', ')}`
 );
 const l11StudioCount = SL.ExamplesLab.EXAMPLES.filter((e) => e.group === 'l11').length;
 assert(l11StudioCount === 9, `Stüdyo Sekme 4'te tüm 9 Slayt 11 örneği (Ö1–Ö8b) tanımlı (gelen: ${l11StudioCount})`);

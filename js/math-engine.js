@@ -164,6 +164,22 @@
     return `${fmtFrac(m, 24, 4)}∠${fmtNum(d, 1)}°`;
   }
 
+  // Always formats spectrum impulse weight X(w) = 2π·a_k with symbolic π (never expands π to 3.14159)
+  function fmtSpectrumPiLabel(z) {
+    const m = C.abs(z);
+    if (m < 1e-4) return '0';
+    if (Math.abs(z.im) < 1e-3) return fmtPiFrac(z.re / PI);
+    if (Math.abs(z.re) < 1e-3) {
+      // z = -j*|z| => +(|z|/π)π/j ; z = +j*|z| => -(|z|/π)π/j
+      const pStr = fmtPiFrac(Math.abs(z.im) / PI);
+      const sign = z.im < 0 ? '' : '−';
+      return pStr.includes('/') ? `${sign}${pStr.replace('/', '/(')}j)` : `${sign}${pStr}/j`;
+    }
+    const d = rad2deg(C.arg(z));
+    const angStr = `${d < 0 ? '−' : ''}${fmtNum(Math.abs(d), 1)}°`;
+    return `${fmtPiFrac(m / PI)}∠${angStr}`;
+  }
+
   // ---------- LaTeX / KaTeX Helpers ----------
   function tex(expr, displayMode = false) {
     if (typeof window !== 'undefined' && window.katex && window.katex.renderToString) {
@@ -682,7 +698,7 @@
   SL.Math = {
     PI, TWO_PI, C,
     deg2rad, rad2deg, wrapDeg, wrapRad,
-    formatPiAngle, fmtNum, fmtFrac, fmtPiFrac, fmtComplexFrac, fmtComplexPolarFrac,
+    formatPiAngle, fmtNum, fmtFrac, fmtPiFrac, fmtComplexFrac, fmtComplexPolarFrac, fmtSpectrumPiLabel,
     fmtComplexRect, fmtComplexPolar,
     tex, texInline, texBlock, renderStaticMath,
     texFrac, texPiFrac, texAnglePi, texComplexFrac, texComplexPolar,

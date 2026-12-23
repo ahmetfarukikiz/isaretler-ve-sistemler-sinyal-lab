@@ -6,7 +6,7 @@
   const SL = (window.SinyalLab = window.SinyalLab || {});
   const {
     PI, TWO_PI, C, deg2rad, rad2deg, formatPiAngle, fmtNum,
-    fmtFrac, fmtPiFrac, fmtComplexPolarFrac,
+    fmtFrac, fmtPiFrac, fmtComplexPolarFrac, fmtSpectrumPiLabel,
     texInline, texBlock, texFrac, texPiFrac, texAnglePi, texComplexFrac, texComplexPolar, gcd
   } = SL.Math;
   const { getThemeColors, setupCanvas, clearCanvas, drawGridAndAxes, plotCurve, plotImpulses } = SL.Draw;
@@ -1068,18 +1068,11 @@
             caption3d: `<span style="color:var(--red)">${res.error}</span>`
           };
         }
-        const impulses = res.coeffsSummary.map((cs) => {
-          const magPi = C.abs(cs.Xw) / PI;
-          const ang = Math.round(rad2deg(C.arg(cs.Xw)));
-          const lbl = Math.abs(cs.Xw.im) < 1e-3
-            ? fmtPiFrac(cs.Xw.re / PI)
-            : (Math.abs(cs.Xw.re) < 1e-3 ? `${cs.Xw.im < 0 ? '' : '−'}${fmtPiFrac(magPi)}/j` : `${fmtPiFrac(magPi)}∠${ang}°`);
-          return {
-            w: cs.w, re: cs.Xw.re, im: cs.Xw.im,
-            color: c[cs.colorKey] || c.blue,
-            label: lbl
-          };
-        });
+        const impulses = res.coeffsSummary.map((cs) => ({
+          w: cs.w, re: cs.Xw.re, im: cs.Xw.im,
+          color: c[cs.colorKey] || c.blue,
+          label: fmtSpectrumPiLabel(cs.Xw)
+        }));
         // Build explicit term-level components when 2+ terms share the same positive frequency
         let customComponents = null;
         if (Array.isArray(res.termComponents) && res.termComponents.length >= 2) {
@@ -1168,25 +1161,12 @@
         const X1 = C.scale(c1, TWO_PI);
         const Xm1 = C.scale(cm1, TWO_PI);
         const mag = Math.hypot(p.A, p.B);
-        const sq = p.A * p.A + p.B * p.B;
-        let magPiStr;
-        if (Math.abs(mag - Math.round(mag * 4) / 4) < 1e-4) {
-          magPiStr = fmtPiFrac(mag);
-        } else if (Math.abs(sq - Math.round(sq)) < 1e-4) {
-          magPiStr = `√${Math.round(sq)}π`;
-        } else if (Math.abs(sq * 4 - Math.round(sq * 4)) < 1e-4) {
-          magPiStr = `√${Math.round(sq * 4)}π/2`;
-        } else {
-          magPiStr = fmtPiFrac(mag);
-        }
-        const ang1 = rad2deg(C.arg(X1));
-        const angStr = (d) => `${d < 0 ? '−' : ''}${fmtNum(Math.abs(d), 1)}°`;
         return {
           tMin: -PI, tMax: PI, yLim: Math.max(2, (p.A + p.B) * 0.9, mag * 1.25),
           wLim: p.w0 + 2, valLim: Math.max(PI * 2, C.abs(X1) * 1.4),
           impulses: [
-            { w: -p.w0, re: Xm1.re, im: Xm1.im, color: c.purple, label: `${magPiStr}∠${angStr(-ang1)}` },
-            { w: p.w0, re: X1.re, im: X1.im, color: c.purple, label: `${magPiStr}∠${angStr(ang1)}` }
+            { w: -p.w0, re: Xm1.re, im: Xm1.im, color: c.purple, label: fmtSpectrumPiLabel(Xm1) },
+            { w: p.w0, re: X1.re, im: X1.im, color: c.purple, label: fmtSpectrumPiLabel(X1) }
           ],
           customComponents: [
             { key: 'l11_ex1_cos', labelTex: `${texFrac(p.A)}\\cos(${p.w0}t)`, color: c.green, w: p.w0, akRe: p.A / 2, akIm: 0 },
