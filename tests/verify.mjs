@@ -210,6 +210,12 @@ const zTransformSrc = fs.readFileSync(path.join(jsDir, 'z-transform-lab.js'), 'u
 vm.runInContext(zTransformSrc, sandbox, { filename: 'js/z-transform-lab.js' });
 const fourierL10Src = fs.readFileSync(path.join(jsDir, 'fourier-l10-lab.js'), 'utf8');
 vm.runInContext(fourierL10Src, sandbox, { filename: 'js/fourier-l10-lab.js' });
+const fourierPropsSrc = fs.readFileSync(path.join(jsDir, 'fourier-props-lab.js'), 'utf8');
+vm.runInContext(fourierPropsSrc, sandbox, { filename: 'js/fourier-props-lab.js' });
+const fourierL12Src = fs.readFileSync(path.join(jsDir, 'fourier-l12-lab.js'), 'utf8');
+vm.runInContext(fourierL12Src, sandbox, { filename: 'js/fourier-l12-lab.js' });
+const samplingSrc = fs.readFileSync(path.join(jsDir, 'sampling-lab.js'), 'utf8');
+vm.runInContext(samplingSrc, sandbox, { filename: 'js/sampling-lab.js' });
 const formulasPageSrc = fs.readFileSync(path.join(jsDir, 'formulas-page.js'), 'utf8');
 vm.runInContext(formulasPageSrc, sandbox, { filename: 'js/formulas-page.js' });
 
@@ -449,8 +455,8 @@ assert(
 section('7. Ortak Shell & Çalışma Notu Motoru Doğrulaması');
 assert(SL.Shell && SL.Shell.THEMES.length === 9, `9 tema tanımlı (gelen: ${SL.Shell?.THEMES?.length})`);
 assert(
-  SL.Shell.COURSE_SECTIONS.length === 3 && SL.Shell.COURSE_SECTIONS.flatMap((s) => s.items).length === 9,
-  'İçindekiler kataloğu (Stüdyo + Formül Kağıdı + 7 Ders Ünitesi) eksiksiz'
+  SL.Shell.COURSE_SECTIONS.length === 2 && SL.Shell.COURSE_SECTIONS.flatMap((s) => s.items).length === 9,
+  'İçindekiler kataloğu (Stüdyo + Formül Kağıdı + L01–L13 7 Ders Ünitesi) eksiksiz'
 );
 const formulasHtml = SL.FormulasPage.renderFormulasHtml();
 assert(
@@ -753,9 +759,141 @@ assert(
 );
 
 // ============================================================================
-// 12. Kritik Geçmiş Hata & Arayüz Temizliği Regresyon Korumaları
+// 12. Ünite 5 (L11) Fourier Serisi Özellikleri & Katı KaTeX Doğrulaması
 // ============================================================================
-section('12. Geçmiş Hata & Arayüz Temizliği Regresyon Korumaları');
+section('12. Ünite 5 (L11) Fourier Serisi Özellikleri & Katı KaTeX');
+const u5 = SL.FourierPropsLab;
+const u5ErrBefore = strictKatexErrors.length;
+const u5NotesHtml = u5.renderNotesHtml();
+assert(
+  u5NotesHtml.includes('key-formula') && u5NotesHtml.includes('notes-toc'),
+  'Ünite 5 (L11) Çalışma Notu # içindekiler ve kırmızı yıldızlı formüller üretiyor'
+);
+for (const q of u5.PROBLEMS) {
+  if (q.promptTex) SL.Math.texBlock(q.promptTex);
+  for (const st of q.steps) {
+    if (st.tex) SL.Math.texBlock(st.tex);
+  }
+}
+// L11 Örnek 3: e_0 = 7/10 ve zaman ötelemesi |e_k| genliğini değiştirmez
+const ex3Unshifted = u5.computeTransformedAk(u5.TRANSFORM_PRESETS['ex3-step'], 0, 1, false);
+const ex3Shifted = u5.computeTransformedAk(u5.TRANSFORM_PRESETS['ex3-step'], 2.5, 1, false);
+assertNear(ex3Shifted.evalBk(0).re, 0.7, 1e-9, 'L11 Örnek 3: e_0 = 7/10');
+assertNear(
+  Math.hypot(ex3Shifted.evalBk(2).re, ex3Shifted.evalBk(2).im),
+  Math.hypot(ex3Unshifted.evalBk(2).re, ex3Unshifted.evalBk(2).im),
+  1e-12,
+  'L11 Zamanda Öteleme |b_k| = |a_k| genlik değişmezliği'
+);
+// L11 Örnek 6: çarpma = katsayı konvolüsyonu
+const ex6Conv = u5.convolveCoeffs(
+  { '-1': { re: 0.5, im: 0 }, '1': { re: 0.5, im: 0 } },
+  { '-1': { re: 0, im: 0.5 }, '1': { re: 0, im: -0.5 } },
+  -2, 2
+);
+assertNear(ex6Conv[0].re, 0, 1e-12, 'L11 Örnek 6: c_0 = 0');
+assertNear(ex6Conv[2].im, -0.25, 1e-12, 'L11 Örnek 6: c_2 = 1/(4j) = -j/4');
+assertNear(ex6Conv[-2].im, 0.25, 1e-12, 'L11 Örnek 6: c_{-2} = -1/(4j) = +j/4');
+// L11 Örnek 8b: üçgen dalga sayısal Fourier integral ≡ d_k = -2/(π² k²)
+const triNum = SL.Math.computeFourierSeriesCoeffs((t) => {
+  const u = ((t % 4) + 4) % 4;
+  return u <= 2 ? u / 2 : 2 - u / 2;
+}, 4, 5, 2048);
+let triErr = 0;
+for (let k = -5; k <= 5; k++) {
+  const ex = u5.ex8bTriangleDk(k);
+  triErr = Math.max(triErr, Math.hypot(ex.re - triNum[k].re, ex.im - triNum[k].im));
+}
+assert(triErr < 1e-4, `L11 Örnek 8b (Üçgen dalga türev yöntemi ≡ sayısal integral): maxErr=${triErr.toExponential(1)}`);
+
+const u5ErrCount = strictKatexErrors.length - u5ErrBefore;
+assert(
+  u5ErrCount === 0,
+  u5ErrCount === 0
+    ? 'Ünite 5 (L11 Çalışma Notu, Örnek 1–8 & Final Kısayolları) katı KaTeX testinden geçti'
+    : `Ünite 5 KaTeX hataları: ${strictKatexErrors.slice(u5ErrBefore).join(' | ')}`
+);
+
+// ============================================================================
+// 13. Ünite 6 (L12) Sürekli-Zaman Fourier Dönüşümü & Katı KaTeX Doğrulaması
+// ============================================================================
+section('13. Ünite 6 (L12) Sürekli-Zaman Fourier Dönüşümü & Katı KaTeX');
+const u6 = SL.FourierL12Lab;
+const u6ErrBefore = strictKatexErrors.length;
+const u6NotesHtml = u6.renderNotesHtml();
+assert(
+  u6NotesHtml.includes('key-formula') && u6NotesHtml.includes('notes-toc'),
+  'Ünite 6 (L12) Çalışma Notu # içindekiler ve kırmızı yıldızlı formüller üretiyor'
+);
+for (const p of Object.values(u6.PAIR_PRESETS)) {
+  SL.Math.texBlock(p.eqTex(p.def || 1));
+  p.noteHtml(p.def || 1);
+}
+for (const q of u6.PROBLEMS) {
+  if (q.promptTex) SL.Math.texBlock(q.promptTex);
+  for (const st of q.steps) {
+    if (st.tex) SL.Math.texBlock(st.tex);
+  }
+}
+// Sayısal CTFT integrali ≡ kapalı form L12 doğrulamaları
+const c1 = u6.evalNumericalCTFT((t) => (t >= 0 ? Math.exp(-2 * t) : 0), 3, 0, 12, 4000);
+assert(Math.hypot(c1.re - 2 / 13, c1.im - (-3 / 13)) < 1e-3, 'L12 Örnek 1 sayısal CTFT: e^{-2t}u(t) @ ω=3');
+const c2 = u6.evalNumericalCTFT((t) => Math.exp(-2 * Math.abs(t)), 1.5, -10, 10, 4000);
+assertNear(c2.re, 4 / (4 + 2.25), 1e-3, 'L12 Örnek 2 sayısal CTFT: e^{-2|t|} @ ω=1.5');
+const c4 = u6.evalNumericalCTFT((t) => (Math.abs(t) <= 1.5 ? 1 : 0), 2, -1.5, 1.5, 2000);
+assertNear(c4.re, (2 / 2) * Math.sin(3), 1e-3, 'L12 Örnek 4 sayısal CTFT: kare darbe T₁=1.5 @ ω=2');
+const cF16Q4 = u6.evalNumericalCTFT((t) => (Math.abs(t) <= 1.5 ? Math.cos(Math.PI * t) : 0), 2, -1.5, 1.5, 2000);
+const exactF16Q4 = Math.sin(1.5 * (2 + Math.PI)) / (2 + Math.PI) + Math.sin(1.5 * (2 - Math.PI)) / (2 - Math.PI);
+assertNear(cF16Q4.re, exactF16Q4, 1e-3, 'Final 2016 S4 sayısal CTFT: pencerelenmiş kosinüs T₁=1.5 @ ω=2');
+assertNear(u6.evalSsbStage(4, 8, 0), 0.25, 1e-12, 'Final 2016 S6 SSB demodülasyon: Y(0) = A/4');
+
+const u6ErrCount = strictKatexErrors.length - u6ErrBefore;
+assert(
+  u6ErrCount === 0,
+  u6ErrCount === 0
+    ? 'Ünite 6 (L12 Çalışma Notu, Çiftler, SSB Lab, Ö1–Ö19 & Final) katı KaTeX testinden geçti'
+    : `Ünite 6 KaTeX hataları: ${strictKatexErrors.slice(u6ErrBefore).join(' | ')}`
+);
+
+// ============================================================================
+// 14. Ünite 7 (L13) Örnekleme, Nyquist, Örtüşme & Katı KaTeX Doğrulaması
+// ============================================================================
+section('14. Ünite 7 (L13) Örnekleme, Nyquist & Katı KaTeX');
+const u7 = SL.SamplingLab;
+const u7ErrBefore = strictKatexErrors.length;
+const u7NotesHtml = u7.renderNotesHtml();
+assert(
+  u7NotesHtml.includes('key-formula') && u7NotesHtml.includes('notes-toc'),
+  'Ünite 7 (L13) Çalışma Notu # içindekiler ve kırmızı yıldızlı formüller üretiyor'
+);
+for (const q of u7.PROBLEMS) {
+  if (q.promptTex) SL.Math.texBlock(q.promptTex);
+  for (const st of q.steps) {
+    if (st.tex) SL.Math.texBlock(st.tex);
+  }
+}
+// Final 2015 S6a/b/c & L13 Örnek 5c örtüşme motoru doğrulamaları
+const r6a = u7.reconstructCosine(0.5, Math.PI / 4, 2);
+assert(!r6a.aliased && Math.abs(r6a.yW - 0.5) < 1e-6 && Math.abs(r6a.yPhiRad - Math.PI / 4) < 1e-6, 'Final 2015 S6a: örtüşmesiz y(t)=cos(500πt+π/4)');
+const r6b = u7.reconstructCosine(1.5, Math.PI / 2, 2);
+assert(r6b.aliased && Math.abs(r6b.yW - 0.5) < 1e-6 && Math.abs(r6b.yPhiRad - (-Math.PI / 2)) < 1e-6, 'Final 2015 S6b: örtüşme + faz terslenmesi y(t)=cos(500πt−π/2)');
+const r6c = u7.reconstructCosine(1.0, Math.PI / 2, 2);
+assert(r6c.zeroCancelled && r6c.yAmp < 1e-6, 'Final 2015 S6c: tam Nyquist sınırında sıfır iptali y(t)=0');
+const r5c = u7.reconstructCosine(5, 0, 6);
+assert(r5c.aliased && Math.abs(r5c.yW - 1) < 1e-6, 'L13 Örnek 5c: ω₀=5π, ω_s=6π → ω_y=π örtüşmesi');
+
+const u7ErrCount = strictKatexErrors.length - u7ErrBefore;
+assert(
+  u7ErrCount === 0,
+  u7ErrCount === 0
+    ? 'Ünite 7 (L13 Çalışma Notu, Nyquist & Örtüşme Lab, Ö1–Ö5 & Final) katı KaTeX testinden geçti'
+    : `Ünite 7 KaTeX hataları: ${strictKatexErrors.slice(u7ErrBefore).join(' | ')}`
+);
+
+// ============================================================================
+// 15. Kritik Geçmiş Hata & Arayüz Temizliği Regresyon Korumaları
+// ============================================================================
+section('15. Geçmiş Hata & Arayüz Temizliği Regresyon Korumaları');
 assert(
   mathSrc.includes('canvas.dataset.cssHeight') && mathSrc.includes('canvas.style.height'),
   'HiDPI canvas setupCanvas() dataset.cssHeight koruması yerinde'
@@ -777,6 +915,17 @@ assert(
   emojiHits.length === 0
     ? 'Arayüz ve JS modüllerinde dekoratif emoji/yıldız simgesi yok'
     : `Kalan dekoratif emojiler: ${emojiHits.join(', ')}`
+);
+const badMountHits = [];
+for (const f of jsFiles) {
+  const txt = fs.readFileSync(path.join(jsDir, f), 'utf8');
+  if (/mountExamQuestions\(\s*['"`]/.test(txt)) badMountHits.push(f);
+}
+assert(
+  badMountHits.length === 0,
+  badMountHits.length === 0
+    ? 'Tüm mountExamQuestions çağrıları DOM öğesi (metin ID değil) geçiriyor'
+    : `Hatalı mountExamQuestions çağrısı: ${badMountHits.join(', ')}`
 );
 
 // ============================================================================

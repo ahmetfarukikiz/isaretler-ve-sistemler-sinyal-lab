@@ -144,18 +144,18 @@
       T0: () => 6,
       w0Tex: () => '\\frac{\\pi}{3}',
       isImpulse: false,
-      defTex: () => 'x(t) = \\begin{cases} +1, & 1 \\le t \\le 2 \\\\ -1, & -2 \\le t \\le -1 \\\\ 0, & \\text{diğer } (t \\in [-3, 3]) \\end{cases}, \\qquad T_0 = 6',
-      akTex: () => 'a_0 = 0, \\qquad a_k = \\frac{1}{j\\pi k}\\left(\\cos\\left(\\frac{\\pi}{3}k\\right) - \\cos\\left(\\frac{2\\pi}{3}k\\right)\\right) \\;(k \\neq 0)',
-      noteHtml: () => '<strong>Önemli İşaret Notu:</strong> ' + texInline('x(t)') + ' tek fonksiyon olduğundan ' + texInline('a_0=0') + ' ve tüm ' + texInline('a_k') + ' tamamen sanaldır. ' + texInline('t=1{,}5') + '\'te ' + texInline('x(t)=+1') + ' olduğu için 1. harmonik ' + texInline('+\\frac{2}{\\pi}\\sin(\\frac{\\pi}{3}t)') + ' pozitif çıkar (2016 PDF\'indeki kırmızı baskıda iki kosinüsün sırası ters yazılmıştır).',
+      defTex: () => 'x(t) = \\begin{cases} +1, & -2 < t < -1 \\\\ -1, & 1 < t < 2 \\\\ 0, & \\text{diğer } (t \\in [-3, 3]) \\end{cases}, \\qquad T_0 = 6',
+      akTex: () => 'a_0 = 0, \\qquad a_k = \\frac{1}{j\\pi k}\\left(\\cos\\left(\\frac{2\\pi}{3}k\\right) - \\cos\\left(\\frac{\\pi}{3}k\\right)\\right) \\;(k \\neq 0)',
+      noteHtml: () => '<strong>Simetri Kontrolü:</strong> ' + texInline('x(t)') + ' tek fonksiyon olduğundan ' + texInline('a_0=0') + ' ve tüm ' + texInline('a_k') + ' tamamen sanaldır. ' + texInline('t \\in (-2,-1)') + ' aralığında ' + texInline('+1') + ', ' + texInline('t \\in (1,2)') + ' aralığında ' + texInline('-1') + ' olduğundan 1. harmonik ' + texInline('-\\frac{2}{\\pi}\\sin(\\frac{\\pi}{3}t)') + ' çıkar ve grafikle birebir örtüşür.',
       evalOrig: () => (t) => {
         const u = wrapPeriod(t, 6);
-        if (u >= 1 && u <= 2) return 1;
-        if (u >= -2 && u <= -1) return -1;
+        if (u > -2 && u < -1) return 1;
+        if (u > 1 && u < 2) return -1;
         return 0;
       },
       evalAk: () => (k) => {
         if (k === 0) return { re: 0, im: 0 };
-        const num = Math.cos((PI / 3) * k) - Math.cos((2 * PI / 3) * k);
+        const num = Math.cos((2 * PI / 3) * k) - Math.cos((PI / 3) * k);
         // num / (j * pi * k) = -j * num / (pi * k)
         return { re: 0, im: -num / (PI * k) };
       }
@@ -550,30 +550,30 @@
       category: 'exam',
       source: 'Örnek Final 2016 · S1',
       title: '6 Periyotlu Tek Kare Dalganın Fourier Serisi Açılımı',
-      promptHtml: 'Periyodu ' + texInline('T_0 = 6') + ' olan ve ' + texInline('[-3, 3]') + ' aralığında ' + texInline('[1, 2]') + '\'de ' + texInline('+1') + ', ' + texInline('[-2, -1]') + '\'de ' + texInline('-1') + ', diğer noktalarda ' + texInline('0') + ' olan periyodik işaretin Fourier serisini bulunuz.',
-      promptTex: 'x(t) = \\begin{cases} +1, & 1 \\le t \\le 2 \\\\ -1, & -2 \\le t \\le -1 \\\\ 0, & \\text{diğer } (t \\in [-3, 3]) \\end{cases}, \\qquad T_0 = 6',
-      hint: 'İşaret tek fonksiyon olduğu için ' + texInline('a_0 = 0') + ' çıkar. İntegrali ' + texInline('[-2,-1]') + ' ve ' + texInline('[1,2]') + ' aralıklarında ayrı alıp ' + texInline('e^{j\\theta}+e^{-j\\theta}=2\\cos\\theta') + ' ile toplayın.',
+      promptHtml: 'Periyodu ' + texInline('T_0 = 6') + ' olan ve ' + texInline('[-3, 3]') + ' aralığında ' + texInline('(-2, -1)') + '\'de ' + texInline('+1') + ', ' + texInline('(1, 2)') + '\'de ' + texInline('-1') + ', diğer noktalarda ' + texInline('0') + ' olan periyodik işaretin Fourier serisini bulunuz.',
+      promptTex: 'x(t) = \\begin{cases} +1, & -2 < t < -1 \\\\ -1, & 1 < t < 2 \\\\ 0, & \\text{diğer } (t \\in [-3, 3]) \\end{cases}, \\qquad T_0 = 6',
+      hint: 'İşaret tek fonksiyon olduğu için ' + texInline('a_0 = 0') + ' çıkar. İntegrali ' + texInline('[-2,-1]') + ' (+1) ve ' + texInline('[1,2]') + ' (−1) aralıklarında ayrı alıp ' + texInline('e^{j\\theta}+e^{-j\\theta}=2\\cos\\theta') + ' ile toplayın.',
       vizId: 'fw:final16-q1',
       steps: [
         {
           head: 'Temel frekans ω₀ ve DC bileşen a₀',
-          note: 'Bir periyot boyunca pozitif ve negatif alanlar eşit (+1 ve −1) olduğundan ortalama değer sıfırdır:',
-          tex: '\\omega_0 = \\frac{2\\pi}{T_0} = \\frac{2\\pi}{6} = \\frac{\\pi}{3}, \\qquad a_0 = \\frac{1}{6}\\left(\\int_{-2}^{-1}(-1)\\,dt + \\int_{1}^{2}(+1)\\,dt\\right) = 0'
+          note: 'Bir periyot boyunca pozitif (+1) ve negatif (−1) alanlar eşit olduğundan ortalama değer sıfırdır:',
+          tex: '\\omega_0 = \\frac{2\\pi}{T_0} = \\frac{2\\pi}{6} = \\frac{\\pi}{3}, \\qquad a_0 = \\frac{1}{6}\\left(\\int_{-2}^{-1}(+1)\\,dt + \\int_{1}^{2}(-1)\\,dt\\right) = 0'
         },
         {
           head: 'Analiz integralini iki aralıkta kurma (k ≠ 0)',
-          note: 'Paydadaki ' + texInline('-jk\\frac{\\pi}{3}') + ' eksi işaretine dikkat ederek ilkel fonksiyonu yazıyoruz:',
-          tex: '\\begin{aligned} a_k &= \\frac{1}{6}\\left[-\\int_{-2}^{-1} e^{-jk\\frac{\\pi}{3}t}\\,dt + \\int_{1}^{2} e^{-jk\\frac{\\pi}{3}t}\\,dt\\right] \\\\[5pt] &= \\frac{1}{6}\\cdot\\frac{1}{-jk\\frac{\\pi}{3}}\\left[-\\left(e^{jk\\frac{\\pi}{3}} - e^{jk\\frac{2\\pi}{3}}\\right) + \\left(e^{-jk\\frac{2\\pi}{3}} - e^{-jk\\frac{\\pi}{3}}\\right)\\right] \\end{aligned}'
+          note: 'Paydadaki ' + texInline('-jk\\frac{\\pi}{3}') + ' işaretine dikkat ederek ilkel fonksiyonu yazıyoruz:',
+          tex: '\\begin{aligned} a_k &= \\frac{1}{6}\\left[\\int_{-2}^{-1} e^{-jk\\frac{\\pi}{3}t}\\,dt - \\int_{1}^{2} e^{-jk\\frac{\\pi}{3}t}\\,dt\\right] \\\\[5pt] &= \\frac{1}{6}\\cdot\\frac{1}{-jk\\frac{\\pi}{3}}\\left[\\left(e^{jk\\frac{\\pi}{3}} - e^{jk\\frac{2\\pi}{3}}\\right) - \\left(e^{-jk\\frac{2\\pi}{3}} - e^{-jk\\frac{\\pi}{3}}\\right)\\right] \\end{aligned}'
         },
         {
           head: 'Eksi işaretini paranteze dağıtıp kosinüse birleştirme',
-          note: texInline('\\frac{1}{6(-jk\\pi/3)} = \\frac{-1}{2j\\pi k}') + ' eksi işareti parantez içindeki tüm işaretleri çevirir ve ' + texInline('e^{j\\theta}+e^{-j\\theta}=2\\cos\\theta') + ' uygulanır:',
-          tex: 'a_k = \\frac{1}{2j\\pi k}\\left[\\left(e^{jk\\frac{\\pi}{3}} + e^{-jk\\frac{\\pi}{3}}\\right) - \\left(e^{jk\\frac{2\\pi}{3}} + e^{-jk\\frac{2\\pi}{3}}\\right)\\right] = \\frac{1}{j\\pi k}\\left(\\cos\\left(\\frac{\\pi}{3}k\\right) - \\cos\\left(\\frac{2\\pi}{3}k\\right)\\right)'
+          note: texInline('\\frac{1}{6(-jk\\pi/3)} = \\frac{-1}{2j\\pi k}') + ' eksi işareti parantez içi işaretleri çevirir ve ' + texInline('e^{j\\theta}+e^{-j\\theta}=2\\cos\\theta') + ' uygulanır:',
+          tex: 'a_k = \\frac{1}{2j\\pi k}\\left[\\left(e^{jk\\frac{2\\pi}{3}} + e^{-jk\\frac{2\\pi}{3}}\\right) - \\left(e^{jk\\frac{\\pi}{3}} + e^{-jk\\frac{\\pi}{3}}\\right)\\right] = \\frac{1}{j\\pi k}\\left(\\cos\\left(\\frac{2\\pi}{3}k\\right) - \\cos\\left(\\frac{\\pi}{3}k\\right)\\right)'
         },
         {
-          head: 'Sonuç ve 2016 PDF\'indeki işaret hatası uyarısı',
-          note: 'Sağlama: ' + texInline('k=1') + ' için ' + texInline('a_1 = \\frac{1}{j\\pi}(\\frac{1}{2} - (-\\frac{1}{2})) = +\\frac{1}{j\\pi} \\implies x_1(t) = +\\frac{2}{\\pi}\\sin(\\frac{\\pi}{3}t)') + ' olup ' + texInline('t=1{,}5') + '\'te pozitiftir (grafikle birebir uyumlu!). 2016 PDF\'indeki kırmızı baskıda iki kosinüsün sırası ters basılmıştır (genel −1 işaret hatası):',
-          tex: '\\omega_0 = \\frac{\\pi}{3}, \\qquad a_k = \\begin{cases} \\dfrac{1}{j\\pi k}\\left(\\cos\\left(\\dfrac{\\pi}{3}k\\right) - \\cos\\left(\\dfrac{2\\pi}{3}k\\right)\\right), & k \\neq 0 \\\\[6pt] 0, & k = 0 \\end{cases}'
+          head: 'Sonuç ve 1. harmonik sağlama',
+          note: 'Sağlama: ' + texInline('k=1') + ' için ' + texInline('a_1 = \\frac{1}{j\\pi}(-\\frac{1}{2} - \\frac{1}{2}) = \\frac{j}{\\pi} \\implies x_1(t) = -\\frac{2}{\\pi}\\sin(\\frac{\\pi}{3}t)') + ' olup ' + texInline('t=-1{,}5') + '\'te pozitif, ' + texInline('t=1{,}5') + '\'te negatiftir (grafikle birebir uyumlu):',
+          tex: '\\omega_0 = \\frac{\\pi}{3}, \\qquad a_k = \\begin{cases} \\dfrac{1}{j\\pi k}\\left(\\cos\\left(\\dfrac{2\\pi}{3}k\\right) - \\cos\\left(\\dfrac{\\pi}{3}k\\right)\\right), & k \\neq 0 \\\\[6pt] 0, & k = 0 \\end{cases}'
         }
       ]
     },

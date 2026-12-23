@@ -210,6 +210,63 @@
           fullSpan: true
         }
       ]
+    },
+    {
+      id: 'f-l11',
+      label: 'L11 · FS Özellikleri',
+      title: '9. L11 — Fourier Serisi Özellikleri',
+      items: [
+        {
+          tag: 'ÖTELEME, TERS ÇEVİRME VE ÖLÇEKLEME',
+          tex: 'x(t-t_0) \\leftrightarrow e^{-jk\\omega_0 t_0}a_k, \\qquad x(-t) \\leftrightarrow a_{-k}, \\qquad x(\\beta t) \\leftrightarrow a_k\\;(T_{\\text{yeni}}=T/\\beta)',
+          sub: 'Öteleme yalnız fazı kaydırır (' + texInline('|b_k|=|a_k|') + '); ölçekleme katsayıları değil periyodu değiştirir.',
+          fullSpan: true
+        },
+        {
+          tag: 'TÜREV, İNTEGRAL VE ÇARPMA',
+          tex: '\\frac{dx}{dt} \\leftrightarrow jk\\omega_0 a_k, \\qquad \\int x(t)\\,dt \\leftrightarrow \\frac{a_k}{jk\\omega_0}, \\qquad x(t)y(t) \\leftrightarrow \\sum_{l=-\\infty}^{\\infty} a_l b_{k-l}',
+          sub: 'Türevle çözümde DC bileşen ' + texInline('d_0') + ' ayrıca alan hesabıyla bulunur (L11 Örnek 8b).',
+          fullSpan: true
+        }
+      ]
+    },
+    {
+      id: 'f-l12',
+      label: 'L12 · Fourier Dönüşümü',
+      title: '10. L12 — Sürekli-Zaman Fourier Dönüşümü (CTFT)',
+      items: [
+        {
+          tag: 'İLERİ VE TERS CTFT',
+          tex: 'X(\\omega) = \\int_{-\\infty}^{\\infty} x(t)e^{-j\\omega t}\\,dt, \\qquad x(t) = \\frac{1}{2\\pi}\\int_{-\\infty}^{\\infty} X(\\omega)e^{j\\omega t}\\,d\\omega',
+          sub: 'Periyodik olmayan sürekli-zaman işaretler için sürekli frekans spektrumu.',
+          fullSpan: true
+        },
+        {
+          tag: 'ÇİFT TARAFLILIK, KONVOLÜSYON & MODÜLASYON',
+          tex: 'X(t) \\leftrightarrow 2\\pi x(-\\omega), \\qquad x*h \\leftrightarrow X(\\omega)H(\\omega), \\qquad x(t)\\cos(\\omega_c t) \\leftrightarrow \\frac{1}{2}[X(\\omega-\\omega_c)+X(\\omega+\\omega_c)]',
+          sub: 'Temel çiftler: ' + texInline('e^{-at}u(t) \\leftrightarrow \\frac{1}{a+j\\omega}') + ', ' + texInline('e^{-a|t|} \\leftrightarrow \\frac{2a}{a^2+\\omega^2}') + ', ' + texInline('\\text{rect}(t/2T_1) \\leftrightarrow \\frac{2}{\\omega}\\sin(\\omega T_1)') + '.',
+          fullSpan: true
+        }
+      ]
+    },
+    {
+      id: 'f-l13',
+      label: 'L13 · Örnekleme & Nyquist',
+      title: '11. L13 — Örnekleme Teoremi ve Nyquist Kriteri',
+      items: [
+        {
+          tag: 'ÖRNEKLENMİŞ SPEKTRUM VE NYQUIST KRİTERİ',
+          tex: 'X_s(\\omega) = \\frac{1}{T_s}\\sum_{k=-\\infty}^{\\infty} X_a(\\omega - k\\omega_s), \\qquad \\omega_s = \\frac{2\\pi}{T_s} > 2\\omega_0',
+          sub: texInline('\\omega_s \\le 2\\omega_0') + ' ise spektrum kopyaları üst üste biner (örtüşme / aliasing).',
+          fullSpan: true
+        },
+        {
+          tag: 'AYRIK PERİYODİKLİK VE EŞDEĞER ANALOG FREKANSLAR',
+          tex: 'x(n) = x_a(nT_s), \\qquad N = \\frac{T_0}{T_s}\\,k \\in \\mathbb{Z}^+, \\qquad \\omega_{\\text{eşdeğer}} = \\omega_0 \\pm k\\omega_s',
+          sub: 'Örneklenmiş üstel z-dönüşümü: ' + texInline('e^{-\\alpha nT_s}u(n) \\leftrightarrow \\frac{1}{1-e^{-\\alpha T_s}z^{-1}}') + ' (' + texInline('|z|>e^{-\\alpha T_s}') + ').',
+          fullSpan: true
+        }
+      ]
     }
   ];
 

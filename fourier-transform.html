@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BSM307 Ünite 6 (L12) — Sürekli-Zaman Fourier Dönüşümü</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="vendor/katex/katex.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-page="unit-6">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">BSM307</div>
+      <div class="brand-text">
+        <h1>Ünite 6 — Sürekli-Zaman Fourier Dönüşümü (CTFT)</h1>
+        <p>Slayt L12 (İleri/Ters CTFT, 11 Özellik, Çift Taraflılık, Konvolüsyon &amp; Modülasyon) • Örnek 1–19 &amp; Final Soruları</p>
+      </div>
+    </div>
+
+    <nav class="main-nav" role="tablist" aria-label="Ünite 6 Sekmeleri">
+      <button class="nav-tab active" data-tab="notes" role="tab" aria-selected="true">
+        <span class="tab-num">1</span>
+        <span>Çalışma Notu <em class="pill pill-l12">L12</em></span>
+      </button>
+      <button class="nav-tab" data-tab="pairs" role="tab" aria-selected="false">
+        <span class="tab-num">2</span>
+        <span>CTFT Çiftleri &amp; Çift Taraflılık Lab</span>
+      </button>
+      <button class="nav-tab" data-tab="ssb" role="tab" aria-selected="false">
+        <span class="tab-num">3</span>
+        <span>Sistem H(ω) &amp; SSB Modülasyon Lab</span>
+      </button>
+      <button class="nav-tab" data-tab="problems" role="tab" aria-selected="false">
+        <span class="tab-num">4</span>
+        <span>Slayt L12 (Ö1–Ö19) &amp; Final</span>
+      </button>
+    </nav>
+
+    <div class="topbar-actions">
+      <div class="theme-picker" id="themePicker">
+        <button id="themeMenuBtn" class="btn-icon theme-trigger" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Tema Seç">
+          <span class="theme-dots" id="themeTriggerDots">
+            <i class="t-dot" style="background:#f6f8fb;border-color:#cbd5e1"></i>
+            <i class="t-dot" style="background:#0284c7"></i>
+          </span>
+          <span id="themeLabel">Aydınlık</span>
+          <span class="theme-caret" aria-hidden="true">▾</span>
+        </button>
+        <div id="themeMenu" class="theme-menu" role="menu" aria-label="Tema Listesi"></div>
+      </div>
+      <button id="drawerToggleBtn" class="btn-icon drawer-toggle-btn" type="button" aria-expanded="false" aria-controls="courseDrawer" title="Ders İçindekiler Paneli (M)">
+        <span aria-hidden="true">≡</span>
+        <span>İçindekiler</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="app-shell" id="appShell">
+    <div class="page-main">
+      <main class="container">
+        <!-- ================================================================ -->
+        <!-- TAB 1: ÇALIŞMA NOTU (L12)                                        -->
+        <!-- ================================================================ -->
+        <section id="tab-notes" class="tab-panel active" role="tabpanel">
+          <div class="panel-header">
+            <div>
+              <h2>Ünite 6 Çalışma Notu: Sürekli-Zaman Fourier Dönüşümü (L12)</h2>
+              <p class="subtitle">
+                Dr. Seçkin Arı'nın <strong>BSM307_L12.pdf</strong> slaytlarındaki periyodik olmayan işaretlerin Fourier dönüşümü, ters dönüşüm, 17 standart çift, 11 temel özellik, çift taraflılık (duality) ve haberleşme/filtreleme uygulamaları.
+              </p>
+            </div>
+            <div class="action-group">
+              <button type="button" class="btn small btn-primary" id="u6JumpPairsBtn">CTFT Çiftleri Lab →</button>
+              <button type="button" class="btn small" id="u6JumpSsbBtn">Sistem H(ω) &amp; SSB Lab →</button>
+            </div>
+          </div>
+
+          <div id="u6NotesRoot"></div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- TAB 2: CTFT ÇİFTLERİ, ÇİFT TARAFLILIK & MODÜLASYON LAB           -->
+        <!-- ================================================================ -->
+        <section id="tab-pairs" class="tab-panel" role="tabpanel">
+          <div class="panel-header">
+            <div>
+              <h2>CTFT Çiftleri, Zaman–Frekans Ters Ölçekleme ve Çift Taraflılık Lab</h2>
+              <p class="subtitle">
+                Parametreleri (<span data-tex="a"></span>, <span data-tex="T_1"></span>, <span data-tex="W"></span>) sürükleyerek zamanda daralan bir darbenin frekansta nasıl genişlediğini, çift taraflılığı (<span data-tex="e^{-a|t|} \leftrightarrow \frac{2a}{a^2+\omega^2}"></span> vs <span data-tex="\frac{1}{a^2+t^2}"></span>) ve modülasyon dürtülerini canlı inceleyin.
+              </p>
+            </div>
+          </div>
+
+          <div class="preset-row">
+            <span class="preset-label">Slayt L12 &amp; Final İşaretleri:</span>
+            <button class="chip active-chip" data-l12-pair="ex1">Ö1: <span data-tex="e^{-at}u(t)"></span></button>
+            <button class="chip" data-l12-pair="ex2">Ö2: <span data-tex="e^{-a|t|}"></span></button>
+            <button class="chip" data-l12-pair="ex15">Ö15 / F15 S4: <span data-tex="\frac{1}{a^2+t^2}"></span> (Duality)</button>
+            <button class="chip" data-l12-pair="ex4">Ö4: Kare Darbe <span data-tex="|t|\le T_1"></span></button>
+            <button class="chip" data-l12-pair="ex5">Ö5 / Ö14: <span data-tex="\frac{\sin(Wt)}{\pi t}"></span></button>
+            <button class="chip" data-l12-pair="f16q4">Final 2016 S4: <span data-tex="\cos(\pi t)\text{rect}(t/2T_1)"></span></button>
+            <button class="chip" data-l12-pair="f15q3a">Final 2015 S3a: 3 Dürtü</button>
+            <button class="chip" data-l12-pair="ex18">Ö18: <span data-tex="\cos(\frac{\pi}{4}t)\sin(\frac{2\pi}{3}t)"></span></button>
+            <button class="chip" data-l12-pair="ex19">Ö19: <span data-tex="\cos(\frac{\pi}{4}t)\sin(\frac{\pi}{4}t)"></span></button>
+          </div>
+
+          <div class="grid-2-uneven">
+            <div class="card">
+              <div class="card-title-row">
+                <h3 id="l12PairTitle">L12 Örnek 1 — Tek Taraflı Üstel</h3>
+                <span id="l12PairTag" class="pill pill-l12">CTFT</span>
+              </div>
+
+              <div class="control-stack">
+                <div class="control-row" id="l12ParamRow">
+                  <label for="l12ParamSlider" id="l12ParamLabel">Parametre <span data-tex="a"></span></label>
+                  <input type="range" id="l12ParamSlider" min="0.5" max="4" step="0.25" value="1" />
+                  <span id="l12ParamVal" class="val">1</span>
+                </div>
+              </div>
+
+              <div id="l12PairEqBox" class="formula-box mt-16"></div>
+              <div id="l12PairNoteBox" class="formula-box mt-12"></div>
+            </div>
+
+            <div class="viz-column">
+              <div class="card canvas-card">
+                <div class="card-title-row">
+                  <h3>Zaman Domeni <span data-tex="x(t)"></span></h3>
+                  <span id="l12TimeBadge" class="badge-val"></span>
+                </div>
+                <canvas id="l12TimeCanvas" class="viz-canvas" height="235"></canvas>
+              </div>
+
+              <div class="card canvas-card">
+                <div class="card-title-row">
+                  <h3 id="l12SpecTitle">Frekans Spektrumu <span data-tex="X(\omega)"></span></h3>
+                  <span id="l12SpecBadge" class="badge-val"></span>
+                </div>
+                <canvas id="l12SpecCanvas" class="viz-canvas" height="245"></canvas>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- TAB 3: SİSTEM H(ω) & SSB MODÜLASYON ZİNCİRİ LAB                  -->
+        <!-- ================================================================ -->
+        <section id="tab-ssb" class="tab-panel" role="tabpanel">
+          <div class="panel-header">
+            <div>
+              <h2>LTI Sistem <span data-tex="Y(\omega) = H(\omega)X(\omega)"></span> ve SSB Haberleşme Zinciri Lab</h2>
+              <p class="subtitle">
+                <strong>Final 2016 Soru 6 (a–e)</strong> tek yan bant (SSB) modülasyon–filtreleme–senkron demodülasyon adımlarını, <strong>Final 2016 S5</strong> spektrum kesişimini, <strong>Final 2015 S5</strong> kosinüs modülasyonunu ve <strong>L12 Örnek 17</strong> üstel konvolüsyonunu etkileşimli izleyin.
+              </p>
+            </div>
+          </div>
+
+          <div class="preset-row">
+            <span class="preset-label">Sistem Senaryosu:</span>
+            <button class="chip active-chip" data-l12-sys="f16q6">Final 2016 S6 (a–e): SSB Modülasyon &amp; Demodülasyon</button>
+            <button class="chip" data-l12-sys="f16q5">Final 2016 S5: Dikdörtgen Spektrum Kesişimi</button>
+            <button class="chip" data-l12-sys="f15q5">Final 2015 S5: <span data-tex="\cos(\frac{\omega_0}{2}t)\cos(2\omega_0 t)"></span> → LPF</button>
+            <button class="chip" data-l12-sys="ex17">L12 Örnek 17: <span data-tex="e^{-at}u(t) * e^{-bt}u(t)"></span></button>
+          </div>
+
+          <div class="grid-2-uneven">
+            <div class="card">
+              <div class="card-title-row">
+                <h3 id="l12SysTitle">Final 2016 S6 — SSB Modülasyon Zinciri</h3>
+                <span id="l12SysPill" class="pill pill-l12">Y(ω) = ¼ X(ω)</span>
+              </div>
+
+              <div class="control-stack">
+                <div class="control-row" id="l12StageRow">
+                  <label for="l12StageSlider">Zincir Aşaması (a–e)</label>
+                  <input type="range" id="l12StageSlider" min="0" max="4" step="1" value="0" />
+                  <span id="l12StageVal" class="val">Giriş X(ω)</span>
+                </div>
+                <div class="control-row" id="l12WcRow">
+                  <label for="l12WcSlider">Taşıyıcı Frekans <span data-tex="\omega_c / \pi"></span></label>
+                  <input type="range" id="l12WcSlider" min="6" max="12" step="1" value="8" />
+                  <span id="l12WcVal" class="val">8π</span>
+                </div>
+                <div class="control-row" id="l12ConvARow" style="display:none;">
+                  <label for="l12ConvASlider">Parametre <span data-tex="a"></span></label>
+                  <input type="range" id="l12ConvASlider" min="0.5" max="3" step="0.5" value="1" />
+                  <span id="l12ConvAVal" class="val">1</span>
+                </div>
+                <div class="control-row" id="l12ConvBRow" style="display:none;">
+                  <label for="l12ConvBSlider">Parametre <span data-tex="b"></span></label>
+                  <input type="range" id="l12ConvBSlider" min="0.5" max="3" step="0.5" value="2" />
+                  <span id="l12ConvBVal" class="val">2</span>
+                </div>
+              </div>
+
+              <div id="l12SysStepsBox" class="solution-panel mt-16"></div>
+            </div>
+
+            <div class="viz-column">
+              <div class="card canvas-card">
+                <div class="card-title-row">
+                  <h3 id="l12SysTopTitle">Seçili Aşama Spektrumu</h3>
+                  <span id="l12SysTopBadge" class="badge-val"></span>
+                </div>
+                <canvas id="l12SysTopCanvas" class="viz-canvas" height="245"></canvas>
+              </div>
+
+              <div class="card canvas-card">
+                <div class="card-title-row">
+                  <h3 id="l12SysBotTitle">Sistem Çıkışı</h3>
+                  <span id="l12SysBotBadge" class="badge-val"></span>
+                </div>
+                <canvas id="l12SysBotCanvas" class="viz-canvas" height="235"></canvas>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- TAB 4: SLAYT L12 (Ö1–Ö19) & ÖRNEK FİNAL SORULARI                 -->
+        <!-- ================================================================ -->
+        <section id="tab-problems" class="tab-panel" role="tabpanel">
+          <div class="panel-header">
+            <div>
+              <h2>Slayt L12 Örnekleri (Ö1–Ö19) ve Örnek Final Soruları (2015–2016)</h2>
+              <p class="subtitle">
+                <code>BSM307_L12.pdf</code> içindeki <strong>tüm 19 örnek</strong> ile Final 2015–2016'daki tüm sürekli-zaman Fourier dönüşümü soruları (S3a–b, S4, S5, 2016 S4, S5, S6 a–e).
+              </p>
+            </div>
+            <div class="segmented" id="u6ProblemFilter">
+              <button class="seg-btn active" data-filter="all">Tümü</button>
+              <button class="seg-btn" data-filter="exam">Final Soruları</button>
+              <button class="seg-btn" data-filter="l12a">L12 (Ö1–Ö9)</button>
+              <button class="seg-btn" data-filter="l12b">L12 (Ö10–Ö19)</button>
+            </div>
+          </div>
+
+          <div id="u6ProblemsRoot" class="exam-q-list"></div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <span>BSM307 İşaretler ve Sistemler — Ünite 6 (L12: Sürekli-Zaman Fourier Dönüşümü)</span>
+        <span class="hint">Kısayollar: <kbd>1</kbd>–<kbd>4</kbd> Sekmeler • <kbd>M</kbd> İçindekiler</span>
+      </footer>
+    </div>
+    <aside id="courseDrawer" class="course-drawer" aria-label="Ders İçindekiler Paneli" aria-hidden="true"></aside>
+  </div>
+
+  <script defer src="vendor/katex/katex.min.js"></script>
+  <script defer src="js/math-engine.js"></script>
+  <script defer src="js/shell.js"></script>
+  <script defer src="js/notes-renderer.js"></script>
+  <script defer src="js/fourier-l12-lab.js"></script>
+</body>
+</html>
