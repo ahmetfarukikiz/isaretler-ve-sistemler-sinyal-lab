@@ -853,11 +853,12 @@
       const maxW = s1.param + s2.param;
       const piMode = isPiMultiple(s1.param) && isPiMultiple(s2.param);
       if (piMode) {
-        const halfPiSteps = Math.max(3, Math.ceil((maxW + 0.35 * PI) / (0.5 * PI)));
-        const wLim = halfPiSteps * 0.5 * PI;
+        const halfPiSteps = Math.max(2, Math.ceil((maxW + 0.2 * PI) / (0.5 * PI)));
+        const tickEdge = halfPiSteps * 0.5 * PI;
+        const wLim = tickEdge + 0.35 * PI; // breathing room so rightmost π tick never collides with ω (rad/sn)
         const wTicks = [];
-        const stepPi = wLim > 3.5 * PI ? 1.0 : 0.5;
-        const maxSteps = Math.round(wLim / (stepPi * PI));
+        const stepPi = tickEdge > 3.5 * PI ? 1.0 : 0.5;
+        const maxSteps = Math.round(tickEdge / (stepPi * PI));
         for (let k = -maxSteps; k <= maxSteps; k++) wTicks.push(k * stepPi * PI);
         return { wLim, wTicks, wFormat: (v) => fmtPiFrac(v / PI), isPi: true };
       }
@@ -912,9 +913,35 @@
         x: im.w,
         y: signedImpulseY(im),
         color,
-        label: `${fmtSpectrumPiLabel(im)} @ ${axisInfo.isPi ? fmtPiFrac(im.w / PI) : fmtNum(im.w, 2)}`
+        label: fmtSpectrumPiLabel(im)
       }));
       plotImpulses(ctx, mapX, mapY, items);
+
+      // Clean textbook frequency coordinate markers right at each impulse base on the ω axis
+      const yAxisPx = mapY(0);
+      ctx.save();
+      ctx.font = '600 10.5px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = color;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.6;
+      for (const im of sig.freqImpulses) {
+        const px = mapX(im.w);
+        const yDir = signedImpulseY(im);
+        const wLbl = axisInfo.isPi ? fmtPiFrac(im.w / PI) : fmtNum(im.w, 2);
+        ctx.beginPath();
+        ctx.moveTo(px, yAxisPx - 4);
+        ctx.lineTo(px, yAxisPx + 4);
+        ctx.stroke();
+        if (yDir >= 0) {
+          ctx.textBaseline = 'top';
+          ctx.fillText(wLbl, px, yAxisPx + 6);
+        } else {
+          ctx.textBaseline = 'bottom';
+          ctx.fillText(wLbl, px, yAxisPx - 6);
+        }
+      }
+      ctx.restore();
       return;
     }
 
@@ -1625,6 +1652,32 @@
             return { x: im.w, y: yVal, color: passed ? c.green : c.purple + '88', label: fmtSpectrumPiLabel(im) };
           });
           plotImpulses(ctx, mapX, mapY, items);
+
+          const yAxisPx = mapY(0);
+          ctx.save();
+          ctx.font = '600 10px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          for (const im of cache.freqImps) {
+            const px = mapX(im.w);
+            const yDir = signedImpulseY(im);
+            const col = im.w <= cm.slide + 0.15 ? c.green : c.purple;
+            const wLbl = axisInfo.isPi ? fmtPiFrac(im.w / PI) : fmtNum(im.w, 2);
+            ctx.fillStyle = col;
+            ctx.strokeStyle = col;
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(px, yAxisPx - 3);
+            ctx.lineTo(px, yAxisPx + 3);
+            ctx.stroke();
+            if (yDir >= 0) {
+              ctx.textBaseline = 'top';
+              ctx.fillText(wLbl, px, yAxisPx + 5);
+            } else {
+              ctx.textBaseline = 'bottom';
+              ctx.fillText(wLbl, px, yAxisPx - 5);
+            }
+          }
+          ctx.restore();
         } else {
           ctx.save();
           ctx.strokeStyle = c.blue + '66';
