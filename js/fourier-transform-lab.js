@@ -798,12 +798,24 @@
     if (sl) {
       sl.min = cm.dir === 'time-conv' ? -5 : -10;
       sl.max = cm.dir === 'time-conv' ? 5 : 10;
-      sl.step = cm.dir === 'time-conv' ? 0.05 : 0.1;
+      sl.step = cm.dir === 'time-conv' ? 0.01 : 0.02;
       sl.value = cm.slide;
     }
   }
 
-  function renderConvMul() {
+  function sampleCmCache(cache, x) {
+    const xs = cache.xs, ys = cache.ys;
+    if (!xs.length) return 0;
+    if (x <= xs[0]) return ys[0];
+    const last = xs.length - 1;
+    if (x >= xs[last]) return ys[last];
+    const frac = ((x - xs[0]) / (xs[last] - xs[0])) * last;
+    const i = Math.floor(frac);
+    const t = frac - i;
+    return ys[i] * (1 - t) + ys[Math.min(last, i + 1)] * t;
+  }
+
+  function renderConvMul(slideOnly = false) {
     const cm = state.cm;
     const s1 = makeConvSignal(cm.sig1, cm.p1, 0);
     const s2 = makeConvSignal(cm.sig2, cm.p2, cm.shift2);
@@ -812,45 +824,50 @@
     const pad = { l: 46, r: 16, t: 20, b: 26 };
 
     const isTC = cm.dir === 'time-conv';
-    const p1Lbl = document.getElementById('cmParam1Label');
-    if (p1Lbl) p1Lbl.innerHTML = `1. ${s1.paramLabel}: <strong id="cmParam1Val" class="mono">${fmtNum(cm.p1, 2)}</strong>`;
-    const p2Lbl = document.getElementById('cmParam2Label');
-    if (p2Lbl) p2Lbl.innerHTML = `2. ${s2.paramLabel}: <strong id="cmParam2Val" class="mono">${fmtNum(cm.p2, 2)}</strong>`;
-    const shVal = document.getElementById('cmShift2Val');
-    if (shVal) shVal.textContent = `${fmtNum(cm.shift2, 2)} sn`;
-    const spVal = document.getElementById('cmSpeedVal');
-    if (spVal) spVal.textContent = `${cm.speed.toFixed(2)}x`;
 
-    const sig1Lbl = document.getElementById('cmSig1Label');
-    if (sig1Lbl) sig1Lbl.innerHTML = isTC ? `1. Giriş İşareti ${texInline('x(t)')}` : `1. Çarpan ${texInline('x_1(t)')}`;
-    const sig2Lbl = document.getElementById('cmSig2Label');
-    if (sig2Lbl) sig2Lbl.innerHTML = isTC ? `2. Dürtü Cevabı ${texInline('h(t)')}` : `2. Çarpan ${texInline('x_2(t)')}`;
+    // Fast O(1) interpolated value from precomputed cache (exact for delta)
+    const curVal = isTC
+      ? (s2.kind === 'time-impulse' ? s1.xFn(cm.slide - s2.shift) : sampleCmCache(cache, cm.slide))
+      : (cache.freqImps ? null : sampleCmCache(cache, cm.slide));
 
-    const slLbl = document.getElementById('cmSlideLabel');
-    if (slLbl) slLbl.innerHTML = isTC ? `Kaydırma ${texInline('t')}:` : `Kaydırma ${texInline('\\omega')}:`;
+    // Lightweight plain-text numeric readouts (zero KaTeX reflow during drag/animation!)
     const slVal = document.getElementById('cmSlideVal');
     if (slVal) slVal.textContent = isTC ? `t = ${fmtNum(cm.slide, 2)} sn` : `ω = ${fmtNum(cm.slide, 2)} rad/sn`;
-
-    const curVal = isTC
-      ? evalTimeConvPoint(s1, s2, cm.slide)
-      : (cache.freqImps ? null : C.abs(evalFreqConvPoint(s1, s2, cm.slide)));
     const areaBadge = document.getElementById('cmAreaBadge');
     if (areaBadge) {
-      areaBadge.innerHTML = isTC
-        ? texInline(`y(${fmtNum(cm.slide, 2)}) = ${fmtNum(curVal, 3)}`)
-        : (curVal !== null ? texInline(`|Y(${fmtNum(cm.slide, 2)})| = ${fmtNum(curVal, 3)}`) : texInline(`${cache.freqImps.length}\\text{ aktif dürtü}`));
+      areaBadge.textContent = isTC
+        ? `y(${fmtNum(cm.slide, 2)}) = ${fmtNum(curVal, 3)}`
+        : (curVal !== null ? `|Y(${fmtNum(cm.slide, 2)})| = ${fmtNum(curVal, 3)}` : `${cache.freqImps.length} aktif dürtü`);
     }
 
-    const fBox = document.getElementById('cmFormulaBox');
-    if (fBox) {
-      if (isTC) {
-        fBox.innerHTML = texBlock(
-          `y(t) = (x * h)(t) = \\int_{-\\infty}^{\\infty} x(\\tau)\\,h(t-\\tau)\\,d\\tau \\;\\longleftrightarrow\\; Y(\\omega) = X(\\omega)\\cdot H(\\omega)`
-        ) + `<div class="formula-sub" style="margin-top:6px;">${texInline(`x(t)=${s1.texTime}`)} &nbsp;•&nbsp; ${texInline(`h(t)=${s2.texTime}`)}</div>`;
-      } else {
-        fBox.innerHTML = texBlock(
-          `y(t) = x_1(t)\\cdot x_2(t) \\;\\longleftrightarrow\\; Y(\\omega) = \\frac{1}{2\\pi}\\,(X_1 * X_2)(\\omega) = \\frac{1}{2\\pi}\\int_{-\\infty}^{\\infty} X_1(\\lambda)\\,X_2(\\omega-\\lambda)\\,d\\lambda`
-        ) + `<div class="formula-sub" style="margin-top:6px;">${texInline(`x_1(t)=${s1.texTime}`)} &nbsp;•&nbsp; ${texInline(`x_2(t)=${s2.texTime}`)}</div>`;
+    if (!slideOnly) {
+      const p1Lbl = document.getElementById('cmParam1Label');
+      if (p1Lbl) p1Lbl.innerHTML = `1. ${s1.paramLabel}: <strong id="cmParam1Val" class="mono">${fmtNum(cm.p1, 2)}</strong>`;
+      const p2Lbl = document.getElementById('cmParam2Label');
+      if (p2Lbl) p2Lbl.innerHTML = `2. ${s2.paramLabel}: <strong id="cmParam2Val" class="mono">${fmtNum(cm.p2, 2)}</strong>`;
+      const shVal = document.getElementById('cmShift2Val');
+      if (shVal) shVal.textContent = `${fmtNum(cm.shift2, 2)} sn`;
+      const spVal = document.getElementById('cmSpeedVal');
+      if (spVal) spVal.textContent = `${cm.speed.toFixed(2)}x`;
+
+      const sig1Lbl = document.getElementById('cmSig1Label');
+      if (sig1Lbl) sig1Lbl.innerHTML = isTC ? `1. Giriş İşareti ${texInline('x(t)')}` : `1. Çarpan ${texInline('x_1(t)')}`;
+      const sig2Lbl = document.getElementById('cmSig2Label');
+      if (sig2Lbl) sig2Lbl.innerHTML = isTC ? `2. Dürtü Cevabı ${texInline('h(t)')}` : `2. Çarpan ${texInline('x_2(t)')}`;
+      const slLbl = document.getElementById('cmSlideLabel');
+      if (slLbl) slLbl.innerHTML = isTC ? `Kaydırma ${texInline('t')}:` : `Kaydırma ${texInline('\\omega')}:`;
+
+      const fBox = document.getElementById('cmFormulaBox');
+      if (fBox) {
+        if (isTC) {
+          fBox.innerHTML = texBlock(
+            `y(t) = (x * h)(t) = \\int_{-\\infty}^{\\infty} x(\\tau)\\,h(t-\\tau)\\,d\\tau \\;\\longleftrightarrow\\; Y(\\omega) = X(\\omega)\\cdot H(\\omega)`
+          ) + `<div class="formula-sub" style="margin-top:6px;">${texInline(`x(t)=${s1.texTime}`)} &nbsp;•&nbsp; ${texInline(`h(t)=${s2.texTime}`)}</div>`;
+        } else {
+          fBox.innerHTML = texBlock(
+            `y(t) = x_1(t)\\cdot x_2(t) \\;\\longleftrightarrow\\; Y(\\omega) = \\frac{1}{2\\pi}\\,(X_1 * X_2)(\\omega) = \\frac{1}{2\\pi}\\int_{-\\infty}^{\\infty} X_1(\\lambda)\\,X_2(\\omega-\\lambda)\\,d\\lambda`
+          ) + `<div class="formula-sub" style="margin-top:6px;">${texInline(`x_1(t)=${s1.texTime}`)} &nbsp;•&nbsp; ${texInline(`x_2(t)=${s2.texTime}`)}</div>`;
+        }
       }
     }
 
@@ -861,31 +878,34 @@
 
     if (isTC) {
       // === DIRECTION 1: TIME CONVOLUTION <-> FREQUENCY MULTIPLICATION ===
-      document.getElementById('cmTitleTL').innerHTML = `1. Zaman Çarpıştırma Sahnesi (${texInline('\\tau')} ekseni)`;
       document.getElementById('cmBadgeTL').textContent = `t = ${fmtNum(cm.slide, 2)} sn`;
-      document.getElementById('cmLegendTL').innerHTML =
-        `<span><i class="dot c-blue"></i>Sabit ${texInline('x(\\tau)')}</span>` +
-        `<span><i class="dot c-red"></i>Ters & Kaydırılmış ${texInline('h(t-\\tau)')}</span>` +
-        `<span><i class="dot c-green"></i>Çarpım alanı ${texInline('x(\\tau)h(t-\\tau)')}</span>`;
-
-      document.getElementById('cmTitleTR').innerHTML = `2. Oluşan Konvolüsyon Çıkışı — ${texInline('y(t)=(x*h)(t)')}`;
       document.getElementById('cmBadgeTR').textContent = `Alan = ${fmtNum(curVal, 3)}`;
-      document.getElementById('cmLegendTR').innerHTML =
-        `<span><i class="dot c-green"></i>Şu ana kadar oluşan ${texInline('y(t)')}</span>` +
-        `<span><i class="dot c-blue"></i>Tam eğri (kesikli)</span>`;
 
-      document.getElementById('cmTitleBL').innerHTML = `3. Giriş Spektrumları — ${texInline('|X(\\omega)|')} ve ${texInline('|H(\\omega)|')}`;
-      document.getElementById('cmBadgeBL').textContent = 'Kaydırma yok!';
-      document.getElementById('cmLegendBL').innerHTML =
-        `<span><i class="dot c-blue"></i>${texInline('|X(\\omega)|')}</span>` +
-        `<span><i class="dot c-red"></i>${texInline('|H(\\omega)|')}</span>`;
+      if (!slideOnly) {
+        document.getElementById('cmTitleTL').innerHTML = `1. Zaman Çarpıştırma Sahnesi (${texInline('\\tau')} ekseni)`;
+        document.getElementById('cmLegendTL').innerHTML =
+          `<span><i class="dot c-blue"></i>Sabit ${texInline('x(\\tau)')}</span>` +
+          `<span><i class="dot c-red"></i>Ters & Kaydırılmış ${texInline('h(t-\\tau)')}</span>` +
+          `<span><i class="dot c-green"></i>Çarpım alanı ${texInline('x(\\tau)h(t-\\tau)')}</span>`;
 
-      document.getElementById('cmTitleBR').innerHTML = `4. Çarpım Spektrumu — ${texInline('|Y(\\omega)| = |X(\\omega)\\cdot H(\\omega)|')}`;
-      document.getElementById('cmBadgeBR').textContent = 'Noktasal çarpım';
-      document.getElementById('cmLegendBR').innerHTML =
-        `<span><i class="dot c-green"></i>${texInline('|Y(\\omega)| = |X(\\omega)||H(\\omega)|')}</span>`;
+        document.getElementById('cmTitleTR').innerHTML = `2. Oluşan Konvolüsyon Çıkışı — ${texInline('y(t)=(x*h)(t)')}`;
+        document.getElementById('cmLegendTR').innerHTML =
+          `<span><i class="dot c-green"></i>Şu ana kadar oluşan ${texInline('y(t)')}</span>` +
+          `<span><i class="dot c-blue"></i>Tam eğri (kesikli)</span>`;
 
-      // TL: Collision scene on tau
+        document.getElementById('cmTitleBL').innerHTML = `3. Giriş Spektrumları — ${texInline('|X(\\omega)|')} ve ${texInline('|H(\\omega)|')}`;
+        document.getElementById('cmBadgeBL').textContent = 'Kaydırma yok!';
+        document.getElementById('cmLegendBL').innerHTML =
+          `<span><i class="dot c-blue"></i>${texInline('|X(\\omega)|')}</span>` +
+          `<span><i class="dot c-red"></i>${texInline('|H(\\omega)|')}</span>`;
+
+        document.getElementById('cmTitleBR').innerHTML = `4. Çarpım Spektrumu — ${texInline('|Y(\\omega)| = |X(\\omega)\\cdot H(\\omega)|')}`;
+        document.getElementById('cmBadgeBR').textContent = 'Noktasal çarpım';
+        document.getElementById('cmLegendBR').innerHTML =
+          `<span><i class="dot c-green"></i>${texInline('|Y(\\omega)| = |X(\\omega)||H(\\omega)|')}</span>`;
+      }
+
+      // TL: Collision scene on tau (DYNAMIC)
       if (tlC) {
         const { ctx, w, h } = setupCanvas(tlC);
         clearCanvas(ctx, w, h, c);
@@ -900,8 +920,8 @@
           const y0 = mapY(0);
           ctx.beginPath();
           ctx.moveTo(mapX(-tauLim), y0);
-          for (let i = 0; i <= 320; i++) {
-            const tau = -tauLim + (i / 320) * (2 * tauLim);
+          for (let i = 0; i <= 240; i++) {
+            const tau = -tauLim + (i / 240) * (2 * tauLim);
             ctx.lineTo(mapX(tau), mapY(s1.xFn(tau) * s2.xFn(tCur - tau)));
           }
           ctx.lineTo(mapX(tauLim), y0);
@@ -910,7 +930,7 @@
           ctx.restore();
         }
 
-        plotCurve(ctx, mapX, mapY, -tauLim, tauLim, s1.xFn, c.blue, 2.3, 420);
+        plotCurve(ctx, mapX, mapY, -tauLim, tauLim, s1.xFn, c.blue, 2.3, 280);
         if (s2.kind === 'time-impulse') {
           const tauImp = tCur - s2.shift;
           if (Math.abs(tauImp) <= tauLim) {
@@ -924,18 +944,17 @@
             ctx.restore();
           }
         } else {
-          plotCurve(ctx, mapX, mapY, -tauLim, tauLim, (tau) => s2.xFn(tCur - tau), c.red, 2.1, 420, [6, 4]);
-          plotCurve(ctx, mapX, mapY, -tauLim, tauLim, (tau) => s1.xFn(tau) * s2.xFn(tCur - tau), c.green, 1.8, 360);
+          plotCurve(ctx, mapX, mapY, -tauLim, tauLim, (tau) => s2.xFn(tCur - tau), c.red, 2.1, 280, [6, 4]);
+          plotCurve(ctx, mapX, mapY, -tauLim, tauLim, (tau) => s1.xFn(tau) * s2.xFn(tCur - tau), c.green, 1.8, 240);
         }
       }
 
-      // TR: Emerging y(t)
+      // TR: Emerging y(t) (DYNAMIC)
       if (trC) {
         const { ctx, w, h } = setupCanvas(trC);
         clearCanvas(ctx, w, h, c);
         const { mapX, mapY } = drawGridAndAxes(ctx, w, h, pad, -5, 5, cache.yMin, cache.yMax, { xLabel: 't (sn)', yLabel: 'y(t)' });
 
-        // Full faint dashed reference
         ctx.save();
         ctx.strokeStyle = c.blue + '66';
         ctx.lineWidth = 1.6;
@@ -948,7 +967,6 @@
         ctx.stroke();
         ctx.restore();
 
-        // Traced solid green curve up to cm.slide
         ctx.save();
         ctx.strokeStyle = c.green;
         ctx.lineWidth = 2.7;
@@ -963,7 +981,6 @@
         ctx.stroke();
         ctx.restore();
 
-        // Tracking dot
         ctx.save();
         ctx.strokeStyle = c.green + '88';
         ctx.setLineDash([3, 3]);
@@ -979,139 +996,141 @@
         ctx.restore();
       }
 
-      // BL: |X(ω)| and |H(ω)|
-      if (blC) {
-        const { ctx, w, h } = setupCanvas(blC);
-        clearCanvas(ctx, w, h, c);
-        const wLim = 10;
-        let yMax = 1.5;
-        for (let i = 0; i <= 120; i++) {
-          const ww = -wLim + (i / 120) * 2 * wLim;
-          if (s1.kind !== 'freq-impulse') yMax = Math.max(yMax, C.abs(s1.XFn(ww)));
-          if (s2.kind !== 'freq-impulse') yMax = Math.max(yMax, C.abs(s2.XFn(ww)));
-        }
-        if (s1.kind === 'freq-impulse' || s2.kind === 'freq-impulse') yMax = Math.max(yMax, PI * 1.15);
-        const { mapX, mapY } = drawGridAndAxes(ctx, w, h, pad, -wLim, wLim, -yMax * 0.1, yMax * 1.15, { xLabel: 'ω (rad/sn)', yLabel: '|X|, |H|' });
-        if (s1.kind === 'freq-impulse') {
-          plotImpulses(ctx, mapX, mapY, s1.freqImpulses.map((im) => ({ x: im.w, y: Math.hypot(im.re, im.im), color: c.blue, label: fmtSpectrumPiLabel(im) })));
-        } else {
-          plotCurve(ctx, mapX, mapY, -wLim, wLim, (ww) => C.abs(s1.XFn(ww)), c.blue, 2.2, 420);
-        }
-        if (s2.kind === 'freq-impulse') {
-          plotImpulses(ctx, mapX, mapY, s2.freqImpulses.map((im) => ({ x: im.w, y: Math.hypot(im.re, im.im), color: c.red, label: fmtSpectrumPiLabel(im) })));
-        } else {
-          plotCurve(ctx, mapX, mapY, -wLim, wLim, (ww) => C.abs(s2.XFn(ww)), c.red, 2.0, 420, [5, 4]);
-        }
-      }
-
-      // BR: |Y(ω)| = |X(ω) * H(ω)|
-      if (brC) {
-        const { ctx, w, h } = setupCanvas(brC);
-        clearCanvas(ctx, w, h, c);
-        const wLim = 10;
-        if (s1.kind === 'freq-impulse' || s2.kind === 'freq-impulse') {
-          const impSig = s1.kind === 'freq-impulse' ? s1 : s2;
-          const contSig = s1.kind === 'freq-impulse' ? s2 : s1;
-          const outImps = impSig.freqImpulses.map((im) => {
-            const H = contSig.kind === 'freq-impulse' ? C.make(0, 0) : contSig.XFn(im.w);
-            const Y = C.mul(im, H);
-            return { x: im.w, y: C.abs(Y), color: c.green, label: C.abs(Y) > 1e-3 ? fmtNum(C.abs(Y), 2) : '' };
-          });
-          const yMax = Math.max(1.5, ...outImps.map((o) => o.y * 1.25));
-          const { mapX, mapY } = drawGridAndAxes(ctx, w, h, pad, -wLim, wLim, -yMax * 0.1, yMax, { xLabel: 'ω (rad/sn)', yLabel: '|Y(ω)|' });
-          plotImpulses(ctx, mapX, mapY, outImps);
-        } else {
-          let yMax = 1.0;
-          for (let i = 0; i <= 140; i++) {
-            const ww = -wLim + (i / 140) * 2 * wLim;
-            yMax = Math.max(yMax, C.abs(s1.XFn(ww)) * C.abs(s2.XFn(ww)));
+      // BL & BR are STATIC in time-conv mode — skip during slide/animation!
+      if (!slideOnly) {
+        if (blC) {
+          const { ctx, w, h } = setupCanvas(blC);
+          clearCanvas(ctx, w, h, c);
+          const wLim = 10;
+          let yMax = 1.5;
+          for (let i = 0; i <= 120; i++) {
+            const ww = -wLim + (i / 120) * 2 * wLim;
+            if (s1.kind !== 'freq-impulse') yMax = Math.max(yMax, C.abs(s1.XFn(ww)));
+            if (s2.kind !== 'freq-impulse') yMax = Math.max(yMax, C.abs(s2.XFn(ww)));
           }
-          const { mapX, mapY } = drawGridAndAxes(ctx, w, h, pad, -wLim, wLim, -yMax * 0.1, yMax * 1.18, { xLabel: 'ω (rad/sn)', yLabel: '|Y(ω)|' });
-          plotCurve(ctx, mapX, mapY, -wLim, wLim, (ww) => C.abs(s1.XFn(ww)) * C.abs(s2.XFn(ww)), c.green, 2.6, 460);
+          if (s1.kind === 'freq-impulse' || s2.kind === 'freq-impulse') yMax = Math.max(yMax, PI * 1.15);
+          const { mapX, mapY } = drawGridAndAxes(ctx, w, h, pad, -wLim, wLim, -yMax * 0.1, yMax * 1.15, { xLabel: 'ω (rad/sn)', yLabel: '|X|, |H|' });
+          if (s1.kind === 'freq-impulse') {
+            plotImpulses(ctx, mapX, mapY, s1.freqImpulses.map((im) => ({ x: im.w, y: Math.hypot(im.re, im.im), color: c.blue, label: fmtSpectrumPiLabel(im) })));
+          } else {
+            plotCurve(ctx, mapX, mapY, -wLim, wLim, (ww) => C.abs(s1.XFn(ww)), c.blue, 2.2, 420);
+          }
+          if (s2.kind === 'freq-impulse') {
+            plotImpulses(ctx, mapX, mapY, s2.freqImpulses.map((im) => ({ x: im.w, y: Math.hypot(im.re, im.im), color: c.red, label: fmtSpectrumPiLabel(im) })));
+          } else {
+            plotCurve(ctx, mapX, mapY, -wLim, wLim, (ww) => C.abs(s2.XFn(ww)), c.red, 2.0, 420, [5, 4]);
+          }
+        }
+
+        if (brC) {
+          const { ctx, w, h } = setupCanvas(brC);
+          clearCanvas(ctx, w, h, c);
+          const wLim = 10;
+          if (s1.kind === 'freq-impulse' || s2.kind === 'freq-impulse') {
+            const impSig = s1.kind === 'freq-impulse' ? s1 : s2;
+            const contSig = s1.kind === 'freq-impulse' ? s2 : s1;
+            const outImps = impSig.freqImpulses.map((im) => {
+              const H = contSig.kind === 'freq-impulse' ? C.make(0, 0) : contSig.XFn(im.w);
+              const Y = C.mul(im, H);
+              return { x: im.w, y: C.abs(Y), color: c.green, label: C.abs(Y) > 1e-3 ? fmtNum(C.abs(Y), 2) : '' };
+            });
+            const yMax = Math.max(1.5, ...outImps.map((o) => o.y * 1.25));
+            const { mapX, mapY } = drawGridAndAxes(ctx, w, h, pad, -wLim, wLim, -yMax * 0.1, yMax, { xLabel: 'ω (rad/sn)', yLabel: '|Y(ω)|' });
+            plotImpulses(ctx, mapX, mapY, outImps);
+          } else {
+            let yMax = 1.0;
+            for (let i = 0; i <= 140; i++) {
+              const ww = -wLim + (i / 140) * 2 * wLim;
+              yMax = Math.max(yMax, C.abs(s1.XFn(ww)) * C.abs(s2.XFn(ww)));
+            }
+            const { mapX, mapY } = drawGridAndAxes(ctx, w, h, pad, -wLim, wLim, -yMax * 0.1, yMax * 1.18, { xLabel: 'ω (rad/sn)', yLabel: '|Y(ω)|' });
+            plotCurve(ctx, mapX, mapY, -wLim, wLim, (ww) => C.abs(s1.XFn(ww)) * C.abs(s2.XFn(ww)), c.green, 2.6, 460);
+          }
         }
       }
     } else {
       // === DIRECTION 2: TIME MULTIPLICATION <-> FREQUENCY CONVOLUTION ===
-      document.getElementById('cmTitleTL').innerHTML = `1. Giriş İşaretleri — ${texInline('x_1(t)')} ve ${texInline('x_2(t)')}`;
-      document.getElementById('cmBadgeTL').textContent = 'Zamanda kaydırma yok!';
-      document.getElementById('cmLegendTL').innerHTML =
-        `<span><i class="dot c-blue"></i>${texInline('x_1(t)')}</span>` +
-        `<span><i class="dot c-red"></i>${texInline('x_2(t)')}</span>`;
-
-      document.getElementById('cmTitleTR').innerHTML = `2. Zaman Çarpımı — ${texInline('y(t) = x_1(t)\\cdot x_2(t)')}`;
-      document.getElementById('cmBadgeTR').textContent = 'Noktasal çarpım';
-      document.getElementById('cmLegendTR').innerHTML =
-        `<span><i class="dot c-blue"></i>${texInline('y(t) = x_1(t)\\cdot x_2(t)')}</span>` +
-        `<span><i class="dot c-amber"></i>Zarf ${texInline('\\pm x_1(t)')}</span>`;
-
-      document.getElementById('cmTitleBL').innerHTML = `3. Frekans Çarpıştırma Sahnesi (${texInline('\\lambda')} ekseni)`;
       document.getElementById('cmBadgeBL').textContent = `ω = ${fmtNum(cm.slide, 2)} rad/sn`;
-      document.getElementById('cmLegendBL').innerHTML =
-        `<span><i class="dot c-blue"></i>Sabit ${texInline('|X_1(\\lambda)|')}</span>` +
-        `<span><i class="dot c-red"></i>Kaydırılan ${texInline('|X_2(\\omega-\\lambda)|')}</span>` +
-        `<span><i class="dot c-green"></i>Çakışma alanı</span>`;
-
-      document.getElementById('cmTitleBR').innerHTML = `4. Oluşan Spektrum — ${texInline('Y(\\omega)=\\frac{1}{2\\pi}(X_1*X_2)(\\omega)')}`;
       document.getElementById('cmBadgeBR').textContent = cache.freqImps ? `${cache.freqImps.length} dürtü` : `|Y| = ${fmtNum(curVal, 3)}`;
-      document.getElementById('cmLegendBR').innerHTML = cache.freqImps
-        ? `<span><i class="dot c-green"></i>Oluşan dürtüler (imleç solunda)</span><span><i class="dot c-purple"></i>Kalan dürtüler</span>`
-        : `<span><i class="dot c-green"></i>Şu ana kadar oluşan ${texInline('|Y(\\omega)|')}</span><span><i class="dot c-blue"></i>Tam spektrum (kesikli)</span>`;
 
-      // TL: x1(t) & x2(t)
-      if (tlC) {
-        const { ctx, w, h } = setupCanvas(tlC);
-        clearCanvas(ctx, w, h, c);
-        const { mapX, mapY } = drawGridAndAxes(ctx, w, h, pad, -5, 5, -1.35, 1.35, { xLabel: 't (sn)', yLabel: 'x₁, x₂' });
-        plotCurve(ctx, mapX, mapY, -5, 5, s1.xFn, c.blue, 2.2, 420);
-        if (s2.kind === 'time-impulse') {
-          plotImpulses(ctx, mapX, mapY, [{ x: s2.shift, y: 1.1, color: c.red, label: 'δ(t−t₀)' }]);
-        } else {
-          plotCurve(ctx, mapX, mapY, -5, 5, s2.xFn, c.red, 1.9, 420, [5, 4]);
-        }
-      }
+      if (!slideOnly) {
+        document.getElementById('cmTitleTL').innerHTML = `1. Giriş İşaretleri — ${texInline('x_1(t)')} ve ${texInline('x_2(t)')}`;
+        document.getElementById('cmBadgeTL').textContent = 'Zamanda kaydırma yok!';
+        document.getElementById('cmLegendTL').innerHTML =
+          `<span><i class="dot c-blue"></i>${texInline('x_1(t)')}</span>` +
+          `<span><i class="dot c-red"></i>${texInline('x_2(t)')}</span>`;
 
-      // TR: y(t) = x1(t) * x2(t)
-      if (trC) {
-        const { ctx, w, h } = setupCanvas(trC);
-        clearCanvas(ctx, w, h, c);
-        const { mapX, mapY } = drawGridAndAxes(ctx, w, h, pad, -5, 5, -1.35, 1.35, { xLabel: 't (sn)', yLabel: 'y(t)' });
-        if (s2.kind === 'time-impulse') {
-          const val = s1.xFn(s2.shift);
-          plotCurve(ctx, mapX, mapY, -5, 5, s1.xFn, c.amber + '77', 1.4, 320, [4, 4]);
-          plotImpulses(ctx, mapX, mapY, [{ x: s2.shift, y: val, color: c.blue, label: `x₁(t₀)·δ` }]);
-        } else {
-          if (s2.kind === 'freq-impulse') {
-            plotCurve(ctx, mapX, mapY, -5, 5, s1.xFn, c.amber + '88', 1.4, 340, [4, 4]);
-            plotCurve(ctx, mapX, mapY, -5, 5, (t) => -s1.xFn(t), c.amber + '88', 1.4, 340, [4, 4]);
+        document.getElementById('cmTitleTR').innerHTML = `2. Zaman Çarpımı — ${texInline('y(t) = x_1(t)\\cdot x_2(t)')}`;
+        document.getElementById('cmBadgeTR').textContent = 'Noktasal çarpım';
+        document.getElementById('cmLegendTR').innerHTML =
+          `<span><i class="dot c-blue"></i>${texInline('y(t) = x_1(t)\\cdot x_2(t)')}</span>` +
+          `<span><i class="dot c-amber"></i>Zarf ${texInline('\\pm x_1(t)')}</span>`;
+
+        document.getElementById('cmTitleBL').innerHTML = `3. Frekans Çarpıştırma Sahnesi (${texInline('\\lambda')} ekseni)`;
+        document.getElementById('cmLegendBL').innerHTML =
+          `<span><i class="dot c-blue"></i>Sabit ${texInline('|X_1(\\lambda)|')}</span>` +
+          `<span><i class="dot c-red"></i>Kaydırılan ${texInline('|X_2(\\omega-\\lambda)|')}</span>` +
+          `<span><i class="dot c-green"></i>Çakışma alanı</span>`;
+
+        document.getElementById('cmTitleBR').innerHTML = `4. Oluşan Spektrum — ${texInline('Y(\\omega)=\\frac{1}{2\\pi}(X_1*X_2)(\\omega)')}`;
+        document.getElementById('cmLegendBR').innerHTML = cache.freqImps
+          ? `<span><i class="dot c-green"></i>Oluşan dürtüler (imleç solunda)</span><span><i class="dot c-purple"></i>Kalan dürtüler</span>`
+          : `<span><i class="dot c-green"></i>Şu ana kadar oluşan ${texInline('|Y(\\omega)|')}</span><span><i class="dot c-blue"></i>Tam spektrum (kesikli)</span>`;
+
+        // TL & TR are STATIC in time-mult mode — skip during slide/animation!
+        if (tlC) {
+          const { ctx, w, h } = setupCanvas(tlC);
+          clearCanvas(ctx, w, h, c);
+          const { mapX, mapY } = drawGridAndAxes(ctx, w, h, pad, -5, 5, -1.35, 1.35, { xLabel: 't (sn)', yLabel: 'x₁, x₂' });
+          plotCurve(ctx, mapX, mapY, -5, 5, s1.xFn, c.blue, 2.2, 420);
+          if (s2.kind === 'time-impulse') {
+            plotImpulses(ctx, mapX, mapY, [{ x: s2.shift, y: 1.1, color: c.red, label: 'δ(t−t₀)' }]);
+          } else {
+            plotCurve(ctx, mapX, mapY, -5, 5, s2.xFn, c.red, 1.9, 420, [5, 4]);
           }
-          plotCurve(ctx, mapX, mapY, -5, 5, (t) => s1.xFn(t) * s2.xFn(t), c.blue, 2.5, 480);
+        }
+
+        if (trC) {
+          const { ctx, w, h } = setupCanvas(trC);
+          clearCanvas(ctx, w, h, c);
+          const { mapX, mapY } = drawGridAndAxes(ctx, w, h, pad, -5, 5, -1.35, 1.35, { xLabel: 't (sn)', yLabel: 'y(t)' });
+          if (s2.kind === 'time-impulse') {
+            const val = s1.xFn(s2.shift);
+            plotCurve(ctx, mapX, mapY, -5, 5, s1.xFn, c.amber + '77', 1.4, 320, [4, 4]);
+            plotImpulses(ctx, mapX, mapY, [{ x: s2.shift, y: val, color: c.blue, label: `x₁(t₀)·δ` }]);
+          } else {
+            if (s2.kind === 'freq-impulse') {
+              plotCurve(ctx, mapX, mapY, -5, 5, s1.xFn, c.amber + '88', 1.4, 340, [4, 4]);
+              plotCurve(ctx, mapX, mapY, -5, 5, (t) => -s1.xFn(t), c.amber + '88', 1.4, 340, [4, 4]);
+            }
+            plotCurve(ctx, mapX, mapY, -5, 5, (t) => s1.xFn(t) * s2.xFn(t), c.blue, 2.5, 480);
+          }
         }
       }
 
-      // BL: Frequency collision scene on lambda
+      // BL: Frequency collision scene on lambda (DYNAMIC)
       if (blC) {
         const { ctx, w, h } = setupCanvas(blC);
         clearCanvas(ctx, w, h, c);
         const lamLim = 10;
         const wCur = cm.slide;
         let yMax = 1.5;
-        for (let i = 0; i <= 120; i++) {
-          const lam = -lamLim + (i / 120) * 2 * lamLim;
+        for (let i = 0; i <= 80; i++) {
+          const lam = -lamLim + (i / 80) * 2 * lamLim;
           if (s1.kind !== 'freq-impulse') yMax = Math.max(yMax, C.abs(s1.XFn(lam)));
-          if (s2.kind !== 'freq-impulse') yMax = Math.max(yMax, C.abs(s2.XFn(wCur - lam)));
+          if (s2.kind !== 'freq-impulse') yMax = Math.max(yMax, C.abs(s2.XFn(lam)));
         }
         if (s1.kind === 'freq-impulse' || s2.kind === 'freq-impulse') yMax = Math.max(yMax, PI * 1.15);
         const { mapX, mapY } = drawGridAndAxes(ctx, w, h, pad, -lamLim, lamLim, -yMax * 0.12, yMax * 1.18, { xLabel: 'λ (rad/sn)', yLabel: '|X₁(λ)|, |X₂(ω−λ)|' });
 
-        // Shaded overlap if both continuous
         if (s1.kind !== 'freq-impulse' && s2.kind !== 'freq-impulse') {
           ctx.save();
           ctx.fillStyle = c.green + '38';
           const y0 = mapY(0);
           ctx.beginPath();
           ctx.moveTo(mapX(-lamLim), y0);
-          for (let i = 0; i <= 260; i++) {
-            const lam = -lamLim + (i / 260) * 2 * lamLim;
+          for (let i = 0; i <= 200; i++) {
+            const lam = -lamLim + (i / 200) * 2 * lamLim;
             const prod = Math.min(C.abs(s1.XFn(lam)), C.abs(s2.XFn(wCur - lam)));
             ctx.lineTo(mapX(lam), mapY(prod));
           }
@@ -1124,7 +1143,7 @@
         if (s1.kind === 'freq-impulse') {
           plotImpulses(ctx, mapX, mapY, s1.freqImpulses.map((im) => ({ x: im.w, y: Math.hypot(im.re, im.im), color: c.blue, label: '' })));
         } else {
-          plotCurve(ctx, mapX, mapY, -lamLim, lamLim, (lam) => C.abs(s1.XFn(lam)), c.blue, 2.2, 400);
+          plotCurve(ctx, mapX, mapY, -lamLim, lamLim, (lam) => C.abs(s1.XFn(lam)), c.blue, 2.2, 260);
         }
 
         if (s2.kind === 'freq-impulse') {
@@ -1132,7 +1151,6 @@
             .map((im) => ({ x: wCur - im.w, y: Math.hypot(im.re, im.im), color: c.red, label: '' }))
             .filter((im) => Math.abs(im.x) <= lamLim);
           plotImpulses(ctx, mapX, mapY, shiftedImps);
-          // Highlight sample points where red impulses hit X1(lambda)
           if (s1.kind !== 'freq-impulse') {
             ctx.save();
             ctx.fillStyle = c.green;
@@ -1145,11 +1163,11 @@
             ctx.restore();
           }
         } else {
-          plotCurve(ctx, mapX, mapY, -lamLim, lamLim, (lam) => C.abs(s2.XFn(wCur - lam)), c.red, 2.0, 400, [6, 4]);
+          plotCurve(ctx, mapX, mapY, -lamLim, lamLim, (lam) => C.abs(s2.XFn(wCur - lam)), c.red, 2.0, 260, [6, 4]);
         }
       }
 
-      // BR: Emerging Y(ω) = (1/2π)(X1 * X2)(ω)
+      // BR: Emerging Y(ω) = (1/2π)(X1 * X2)(ω) (DYNAMIC)
       if (brC) {
         const { ctx, w, h } = setupCanvas(brC);
         clearCanvas(ctx, w, h, c);
@@ -1160,7 +1178,6 @@
         });
 
         if (cache.freqImps) {
-          // Cursor vertical line at current ω
           ctx.save();
           ctx.strokeStyle = c.green + '99';
           ctx.lineWidth = 1.5;
@@ -1178,7 +1195,6 @@
           });
           plotImpulses(ctx, mapX, mapY, items);
         } else {
-          // Full faint dashed spectrum
           ctx.save();
           ctx.strokeStyle = c.blue + '66';
           ctx.lineWidth = 1.6;
@@ -1191,7 +1207,6 @@
           ctx.stroke();
           ctx.restore();
 
-          // Traced green up to cm.slide
           ctx.save();
           ctx.strokeStyle = c.green;
           ctx.lineWidth = 2.6;
@@ -1232,7 +1247,7 @@
       if (state.cm.slide > mx) state.cm.slide = mn;
       const sl = document.getElementById('cmSlide');
       if (sl) sl.value = state.cm.slide.toFixed(2);
-      renderConvMul();
+      renderConvMul(true);
     }
     requestAnimationFrame(animateCm);
   }
@@ -1319,10 +1334,15 @@
     document.getElementById('cmParam1').addEventListener('input', (e) => { state.cm.p1 = parseFloat(e.target.value); state.cm.preset = ''; renderConvMul(); });
     document.getElementById('cmParam2').addEventListener('input', (e) => { state.cm.p2 = parseFloat(e.target.value); state.cm.preset = ''; renderConvMul(); });
     document.getElementById('cmShift2').addEventListener('input', (e) => { state.cm.shift2 = parseFloat(e.target.value); state.cm.preset = ''; renderConvMul(); });
-    document.getElementById('cmSlide').addEventListener('input', (e) => { state.cm.slide = parseFloat(e.target.value); renderConvMul(); });
-    document.getElementById('cmSpeed').addEventListener('input', (e) => { state.cm.speed = parseFloat(e.target.value); renderConvMul(); });
+    document.getElementById('cmSlide').addEventListener('input', (e) => { state.cm.slide = parseFloat(e.target.value); renderConvMul(true); });
+    document.getElementById('cmSpeed').addEventListener('input', (e) => {
+      state.cm.speed = parseFloat(e.target.value);
+      const spVal = document.getElementById('cmSpeedVal');
+      if (spVal) spVal.textContent = `${state.cm.speed.toFixed(2)}x`;
+    });
     document.getElementById('cmPlayBtn').addEventListener('click', (e) => {
       state.cm.playing = !state.cm.playing;
+      state.cm.lastTs = null;
       e.target.textContent = state.cm.playing ? '⏸ Duraklat' : '▶ Oynat';
     });
     document.getElementById('cmResetBtn').addEventListener('click', () => {
@@ -1331,7 +1351,7 @@
       if (playBtn) playBtn.textContent = '▶ Oynat';
       state.cm.slide = state.cm.dir === 'time-conv' ? -5 : -10;
       syncCmControlsUI();
-      renderConvMul();
+      renderConvMul(true);
     });
 
     render();
