@@ -796,9 +796,14 @@
     const sh = document.getElementById('cmShift2'); if (sh) sh.value = cm.shift2;
     const sl = document.getElementById('cmSlide');
     if (sl) {
-      sl.min = cm.dir === 'time-conv' ? -5 : -10;
-      sl.max = cm.dir === 'time-conv' ? 5 : 10;
-      sl.step = cm.dir === 'time-conv' ? 0.01 : 0.02;
+      const s1 = makeConvSignal(cm.sig1, cm.p1, 0);
+      const s2 = makeConvSignal(cm.sig2, cm.p2, cm.shift2);
+      const ax = getCmFreqAxis(s1, s2);
+      const lim = cm.dir === 'time-conv' ? 5 : ax.wLim;
+      sl.min = (-lim).toFixed(4);
+      sl.max = lim.toFixed(4);
+      sl.step = cm.dir === 'time-conv' ? 0.01 : (lim <= 6.5 ? 0.01 : 0.02);
+      cm.slide = Math.max(-lim, Math.min(lim, cm.slide));
       sl.value = cm.slide;
     }
   }
@@ -827,6 +832,119 @@
     return a;
   }
 
+  function signedImpulseY(im) {
+    if (Math.abs(im.im) < 1e-3) return im.re;
+    if (Math.abs(im.re) < 1e-3) return -im.im; // +pi/j (im=-pi) -> +pi UP; -pi/j (im=+pi) -> -pi DOWN
+    return Math.hypot(im.re, im.im);
+  }
+
+  function isPiMultiple(w) {
+    const r = w / PI;
+    for (const q of [1, 2, 3, 4, 6, 12]) {
+      const p = Math.round(r * q);
+      if (p !== 0 && Math.abs(r - p / q) < 1e-3) return true;
+    }
+    return false;
+  }
+
+  function getCmFreqAxis(s1, s2) {
+    const bothImp = s1.kind === 'freq-impulse' && s2.kind === 'freq-impulse';
+    if (bothImp) {
+      const maxW = s1.param + s2.param;
+      const piMode = isPiMultiple(s1.param) && isPiMultiple(s2.param);
+      if (piMode) {
+        const halfPiSteps = Math.max(3, Math.ceil((maxW + 0.35 * PI) / (0.5 * PI)));
+        const wLim = halfPiSteps * 0.5 * PI;
+        const wTicks = [];
+        const stepPi = wLim > 3.5 * PI ? 1.0 : 0.5;
+        const maxSteps = Math.round(wLim / (stepPi * PI));
+        for (let k = -maxSteps; k <= maxSteps; k++) wTicks.push(k * stepPi * PI);
+        return { wLim, wTicks, wFormat: (v) => fmtPiFrac(v / PI), isPi: true };
+      }
+      const wLim = Math.max(5, Math.ceil(maxW + 2));
+      return { wLim, wTicks: null, wFormat: null, isPi: false };
+    }
+    return { wLim: 10, wTicks: null, wFormat: null, isPi: false };
+  }
+
+  function texSpectrumWeightPi(z) {
+    const m = C.abs(z);
+    if (m < 1e-4) return '0';
+    if (Math.abs(z.im) < 1e-3) return texPiFrac(z.re / PI);
+    if (Math.abs(z.re) < 1e-3) {
+      // z = -j*m => +(m/pi)*pi/j ; z = +j*m => -(m/pi)*pi/j
+      const ratio = Math.abs(z.im) / PI;
+      const sign = z.im < 0 ? '' : '-';
+      const pTex = texPiFrac(ratio);
+      if (pTex.startsWith('\\frac{')) {
+        const inner = pTex.slice(6);
+        const idx = inner.indexOf('}{');
+        if (idx !== -1) {
+          const num = inner.slice(0, idx);
+          const den = inner.slice(idx + 2, -1);
+          return `${sign}\\frac{${num}}{${den}j}`;
+        }
+      }
+      return `${sign}\\frac{${pTex}}{j}`;
+    }
+    const d = rad2deg(C.arg(z));
+    return `${texPiFrac(m / PI)}\\angle ${fmtNum(d, 1)}^\\circ`;
+  }
+
+  function drawSingleSpectrumCanvas(canvas, sig, color, c, pad, axisInfo) {
+    if (!canvas) return;
+    const { ctx, w, h } = setupCanvas(canvas);
+    clearCanvas(ctx, w, h, c);
+    const { wLim, wTicks, wFormat } = axisInfo;
+
+    if (sig.kind === 'freq-impulse') {
+      const yVals = sig.freqImpulses.map(signedImpulseY);
+      const maxAbs = Math.max(PI, ...yVals.map((v) => Math.abs(v)));
+      const hasNeg = yVals.some((v) => v < -1e-3);
+      const yMin = hasNeg ? -maxAbs * 1.38 : -maxAbs * 0.16;
+      const yMax = maxAbs * 1.38;
+      const { mapX, mapY } = drawGridAndAxes(ctx, w, h, pad, -wLim, wLim, yMin, yMax, {
+        xTicks: wTicks, xFormat: wFormat,
+        xLabel: 'ω (rad/sn)',
+        yLabel: hasNeg ? 'Ağırlık (işaretli)' : 'Ağırlık'
+      });
+      const items = sig.freqImpulses.map((im) => ({
+        x: im.w,
+        y: signedImpulseY(im),
+        color,
+        label: `${fmtSpectrumPiLabel(im)} @ ${axisInfo.isPi ? fmtPiFrac(im.w / PI) : fmtNum(im.w, 2)}`
+      }));
+      plotImpulses(ctx, mapX, mapY, items);
+      return;
+    }
+
+    // Continuous or time-impulse (delta -> e^{-j w t0})
+    let maxMag = 1.1;
+    let hasNegRe = false;
+    let hasIm = false;
+    for (let i = 0; i <= 120; i++) {
+      const ww = -wLim + (i / 120) * 2 * wLim;
+      const v = sig.XFn(ww);
+      maxMag = Math.max(maxMag, C.abs(v));
+      if (v.re < -1e-3) hasNegRe = true;
+      if (Math.abs(v.im) > 1e-3) hasIm = true;
+    }
+    const yMin = (hasNegRe || hasIm) ? -maxMag * 1.18 : -maxMag * 0.12;
+    const yMax = maxMag * 1.18;
+    const { mapX, mapY } = drawGridAndAxes(ctx, w, h, pad, -wLim, wLim, yMin, yMax, {
+      xTicks: wTicks, xFormat: wFormat,
+      xLabel: 'ω (rad/sn)',
+      yLabel: hasIm ? '|X|, Re, Im' : 'X(ω)'
+    });
+    if (hasIm) {
+      plotCurve(ctx, mapX, mapY, -wLim, wLim, (ww) => sig.XFn(ww).re, c.green, 1.5, 320);
+      plotCurve(ctx, mapX, mapY, -wLim, wLim, (ww) => sig.XFn(ww).im, c.pink, 1.4, 320, [5, 4]);
+      plotCurve(ctx, mapX, mapY, -wLim, wLim, (ww) => C.abs(sig.XFn(ww)), color, 2.3, 340);
+    } else {
+      plotCurve(ctx, mapX, mapY, -wLim, wLim, (ww) => sig.XFn(ww).re, color, 2.3, 340);
+    }
+  }
+
   function buildConvMulStepsHtml(s1, s2, dir) {
     const step = (head, note, eq) =>
       `<li><span class="step-head">${head}</span><p class="step-note">${note}</p>${eq ? texBlock(eq) : ''}</li>`;
@@ -836,36 +954,53 @@
         ? ` Ayrıca 2. işaretin kendi ${texInline('t_0 = ' + texFrac(s2.shift))} kayması vardır; bu yüzden tepe/başlangıç noktası ${texInline('\\tau = t - (' + texFrac(s2.shift) + ')')} konumunda hareket eder.`
         : '';
 
+      let supportDesc = '';
+      if (s2.type === 'rect') {
+        const bT = texFrac(s2.param);
+        supportDesc = ` Dikdörtgen darbe aynalanınca biçimi değişmez; ${texInline('h(t-\\tau)')} tam olarak ${texInline(`[t - ${bT},\\; t + ${bT}]`)} aralığında ${texInline('1')}, dışında ${texInline('0')} olur.`;
+      } else if (s2.type === 'exp1') {
+        supportDesc = ` Nedensel üstel ${texInline('e^{-b\\tau}u(\\tau)')} aynalanınca sola bakar (${texInline('\\tau \\le 0')}); ${texInline('t')} kadar kaydırılınca ${texInline('\\tau \\le t')} bölgesinde aktiftir ve tepesi tam ${texInline('\\tau = t')} noktasında yürür.`;
+      } else if (s2.kind === 'time-impulse') {
+        supportDesc = ` Dürtü aynalanıp ${texInline('t')} kadar kaydırılınca tam ${texInline(`\\tau = t - (${texFrac(s2.shift)})`)} noktasına oturur.`;
+      }
+
       const step1 = s2.kind === 'time-impulse'
         ? step(
-            '1. Hangi İşaret Sabit, Hangisi Kaydırılıyor? (Ters Çevir & Kaydır)',
-            `Üst soldaki ${texInline('\\tau')} ekseninde mavi ${texInline('x(\\tau)')} sabit kalır. Kırmızı dürtü ${texInline(`h(\\tau) = ${s2.texTime}`)} önce ${texInline('\\tau=0')}'a göre aynalanır (${texInline('h(-\\tau)')}), sonra ${texInline('t')} kadar kaydırılarak tam ${texInline('\\tau = t - (' + texFrac(s2.shift) + ')')} konumuna gelir.${shNote}`,
+            '1. Hangi İşaret Sabit, Hangisi Ters Çevrilip Kaydırılıyor?',
+            `Üst soldaki ${texInline('\\tau')} ekseninde mavi ${texInline('x(\\tau)')} sabit kalır. Kırmızı dürtü ${texInline(`h(\\tau) = ${s2.texTime}`)} aynalanıp ${texInline('t')} kadar kaydırılır.${supportDesc}`,
             `h(t - \\tau) = \\delta\\!\\left(t - \\tau - ${texFrac(s2.shift)}\\right) = \\delta\\!\\left(\\tau - (t - ${texFrac(s2.shift)})\\right)`
           )
         : step(
-            '1. Hangi İşaret Sabit, Hangisi Kaydırılıyor? (Ters Çevir & Kaydır)',
-            `Üst soldaki ${texInline('\\tau')} ekseninde mavi ${texInline('x(\\tau)')} sabit durur. Kırmızı ${texInline('h(\\tau)')} önce ${texInline('\\tau \\to -\\tau')} ile <strong>ters çevrilir</strong> (aynalama), ardından kaydırma parametresi ${texInline('t')} kadar sağa (${texInline('t>0')}) veya sola (${texInline('t<0')}) ötelenir.${shNote}`,
+            '1. Hangi İşaret Sabit, Hangisi Ters Çevrilip Kaydırılıyor?',
+            `Üst soldaki ${texInline('\\tau')} ekseninde mavi ${texInline('x(\\tau)')} sabit durur. Kırmızı ${texInline('h(\\tau)')} önce ${texInline('\\tau \\to -\\tau')} ile <strong>ters çevrilir</strong> (aynalama), ardından ${texInline('t')} kadar ötelenir.${supportDesc}${shNote}`,
             `h(\\tau) \\xrightarrow{\\text{ayna}} h(-\\tau) \\xrightarrow{\\text{ötele } t} h(t - \\tau)`
           );
 
       let analyticHint = '';
-      if (s1.type === 'rect' && s2.type === 'rect' && Math.abs(s1.param - s2.param) < 1e-3 && Math.abs(s2.shift) < 1e-3) {
-        analyticHint = `İki eş kare darbenin çakışma uzunluğu ${texInline('t=0')}'da maksimum (${texInline('2a=' + texFrac(2 * s1.param))}) olur ve doğrusal azalarak tam bir <strong>üçgen</strong> oluşturur.`;
+      let analyticEq = `y(t) = \\int_{-\\infty}^{\\infty} \\underbrace{x(\\tau)}_{\\text{mavi (sabit)}}\\cdot\\underbrace{h(t-\\tau)}_{\\text{kırmızı (kayan)}}\\,d\\tau`;
+      if (s1.type === 'rect' && s2.type === 'rect' && Math.abs(s2.shift) < 1e-3) {
+        const aT = texFrac(s1.param), bT = texFrac(s2.param);
+        const sumT = texFrac(s1.param + s2.param);
+        const min2 = texFrac(2 * Math.min(s1.param, s2.param));
+        analyticHint = `Mavi aralık ${texInline(`[-${aT},\\,${aT}]`)} ile kırmızı aralık ${texInline(`[t-${bT},\\,t+${bT}]`)} çakışmadığında (${texInline(`|t| > ${sumT}`)}) alan ${texInline('0')}'dır; çakışma uzunluğu en fazla ${texInline(min2)} olur (${Math.abs(s1.param - s2.param) < 1e-3 ? 'tam üçgen' : 'yamuk'}).`;
+        analyticEq = `y(t) = \\int_{\\max(-${aT},\\,t-${bT})}^{\\min(${aT},\\,t+${bT})} 1\\cdot 1\\,d\\tau = \\max\\!\\Big(0,\\; \\min(${aT}, t+${bT}) - \\max(-${aT}, t-${bT})\\Big)`;
       } else if (s2.kind === 'time-impulse') {
         analyticHint = `Dürtünün eleme özelliği sayesinde integral tek bir noktayı çeker: çıkış ${texInline('y(t) = x(t - t_0)')} olarak girişin bozulmadan ötelenmiş hâlidir (L12 Örnek 16).`;
+        analyticEq = `y(t) = \\int_{-\\infty}^{\\infty} x(\\tau)\\,\\delta\\!\\left(\\tau - (t - ${texFrac(s2.shift)})\\right)d\\tau = x\\!\\left(t - ${texFrac(s2.shift)}\\right)`;
       } else if (s1.type === 'exp1' && s2.type === 'exp1' && Math.abs(s2.shift) < 1e-3) {
-        analyticHint = Math.abs(s1.param - s2.param) < 1e-3
-          ? `Aynı kutup (${texInline('a=b')}) durumunda çıkış ${texInline('y(t) = t\\,e^{-at}u(t)')} olur (L12 Örnek 11 & 17).`
-          : `Farklı kutuplarda (${texInline('a\\neq b')}) çıkış ${texInline('y(t) = \\frac{1}{b-a}(e^{-at}-e^{-bt})u(t)')} olur (L12 Örnek 17).`;
+        const aT = texFrac(s1.param), bT = texFrac(s2.param);
+        if (Math.abs(s1.param - s2.param) < 1e-3) {
+          analyticHint = `${texInline('t<0')} için çakışma yoktur (${texInline('y(t)=0')}). ${texInline('t\\ge 0')} için çakışma aralığı ${texInline('[0, t]')} olur ve ${texInline('a=b')} olduğundan üstel terimler sadeleşir (L12 Örnek 11 & 17):`;
+          analyticEq = `y(t) = \\int_{0}^{t} e^{-${aT}\\tau}\\,e^{-${aT}(t-\\tau)}\\,d\\tau = e^{-${aT}t}\\int_{0}^{t} 1\\,d\\tau = t\\,e^{-${aT}t}\\,u(t)`;
+        } else {
+          analyticHint = `${texInline('t<0')} için çakışma yoktur (${texInline('y(t)=0')}). ${texInline('t\\ge 0')} için mavi (${texInline('\\tau\\ge 0')}) ile kırmızı (${texInline('\\tau\\le t')}) yalnız ${texInline('[0, t]')} aralığında çakışır (L12 Örnek 17):`;
+          analyticEq = `y(t) = \\int_{0}^{t} e^{-${aT}\\tau}\\,e^{-${bT}(t-\\tau)}\\,d\\tau = \\frac{1}{${bT}-${aT}}\\left(e^{-${aT}t} - e^{-${bT}t}\\right)u(t)`;
+        }
       } else {
         analyticHint = `Her sabit ${texInline('t')} anında mavi ve kırmızı eğriler aynı ${texInline('\\tau')} noktalarında <strong>nokta nokta çarpılır</strong>; elde edilen yeşil eğrinin altındaki net alan üst sağ grafikte tek bir ${texInline('y(t)')} noktası oluşturur.`;
       }
 
-      const step2 = step(
-        '2. Çarpım ve Alan (İntegral) Oluşumu',
-        analyticHint,
-        `y(t) = \\int_{-\\infty}^{\\infty} \\underbrace{x(\\tau)}_{\\text{mavi (sabit)}}\\cdot\\underbrace{h(t-\\tau)}_{\\text{kırmızı (kayan)}}\\,d\\tau`
-      );
+      const step2 = step('2. Çakışma Sınırları, Çarpım ve Alan (İntegral) Oluşumu', analyticHint, analyticEq);
 
       // Step 3: Exact Magnitude Multiplication & Phase Addition at test frequency w_p = 1 rad/sn
       let step3;
@@ -899,8 +1034,8 @@
       }
 
       const step4 = step(
-        '4. İki Domen Özeti — Neden Frekansta Çok Daha Kolay?',
-        `Zamanda her ${texInline('t')} değeri için ayrı ayrı aynalama, kaydırma ve integral almak gerekirken; Fourier domeninde alt sol grafikteki mavi ve kırmızı eğrileri aynı ${texInline('\\omega')} hizasında doğrudan çarpmak alt sağdaki ${texInline('|Y(\\omega)|')} spektrumunu tek adımda verir.`,
+        '4. Ayrı Spektrumlar (Grafik 3a–3b) ve İkilik Özeti',
+        `Yukarıdaki <strong>3a</strong> ve <strong>3b</strong> grafiklerinden her iki işaretin spektrumunu ayrı ayrı okuyabilirsiniz; alt satırda bunların çarpımı tek adımda ${texInline('|Y(\\omega)|')}'yi verir:`,
         `X(\\omega) = ${s1.texFreq}, \\qquad H(\\omega) = ${s2.texFreq}`
       );
 
@@ -908,36 +1043,111 @@
     }
 
     // === DIRECTION 2: TIME MULTIPLICATION <-> FREQUENCY CONVOLUTION ===
+    if (s1.kind === 'freq-impulse' && s2.kind === 'freq-impulse') {
+      // Detailed pairwise impulse convolution walkthrough (L12 Ö18, Ö19, cos*cos, sin*sin)
+      const listImpTex = (imps, varSym) => imps.map((im) => {
+        const wT = texOmegaSmart(im.w);
+        const wtT = texSpectrumWeightPi(im);
+        const shiftT = im.w === 0 ? varSym : (im.w > 0 ? `${varSym} - ${wT}` : `${varSym} + ${texOmegaSmart(-im.w)}`);
+        return `\\left(${wtT}\\right)\\delta(${shiftT})`;
+      }).join(' + ');
+
+      const mStep1 = step(
+        '1. İki İşaretin Ayrı Frekans Spektrumlarını Okuma (Grafik 3a ve 3b)',
+        `Önce zaman çarpımındaki iki işaretin spektrumlarını yukarıdaki <strong>3a (mavi)</strong> ve <strong>3b (kırmızı)</strong> grafiklerinden ayrı ayrı okuruz (konum ${texInline('\\omega_0')} ve işaretli kompleks ağırlık):`,
+        `\\begin{aligned} X_1(\\lambda) &= ${s1.texFreq} \\\\ X_2(\\lambda) &= ${s2.texFreq} \\end{aligned}`
+      );
+
+      const mirrorLines = s2.freqImpulses.map((im, idx) => {
+        const wbT = texOmegaSmart(im.w);
+        const wtT = texSpectrumWeightPi(im);
+        const dirWord = signedImpulseY(im) >= 0 ? '\\text{yukarı}' : '\\text{aşağı}';
+        const movedPos = im.w > 0 ? `\\omega - ${wbT}` : `\\omega + ${texOmegaSmart(-im.w)}`;
+        return `\\text{Kırmızı } ${idx + 1}\\text{ (orijinal } ${wbT}\\text{, ağırlık } ${wtT}\\text{, }${dirWord}\\text{)} \\;\\longrightarrow\\; \\lambda = ${movedPos}`;
+      }).join(' \\\\ ');
+
+      const mStep2 = step(
+        '2. X₂(λ) Spektrumunu Aynalama ve ω Kadar Kaydırma: X₂(ω − λ)',
+        `Frekans çarpıştırma sahnesinde (<strong>Grafik 4</strong>) mavi ${texInline('X_1(\\lambda)')} sabit kalır. Kırmızı ${texInline('X_2(\\lambda)')} içinde ${texInline('\\lambda \\to \\omega - \\lambda')} yazıldığında her kırmızı dürtünün ağırlığı ve yönü (yukarı/aşağı) <strong>korunur</strong>, ancak konumu ters çevrilip ${texInline('\\omega')} kadar kayar:`,
+        `\\begin{aligned} ${mirrorLines} \\end{aligned}`
+      );
+
+      // Pairwise collision enumeration!
+      const pairLines = [];
+      const sumByW = [];
+      let pNum = 0;
+      for (const a of s1.freqImpulses) {
+        for (const b of s2.freqImpulses) {
+          pNum++;
+          const wHit = a.w + b.w;
+          const prod = C.scale(C.mul(a, b), 1 / TWO_PI);
+          const waT = texOmegaSmart(a.w);
+          const wbT = texOmegaSmart(b.w);
+          const wHitT = Math.abs(wHit) < 1e-4 ? '0' : texOmegaSmart(wHit);
+          const aWT = texSpectrumWeightPi(a);
+          const bWT = texSpectrumWeightPi(b);
+          const pWT = texSpectrumWeightPi(prod);
+          const movedB = b.w > 0 ? `\\omega - ${wbT}` : `\\omega + ${texOmegaSmart(-b.w)}`;
+          pairLines.push(
+            `\\text{Çarpışma } ${pNum}:\\quad ${movedB} = ${waT} \\implies \\omega = ${wHitT}, \\qquad \\frac{1}{2\\pi}\\left(${aWT}\\right)\\left(${bWT}\\right) = ${pWT}`
+          );
+          const bin = sumByW.find((x) => Math.abs(x.w - wHit) < 1e-4);
+          if (bin) { bin.terms.push(prod); bin.sum = C.add(bin.sum, prod); }
+          else sumByW.push({ w: wHit, terms: [prod], sum: prod });
+        }
+      }
+
+      const cancelledBins = sumByW.filter((b) => b.terms.length > 1 && C.abs(b.sum) < 1e-4);
+      const mergedBins = sumByW.filter((b) => b.terms.length > 1 && C.abs(b.sum) >= 1e-4);
+      let cancelNote = '';
+      if (cancelledBins.length > 0) {
+        const wC = cancelledBins.map((b) => texInline(`\\omega = ${Math.abs(b.w) < 1e-4 ? '0' : texOmegaSmart(b.w)}`)).join(', ');
+        cancelNote = ` <strong>Kritik İptal:</strong> ${wC} noktasında iki çarpışma aynı anda üst üste biner ve ağırlıkları zıt işaretli olduğu için birbirini <strong>tamamen sıfırlar</strong> (${texInline('+\\frac{\\pi}{2j} - \\frac{\\pi}{2j} = 0')})! Sürgüyü ${texInline('\\omega = 0')} üzerine getirip grafikte bir yukarı–yukarı, bir aşağı–yukarı çarpışmanın aynı anda oluştuğunu görebilirsiniz.`;
+      } else if (mergedBins.length > 0) {
+        cancelNote = ` Aynı ${texInline('\\omega')} noktasına düşen çarpışmaların kompleks ağırlıkları toplanır.`;
+      } else {
+        cancelNote = ` 4 çarpışmanın tamamı birbirinden farklı ${texInline('\\omega')} noktalarına düştüğü için hiçbir iptal olmaz; 4 dürtünün hepsi çıkışta kalır.`;
+      }
+
+      const mStep3 = step(
+        '3. Tüm İkili Çarpışmaların Tek Tek Hesabı (Konum + Ağırlık × Ağırlık ÷ 2π)',
+        `Bir kırmızı dürtü bir mavi dürtünün tam üstüne geldiğinde (${texInline('\\lambda_{\\text{kırmızı}} = \\lambda_{\\text{mavi}}')}) ağırlıkları çarpılıp ${texInline('2\\pi')}'ye bölünür (genlikler çarpılır, fazlar toplanır):${cancelNote}`,
+        `\\begin{aligned} ${pairLines.join(' \\\\ ')} \\end{aligned}`
+      );
+
+      const finalImps = convolveFreqImpulses(s1.freqImpulses, s2.freqImpulses);
+      const finalTex = finalImps.length > 0 ? listImpTex(finalImps, '\\omega') : '0';
+      const mStep4 = step(
+        '4. Nihai Çıkış Spektrumu Y(ω) (Grafik 5)',
+        `Aynı konumdaki terimler toplandıktan sonra geriye kalan ${finalImps.length} aktif dürtü Grafik 5'te gösterilir:`,
+        `Y(\\omega) = ${finalTex}`
+      );
+      return mStep1 + mStep2 + mStep3 + mStep4;
+    }
+
+    // Continuous or Continuous * Impulse in time-mult mode
     const mStep1 = step(
-      '1. Zamanda Doğrudan Çarpma (Kaydırma Yok)',
-      `Üst sol grafikteki mavi ${texInline('x_1(t)')} ile kırmızı ${texInline('x_2(t)')} aynı ${texInline('t')} anında doğrudan çarpılarak üst sağdaki ${texInline('y(t) = x_1(t)\\cdot x_2(t)')} elde edilir. Modülasyonda ${texInline('x_1(t)')} zarf, ${texInline('x_2(t)')} taşıyıcı görevi görür.`,
-      `y(t) = \\underbrace{${s1.texTime}}_{x_1(t)}\\cdot\\underbrace{${s2.texTime}}_{x_2(t)}`
+      '1. Zamanda Doğrudan Çarpma ve Ayrı Giriş Spektrumları (Grafik 3a–3b)',
+      `Üst satırda ${texInline('x_1(t)')} ve ${texInline('x_2(t)')} nokta nokta çarpılır. Orta satırdaki <strong>3a (mavi)</strong> ve <strong>3b (kırmızı)</strong> grafiklerinden konvolüsyona girecek ${texInline('X_1(\\omega)')} ve ${texInline('X_2(\\omega)')} spektrumlarını ayrı ayrı okuyabilirsiniz:`,
+      `X_1(\\omega) = ${s1.texFreq}, \\qquad X_2(\\omega) = ${s2.texFreq}`
     );
 
     const mStep2 = step(
-      '2. Frekans Ekseninde Ters Çevir, Kaydır ve 2π\'ye Böl',
-      `Alt sol grafikteki ${texInline('\\lambda')} ekseninde mavi ${texInline('X_1(\\lambda)')} sabit kalır; kırmızı ${texInline('X_2(\\lambda)')} ters çevrilip ${texInline('\\omega')} kadar kaydırılır (${texInline('X_2(\\omega - \\lambda)')}). İkisinin çarpım alanı ${texInline('2\\pi')}'ye bölünerek alt sağdaki ${texInline('Y(\\omega)')} noktasını verir.`,
+      '2. Frekans Ekseninde Aynalama ve ω Kadar Kaydırma: X₂(ω − λ)',
+      `Alt soldaki <strong>Grafik 4</strong>'te (${texInline('\\lambda')} ekseni) mavi ${texInline('X_1(\\lambda)')} sabit kalır; kırmızı ${texInline('X_2(\\lambda)')} ters çevrilip ${texInline('\\omega')} kadar kaydırılır (${texInline('X_2(\\omega - \\lambda)')}). İkisinin çarpım alanı ${texInline('2\\pi')}'ye bölünerek alt sağdaki ${texInline('Y(\\omega)')} noktasını verir:`,
       `Y(\\omega) = \\frac{1}{2\\pi}\\int_{-\\infty}^{\\infty} X_1(\\lambda)\\,X_2(\\omega - \\lambda)\\,d\\lambda`
     );
 
     let mStep3;
-    if (s1.kind === 'freq-impulse' && s2.kind === 'freq-impulse') {
-      const outImps = convolveFreqImpulses(s1.freqImpulses, s2.freqImpulses);
-      const wList = outImps.map((im) => texOmegaSmart(im.w)).join(',\\; ');
-      mStep3 = step(
-        '3. Dürtülerin Genlik Çarpımı, Faz Toplamı ve Frekans Kayması',
-        `İki sinüsoidal çarpıldığında dürtü konumları toplanır (${texInline('\\omega_i + \\omega_j')}), kompleks ağırlıkları çarpılıp ${texInline('2\\pi')}'ye bölünür (genlikler çarpılır, faz açıları toplanır). Eşit frekanslı ${texInline('\\cos\\cdot\\sin')} durumunda ${texInline('\\omega=0')}'a düşen iki dürtü zıt işaretli olduğu için birbirini sıfırlar!`,
-        `\\delta(\\omega-\\omega_i)*\\delta(\\omega-\\omega_j) = \\delta(\\omega-(\\omega_i+\\omega_j)), \\qquad \\text{Aktif frekanslar: } \\omega \\in \\{${wList || '0'}\\}`
-      );
-    } else if (s1.kind === 'freq-impulse' || s2.kind === 'freq-impulse') {
+    if (s1.kind === 'freq-impulse' || s2.kind === 'freq-impulse') {
       const impSig = s1.kind === 'freq-impulse' ? s1 : s2;
       const wcT = texOmegaSmart(impSig.param);
       const phNote = Math.abs(impSig.shift) > 1e-3
         ? ` Taşıyıcıdaki ${texInline('t_0=' + texFrac(impSig.shift))} kayması sağ kopyaya ${texInline(`e^{-j${wcT}(${texFrac(impSig.shift)})}`)}, sol kopyaya ${texInline(`e^{+j${wcT}(${texFrac(impSig.shift)})}`)} faz dönüşü ekler.`
         : '';
       mStep3 = step(
-        '3. Modülasyon: Spektrum Kopyalanması, ½ Genlik ve Faz Aktarımı',
-        `Kırmızı dürtüler ${texInline('\\lambda')} ekseninde kayarken sabit ${texInline('X_1(\\lambda)')} eğrisinin üzerinden geçip onu ${texInline(`\\pm ${wcT}`)} merkezlerine kopyalar; ${texInline('\\frac{1}{2\\pi}')} çarpanı ${texInline('\\pi')} dürtü ağırlığıyla sadeleşip tam ${texInline('\\frac{1}{2}')} genlik ölçeği bırakır.${phNote}`,
+        '3. Modülasyon: Dürtünün X₁(λ) Üzerinden Geçişi, ½ Genlik ve Faz',
+        `Kırmızı dürtüler ${texInline(`\\lambda = \\omega \\mp ${wcT}`)} konumlarında yürürken sabit ${texInline('X_1(\\lambda)')} eğrisini tarar ve onu ${texInline(`\\pm ${wcT}`)} merkezlerine kopyalar. ${texInline('\\frac{1}{2\\pi}')} katsayısı dürtünün ${texInline('\\pi')} ağırlığıyla sadeleşip tam ${texInline('\\frac{1}{2}')} genlik bırakır.${phNote}`,
         impSig.type === 'cos'
           ? `Y(\\omega) = \\frac{1}{2}\\Big[X_1(\\omega - ${wcT}) + X_1(\\omega + ${wcT})\\Big]`
           : `Y(\\omega) = \\frac{1}{2j}\\Big[X_1(\\omega - ${wcT}) - X_1(\\omega + ${wcT})\\Big]`
@@ -945,15 +1155,15 @@
     } else {
       mStep3 = step(
         '3. Sürekli İki Spektrumun Karmaşık Çarpımı (Genlik × Genlik, Faz + Faz)',
-        `Alt sol sahnede her ${texInline('\\lambda')} noktasında ${texInline('X_1(\\lambda)')} ile ${texInline('X_2(\\omega-\\lambda)')} karmaşık olarak çarpılır: genlikler ${texInline('|X_1(\\lambda)|\\cdot|X_2(\\omega-\\lambda)|')}, fazlar ${texInline('\\angle X_1(\\lambda)+\\angle X_2(\\omega-\\lambda)')} şeklinde birleşir; ardından integralin ${texInline('1/(2\\pi)')} katı alınır.`,
+        `Alt sol sahnede her ${texInline('\\lambda')} noktasında ${texInline('X_1(\\lambda)')} ile ${texInline('X_2(\\omega-\\lambda)')} karmaşık olarak çarpılır: genlikler ${texInline('|X_1(\\lambda)|\\cdot|X_2(\\omega-\\lambda)|')}, fazlar ${texInline('\\angle X_1(\\lambda)+\\angle X_2(\\omega-\\lambda)')} şeklinde birleşir; ardından integralin ${texInline('1/(2\\pi)')} katı alınır:`,
         `X_1(\\lambda)\\,X_2(\\omega-\\lambda) = \\big(|X_1(\\lambda)|\\cdot|X_2(\\omega-\\lambda)|\\big)\\,e^{\\,j(\\angle X_1(\\lambda)+\\angle X_2(\\omega-\\lambda))}`
       );
     }
 
     const mStep4 = step(
       '4. Zaman–Frekans İkiliği Özeti',
-      `Zamanda daraltıcı bir pencereyle (${texInline('x_1(t)')}) çarpmak, frekansta o pencerenin spektrumuyla konvolüsyon yaparak spektral bileşenleri genişletir; saf kosinüs/sinüsle çarpmak ise spektrumu ${texInline('\\pm\\omega_c')} taşıyıcı bandına kaydırır.`,
-      `X_1(\\omega) = ${s1.texFreq}, \\qquad X_2(\\omega) = ${s2.texFreq}`
+      `Zamanda daraltıcı bir pencereyle (${texInline('x_1(t)')}) çarpmak, frekansta o pencerenin spektrumuyla konvolüsyon yaparak spektral bileşenleri genişletir; saf kosinüs/sinüsle çarpmak ise spektrumu ${texInline('\\pm\\omega_c')} taşıyıcı bandına taşır.`,
+      `y(t) = \\left(${s1.texTime}\\right)\\cdot\\left(${s2.texTime}\\right)`
     );
 
     return mStep1 + mStep2 + mStep3 + mStep4;
@@ -1020,8 +1230,42 @@
 
     const tlC = document.getElementById('cmCanvasTL');
     const trC = document.getElementById('cmCanvasTR');
+    const s1C = document.getElementById('cmCanvasS1');
+    const s2C = document.getElementById('cmCanvasS2');
     const blC = document.getElementById('cmCanvasBL');
     const brC = document.getElementById('cmCanvasBR');
+    const axisInfo = getCmFreqAxis(s1, s2);
+
+    // Separate input spectra (3a & 3b) are STATIC during slide/animation — zero frame cost!
+    if (!slideOnly) {
+      const sym1 = isTC ? 'X(\\omega)' : 'X_1(\\omega)';
+      const sym2 = isTC ? 'H(\\omega)' : 'X_2(\\omega)';
+      const elTS1 = document.getElementById('cmTitleS1');
+      if (elTS1) elTS1.innerHTML = `3a. 1. İşaretin Spektrumu — ${texInline(sym1)}`;
+      const elTS2 = document.getElementById('cmTitleS2');
+      if (elTS2) elTS2.innerHTML = `3b. 2. İşaretin Spektrumu — ${texInline(sym2)}`;
+
+      const bS1 = document.getElementById('cmBadgeS1');
+      if (bS1) bS1.textContent = s1.kind === 'freq-impulse' ? `ω₀ = ±${axisInfo.isPi ? fmtPiFrac(s1.param / PI) : fmtNum(s1.param, 2)}` : 'Sürekli spektrum';
+      const bS2 = document.getElementById('cmBadgeS2');
+      if (bS2) bS2.textContent = s2.kind === 'freq-impulse' ? `ω₀ = ±${axisInfo.isPi ? fmtPiFrac(s2.param / PI) : fmtNum(s2.param, 2)}` : (s2.kind === 'time-impulse' ? '|H(ω)| = 1' : 'Sürekli spektrum');
+
+      const legS1 = document.getElementById('cmLegendS1');
+      if (legS1) {
+        legS1.innerHTML = s1.kind === 'freq-impulse'
+          ? `<span><i class="dot c-blue"></i>Dürtüler: konum ${texInline('\\omega_0')} ve işaretli ağırlık</span>`
+          : `<span><i class="dot c-blue"></i>${texInline(sym1)} (genlik/reel)</span>`;
+      }
+      const legS2 = document.getElementById('cmLegendS2');
+      if (legS2) {
+        legS2.innerHTML = s2.kind === 'freq-impulse'
+          ? `<span><i class="dot c-red"></i>Dürtüler: yukarı (+) / aşağı (−) işaretli ağırlık</span>`
+          : `<span><i class="dot c-red"></i>${texInline(sym2)} (genlik/reel)</span>`;
+      }
+
+      drawSingleSpectrumCanvas(s1C, s1, c.blue, c, pad, axisInfo);
+      drawSingleSpectrumCanvas(s2C, s2, c.red, c, pad, axisInfo);
+    }
 
     if (isTC) {
       // === DIRECTION 1: TIME CONVOLUTION <-> FREQUENCY MULTIPLICATION ===
@@ -1040,13 +1284,13 @@
           `<span><i class="dot c-green"></i>Şu ana kadar oluşan ${texInline('y(t)')}</span>` +
           `<span><i class="dot c-blue"></i>Tam eğri (kesikli)</span>`;
 
-        document.getElementById('cmTitleBL').innerHTML = `3. Giriş Spektrumları — ${texInline('|X(\\omega)|')} ve ${texInline('|H(\\omega)|')}`;
+        document.getElementById('cmTitleBL').innerHTML = `4. Üst Üste Giriş Spektrumları — ${texInline('|X(\\omega)|')} ve ${texInline('|H(\\omega)|')}`;
         document.getElementById('cmBadgeBL').textContent = 'Kaydırma yok!';
         document.getElementById('cmLegendBL').innerHTML =
           `<span><i class="dot c-blue"></i>${texInline('|X(\\omega)|')}</span>` +
           `<span><i class="dot c-red"></i>${texInline('|H(\\omega)|')}</span>`;
 
-        document.getElementById('cmTitleBR').innerHTML = `4. Çarpım Spektrumu — ${texInline('|Y(\\omega)| = |X(\\omega)\\cdot H(\\omega)|')}`;
+        document.getElementById('cmTitleBR').innerHTML = `5. Çarpım Spektrumu — ${texInline('|Y(\\omega)| = |X(\\omega)\\cdot H(\\omega)|')}`;
         document.getElementById('cmBadgeBR').textContent = 'Noktasal çarpım';
         document.getElementById('cmLegendBR').innerHTML =
           `<span><i class="dot c-green"></i>${texInline('|Y(\\omega)| = |X(\\omega)||H(\\omega)|')}</span>`;
@@ -1213,13 +1457,13 @@
           `<span><i class="dot c-blue"></i>${texInline('y(t) = x_1(t)\\cdot x_2(t)')}</span>` +
           `<span><i class="dot c-amber"></i>Zarf ${texInline('\\pm x_1(t)')}</span>`;
 
-        document.getElementById('cmTitleBL').innerHTML = `3. Frekans Çarpıştırma Sahnesi (${texInline('\\lambda')} ekseni)`;
+        document.getElementById('cmTitleBL').innerHTML = `4. Frekans Çarpıştırma Sahnesi (${texInline('\\lambda')} ekseni)`;
         document.getElementById('cmLegendBL').innerHTML =
-          `<span><i class="dot c-blue"></i>Sabit ${texInline('|X_1(\\lambda)|')}</span>` +
-          `<span><i class="dot c-red"></i>Kaydırılan ${texInline('|X_2(\\omega-\\lambda)|')}</span>` +
-          `<span><i class="dot c-green"></i>Çakışma alanı</span>`;
+          `<span><i class="dot c-blue"></i>Sabit ${texInline('X_1(\\lambda)')}</span>` +
+          `<span><i class="dot c-red"></i>Ters & Kaydırılmış ${texInline('X_2(\\omega-\\lambda)')}</span>` +
+          `<span><i class="dot c-green"></i>Çarpışma / çakışma</span>`;
 
-        document.getElementById('cmTitleBR').innerHTML = `4. Oluşan Spektrum — ${texInline('Y(\\omega)=\\frac{1}{2\\pi}(X_1*X_2)(\\omega)')}`;
+        document.getElementById('cmTitleBR').innerHTML = `5. Oluşan Spektrum — ${texInline('Y(\\omega)=\\frac{1}{2\\pi}(X_1*X_2)(\\omega)')}`;
         document.getElementById('cmLegendBR').innerHTML = cache.freqImps
           ? `<span><i class="dot c-green"></i>Oluşan dürtüler (imleç solunda)</span><span><i class="dot c-purple"></i>Kalan dürtüler</span>`
           : `<span><i class="dot c-green"></i>Şu ana kadar oluşan ${texInline('|Y(\\omega)|')}</span><span><i class="dot c-blue"></i>Tam spektrum (kesikli)</span>`;
@@ -1259,8 +1503,10 @@
       if (blC) {
         const { ctx, w, h } = setupCanvas(blC);
         clearCanvas(ctx, w, h, c);
-        const lamLim = 10;
+        const lamLim = axisInfo.wLim;
         const wCur = cm.slide;
+        const hasSignedImp = (s1.kind === 'freq-impulse' && s1.freqImpulses.some((im) => signedImpulseY(im) < -1e-3)) ||
+          (s2.kind === 'freq-impulse' && s2.freqImpulses.some((im) => signedImpulseY(im) < -1e-3));
         let yMax = 1.5;
         for (let i = 0; i <= 80; i++) {
           const lam = -lamLim + (i / 80) * 2 * lamLim;
@@ -1268,7 +1514,13 @@
           if (s2.kind !== 'freq-impulse') yMax = Math.max(yMax, C.abs(s2.XFn(lam)));
         }
         if (s1.kind === 'freq-impulse' || s2.kind === 'freq-impulse') yMax = Math.max(yMax, PI * 1.15);
-        const { mapX, mapY } = drawGridAndAxes(ctx, w, h, pad, -lamLim, lamLim, -yMax * 0.12, yMax * 1.18, { xLabel: 'λ (rad/sn)', yLabel: '|X₁(λ)|, |X₂(ω−λ)|' });
+        const yMinBL = hasSignedImp ? -yMax * 1.25 : -yMax * 0.12;
+        const yMaxBL = hasSignedImp ? yMax * 1.25 : yMax * 1.18;
+        const { mapX, mapY } = drawGridAndAxes(ctx, w, h, pad, -lamLim, lamLim, yMinBL, yMaxBL, {
+          xTicks: axisInfo.wTicks, xFormat: axisInfo.wFormat,
+          xLabel: 'λ (rad/sn)',
+          yLabel: hasSignedImp ? 'X₁(λ), X₂(ω−λ) [işaretli]' : '|X₁(λ)|, |X₂(ω−λ)|'
+        });
 
         if (s1.kind !== 'freq-impulse' && s2.kind !== 'freq-impulse') {
           ctx.save();
@@ -1288,15 +1540,46 @@
         }
 
         if (s1.kind === 'freq-impulse') {
-          plotImpulses(ctx, mapX, mapY, s1.freqImpulses.map((im) => ({ x: im.w, y: Math.hypot(im.re, im.im), color: c.blue, label: '' })));
+          plotImpulses(ctx, mapX, mapY, s1.freqImpulses.map((im) => ({
+            x: im.w,
+            y: signedImpulseY(im),
+            color: c.blue,
+            label: fmtSpectrumPiLabel(im)
+          })));
         } else {
           plotCurve(ctx, mapX, mapY, -lamLim, lamLim, (lam) => C.abs(s1.XFn(lam)), c.blue, 2.2, 260);
         }
 
         if (s2.kind === 'freq-impulse') {
           const shiftedImps = s2.freqImpulses
-            .map((im) => ({ x: wCur - im.w, y: Math.hypot(im.re, im.im), color: c.red, label: '' }))
+            .map((im) => ({
+              x: wCur - im.w,
+              y: signedImpulseY(im),
+              color: c.red,
+              label: fmtSpectrumPiLabel(im)
+            }))
             .filter((im) => Math.abs(im.x) <= lamLim);
+
+          // Highlight active impulse-on-impulse collisions in green!
+          if (s1.kind === 'freq-impulse') {
+            ctx.save();
+            for (const si of shiftedImps) {
+              for (const b of s1.freqImpulses) {
+                if (Math.abs(si.x - b.w) < 0.16) {
+                  const px = mapX(b.w);
+                  ctx.fillStyle = c.green + '33';
+                  ctx.fillRect(px - 8, pad.t, 16, h - pad.t - pad.b);
+                  ctx.strokeStyle = c.green;
+                  ctx.lineWidth = 2;
+                  ctx.beginPath();
+                  ctx.arc(px, mapY(0), 8, 0, TWO_PI);
+                  ctx.stroke();
+                }
+              }
+            }
+            ctx.restore();
+          }
+
           plotImpulses(ctx, mapX, mapY, shiftedImps);
           if (s1.kind !== 'freq-impulse') {
             ctx.save();
@@ -1318,8 +1601,9 @@
       if (brC) {
         const { ctx, w, h } = setupCanvas(brC);
         clearCanvas(ctx, w, h, c);
-        const wLim = 10;
+        const wLim = axisInfo.wLim;
         const { mapX, mapY } = drawGridAndAxes(ctx, w, h, pad, -wLim, wLim, cache.yMin, cache.yMax, {
+          xTicks: axisInfo.wTicks, xFormat: axisInfo.wFormat,
           xLabel: 'ω (rad/sn)',
           yLabel: cache.freqImps ? 'Y(ω) [Dürtüler]' : '|Y(ω)|'
         });
@@ -1388,10 +1672,15 @@
     const tabEl = document.getElementById('tab-ft');
     const tabActive = tabEl && tabEl.classList.contains('active');
     if (tabActive && state.mode === 'convmul' && state.cm.playing) {
-      const span = state.cm.dir === 'time-conv' ? 10 : 20;
-      const mn = -span / 2, mx = span / 2;
-      state.cm.slide += dt * state.cm.speed * (span / 6.5);
-      if (state.cm.slide > mx) state.cm.slide = mn;
+      let lim = 5;
+      if (state.cm.dir !== 'time-conv') {
+        const s1 = makeConvSignal(state.cm.sig1, state.cm.p1, 0);
+        const s2 = makeConvSignal(state.cm.sig2, state.cm.p2, state.cm.shift2);
+        lim = getCmFreqAxis(s1, s2).wLim;
+      }
+      const span = 2 * lim;
+      state.cm.slide += dt * state.cm.speed * (span / 7.5);
+      if (state.cm.slide > lim) state.cm.slide = -lim;
       const sl = document.getElementById('cmSlide');
       if (sl) sl.value = state.cm.slide.toFixed(2);
       renderConvMul(true);
@@ -1496,7 +1785,9 @@
       state.cm.playing = false;
       const playBtn = document.getElementById('cmPlayBtn');
       if (playBtn) playBtn.textContent = '▶ Oynat';
-      state.cm.slide = state.cm.dir === 'time-conv' ? -5 : -10;
+      const s1 = makeConvSignal(state.cm.sig1, state.cm.p1, 0);
+      const s2 = makeConvSignal(state.cm.sig2, state.cm.p2, state.cm.shift2);
+      state.cm.slide = state.cm.dir === 'time-conv' ? -5 : -getCmFreqAxis(s1, s2).wLim;
       syncCmControlsUI();
       renderConvMul(true);
     });

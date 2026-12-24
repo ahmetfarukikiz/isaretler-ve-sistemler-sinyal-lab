@@ -634,11 +634,16 @@ for (const [a, b, d] of [
   [sCos4, sE1, 'time-conv'],
   [sRectMod, sCos4, 'time-mult'],
   [sCos18, sSin18, 'time-mult'],
+  [sCos18, sSin19, 'time-mult'],
   [sRect1, sExp2, 'time-mult']
 ]) {
   const htmlSteps = ft.buildConvMulStepsHtml(a, b, d);
   assert(htmlSteps.includes('step-head') && htmlSteps.includes('katex'), `ConvMult adım rehberi katı KaTeX (${d}: ${a.type} & ${b.type})`);
 }
+assert(
+  ft.buildConvMulStepsHtml(sCos18, sSin19, 'time-mult').includes('Kritik İptal'),
+  'L12 Ö19 adım rehberi ω=0 DC iptalini tüm ikili çarpışmalarla açıklar'
+);
 
 const exErrCount = strictKatexErrors.length - exErrBefore;
 assert(
