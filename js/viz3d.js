@@ -322,6 +322,64 @@
       }
     }
 
+    // Optional Continuous 3D Complex Spectrum Curve: X(ω) = Re{X(ω)} + j Im{X(ω)} (L12 CTFT)
+    if (typeof data.continuousCurve === 'function') {
+      const N = data.curveSamples || 260;
+      const col = data.curveColor || c.blue;
+      const pts = [];
+      for (let i = 0; i <= N; i++) {
+        const ww = -wLim + (i / N) * (2 * wLim);
+        const z = data.continuousCurve(ww);
+        if (!z || !Number.isFinite(z.re) || !Number.isFinite(z.im)) {
+          pts.push(null);
+          continue;
+        }
+        const reClamped = Math.max(-valLim * 1.15, Math.min(valLim * 1.15, z.re));
+        const imClamped = Math.max(-valLim * 1.15, Math.min(valLim * 1.15, z.im));
+        const wx = toW(ww);
+        const ry = toV(reClamped);
+        const iz = toV(imClamped);
+        pts.push({
+          base: P(wx, 0, 0),
+          tip: P(wx, ry, iz),
+          reWall: P(wx, ry, -yzExtent),
+          imFloor: P(wx, -yzExtent, iz)
+        });
+      }
+
+      const strokePoly = (getPt, strokeCol, lw, dash = []) => {
+        ctx.save();
+        ctx.strokeStyle = strokeCol;
+        ctx.lineWidth = lw;
+        ctx.setLineDash(dash);
+        ctx.beginPath();
+        let started = false;
+        for (const pt of pts) {
+          if (!pt) { started = false; continue; }
+          const p2 = getPt(pt);
+          if (!started) { ctx.moveTo(p2.sx, p2.sy); started = true; }
+          else ctx.lineTo(p2.sx, p2.sy);
+        }
+        ctx.stroke();
+        ctx.restore();
+      };
+
+      // 1. Rear Re wall and bottom Im floor projections
+      if (showProj) {
+        strokePoly((pt) => pt.reWall, c.green + 'cc', 1.8);
+        strokePoly((pt) => pt.imFloor, c.pink + 'cc', 1.8);
+      }
+      // 2. Subtle vertical ribs from ω-axis to 3D curve for depth perception
+      const ribStep = Math.max(6, Math.floor(N / 28));
+      for (let i = 0; i <= N; i += ribStep) {
+        const pt = pts[i];
+        if (!pt) continue;
+        drawLine3D(ctx, pt.base, pt.tip, col + '38', 1.0);
+      }
+      // 3. Main foreground 3D curve
+      strokePoly((pt) => pt.tip, col, 2.6);
+    }
+
     ctx.font = '11px "Inter", system-ui, sans-serif';
     ctx.fillStyle = c.dim;
     ctx.textAlign = 'left';

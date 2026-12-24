@@ -152,6 +152,7 @@ const shellSrc = fs.readFileSync(path.join(jsDir, 'shell.js'), 'utf8');
 const notesSrc = fs.readFileSync(path.join(jsDir, 'notes-renderer.js'), 'utf8');
 const vizSrc = fs.readFileSync(path.join(jsDir, 'viz3d.js'), 'utf8');
 const solverSrc = fs.readFileSync(path.join(jsDir, 'custom-solver.js'), 'utf8');
+const ftLabSrc = fs.readFileSync(path.join(jsDir, 'fourier-transform-lab.js'), 'utf8');
 const examplesSrc = fs.readFileSync(path.join(jsDir, 'examples-lab.js'), 'utf8');
 
 const sandbox = {
@@ -214,6 +215,7 @@ vm.runInContext(shellSrc, sandbox, { filename: 'js/shell.js' });
 vm.runInContext(notesSrc, sandbox, { filename: 'js/notes-renderer.js' });
 vm.runInContext(vizSrc, sandbox, { filename: 'js/viz3d.js' });
 vm.runInContext(solverSrc, sandbox, { filename: 'js/custom-solver.js' });
+vm.runInContext(ftLabSrc, sandbox, { filename: 'js/fourier-transform-lab.js' });
 const patchedExamplesSrc = examplesSrc.replace(
   'SL.ExamplesLab = { init, render };',
   'SL.ExamplesLab = { init, render, EXAMPLES, buildHelixComponents, makeAnalyticFromImpulses };'
@@ -560,12 +562,49 @@ assert(
 );
 const l11StudioCount = SL.ExamplesLab.EXAMPLES.filter((e) => e.group === 'l11').length;
 assert(l11StudioCount === 9, `Stüdyo Sekme 4'te tüm 9 Slayt 11 örneği (Ö1–Ö8b) tanımlı (gelen: ${l11StudioCount})`);
+const l12StudioList = SL.ExamplesLab.EXAMPLES.filter((e) => e.group === 'l12');
+assert(l12StudioList.length === 19, `Stüdyo Sekme 4'te tüm 19 Slayt 12 örneği (Ö1–Ö19) ayrı kart olarak tanımlı (gelen: ${l12StudioList.length})`);
+
+// Tüm sürekli CTFT eğrilerinin sonlu { re, im } döndürdüğünü doğrula
+let badContCurves = 0;
+for (const ex of l12StudioList) {
+  const data = ex.getData({ ...ex.defaults }, fakeColors);
+  if (typeof data.continuousCurve === 'function') {
+    for (const w of [-data.wLim, -1, 0, 1.5, data.wLim]) {
+      const v = data.continuousCurve(w);
+      if (!v || !Number.isFinite(v.re) || !Number.isFinite(v.im)) badContCurves++;
+    }
+  }
+}
+assert(badContCurves === 0, 'Tüm L12 sürekli CTFT eğrileri sonlu Re/Im değerleri üretiyor');
+
+// Stüdyo Sekme 3 (FT & Ters FT) matematik motoru ve katı KaTeX doğrulamaları
+const ft = SL.FourierTransformLab;
+assert(Boolean(ft && ft.evalForwardPair && ft.evalPartialInverseFT), 'SL.FourierTransformLab.evalForwardPair ve evalPartialInverseFT dışa aktarıldı');
+for (const sig of ['rect', 'exp1', 'exp2', 'teexp', 'lorentz', 'gauss', 'tri', 'modrect']) {
+  SL.Math.texBlock(ft.evalForwardPair(sig, 1.5, 0.5, 6, 1.5).formulaTex);
+  SL.Math.texBlock(ft.evalForwardPair(sig, 1.0, 0, 6, 1.0).formulaTex);
+}
+const ftTeexp = ft.evalForwardPair('teexp', 2, 0, 4, 1);
+const xTe2 = ftTeexp.XFn(2); // 1/(2+2j)^2 = 1/(8j) = -j/8
+assert(Math.hypot(xTe2.re - 0, xTe2.im - (-0.125)) < 1e-12, 'Sekme 3 FT: t·e^{-2t}u(t) @ ω=2 → X(2) = -j/8');
+const ftLor = ft.evalForwardPair('lorentz', 2, 0, 4, 1);
+assertNear(ftLor.XFn(1).re, (Math.PI / 2) * Math.exp(-2), 1e-12, 'Sekme 3 FT: 1/(4+t²) @ ω=1 → (π/2)e^{-2}');
+const ftScaled = ft.evalForwardPair('exp1', 1, 0, 4, 2); // x(2t) = e^{-2t}u(t) ↔ 1/(2+jω)
+const xSc3 = ftScaled.XFn(3); // 1/(2+3j) = (2-3j)/13
+assert(Math.hypot(xSc3.re - 2 / 13, xSc3.im - (-3 / 13)) < 1e-12, 'Sekme 3 FT Ölçekleme (β=2): e^{-2t}u(t) @ ω=3 → (2-3j)/13');
+const iftFull = ft.evalPartialInverseFT((w) => (Math.abs(w) <= 3 ? { re: 1, im: 0 } : { re: 0, im: 0 }), 5, 0, 1000);
+assertNear(iftFull, 3 / Math.PI, 1e-2, 'Sekme 3 Ters FT kısmi sentez (ω_max=5 ≥ W=3): x(0) = W/π');
+const iftCut = ft.evalPartialInverseFT((w) => (Math.abs(w) <= 3 ? { re: 1, im: 0 } : { re: 0, im: 0 }), 1.5, 0, 1000);
+assertNear(iftCut, 1.5 / Math.PI, 1e-2, 'Sekme 3 Ters FT kısmi sentez (ω_max=1.5 < W=3): x(0) = ω_max/π');
+assert(!ftLabSrc.includes('Ω') && !ftLabSrc.includes('\\Omega'), 'Sekme 3 FT motorunda BSM307_L12 notasyonu korunuyor (Ω kullanılmıyor)');
+
 const exErrCount = strictKatexErrors.length - exErrBefore;
 assert(
   exErrCount === 0,
   exErrCount === 0
-    ? `Örnek 1–10 (${exampleRuns} parametre kombinasyonu) katı KaTeX testinden geçti`
-    : `Örnek 1–10 KaTeX hataları: ${strictKatexErrors.slice(exErrBefore).join(' | ')}`
+    ? `Stüdyo Sekme 4 tüm örnekleri (${exampleRuns} parametre kombinasyonu) katı KaTeX testinden geçti`
+    : `Stüdyo Sekme 4 KaTeX hataları: ${strictKatexErrors.slice(exErrBefore).join(' | ')}`
 );
 
 // ============================================================================

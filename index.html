@@ -31,11 +31,11 @@
       </button>
       <button class="nav-tab" data-tab="ft" role="tab" aria-selected="false">
         <span class="tab-num">3</span>
-        <span>FT &amp; Ters FT <em class="pill pill-adv">L12+</em></span>
+        <span>FT &amp; Ters FT <em class="pill pill-l12">L12</em></span>
       </button>
       <button class="nav-tab" data-tab="examples" role="tab" aria-selected="false">
         <span class="tab-num">4</span>
-        <span>Slayt 10 &amp; 11 Örnekleri <em class="pill pill-l10">L10–11 + Özel</em></span>
+        <span>Slayt 10–12 Örnekleri <em class="pill pill-l10">L10–12 + Özel</em></span>
       </button>
     </nav>
 
@@ -478,49 +478,56 @@
     </section>
 
     <!-- ================================================================ -->
-    <!-- TAB 3: FOURIER TRANSFORM & INVERSE FOURIER TRANSFORM (L12+)      -->
+    <!-- TAB 3: FOURIER TRANSFORM & INVERSE FOURIER TRANSFORM (L12)       -->
     <!-- ================================================================ -->
     <section id="tab-ft" class="tab-panel" role="tabpanel">
       <div class="panel-header">
         <div>
-          <h2>Fourier Dönüşümü (FT) ve Ters Fourier Dönüşümü <span class="pill pill-adv">Slayt 12+ Ön İzleme</span></h2>
+          <h2>Fourier Dönüşümü (FT) ve Ters Fourier Dönüşümü <span class="pill pill-l12">Slayt 12</span></h2>
           <p class="subtitle">
-            Periyodik olmayan (aperiyodik) işaretler için sürekli frekans spektrumu <span data-tex="X(\omega)"></span>, Ters Fourier ile zaman domainine geri dönüş ve <span data-tex="T \to \infty"></span> periyodik-aperiyodik geçiş köprüsü.
+            Periyodik olmayan (aperiyodik) işaretler için sürekli frekans yoğunluğu <span data-tex="X(\omega)"></span>, Ters Fourier ile zaman domaininde yeniden sentez ve <span data-tex="T \to \infty"></span> geçiş köprüsü.
           </p>
         </div>
         <div class="segmented" id="ftModeSwitch">
-          <button class="seg-btn active" data-mode="forward">Fourier Dönüşümü (<span data-tex="x(t) \to X(\omega)"></span>)</button>
-          <button class="seg-btn" data-mode="inverse">Ters Fourier (<span data-tex="X(\omega) \to x(t)"></span>)</button>
+          <button class="seg-btn active" data-mode="forward">Fourier Dönüşümü (Analiz)</button>
+          <button class="seg-btn" data-mode="inverse">Ters Fourier (Sentez)</button>
           <button class="seg-btn" data-mode="bridge">Seri → Dönüşüm Köprüsü (<span data-tex="T \to \infty"></span>)</button>
         </div>
       </div>
 
       <div class="formula-strip-2">
         <div class="card formula-card key-formula">
-          <div class="formula-tag">FOURİER DÖNÜŞÜMÜ (ANALİZ)</div>
+          <div class="formula-tag">FOURİER DÖNÜŞÜMÜ (ANALİZ — SPEKTRAL YOĞUNLUK)</div>
           <div class="math-display" data-tex-block="X(\omega) = \mathcal{F}\{x(t)\} = \int_{-\infty}^{\infty} x(t)\,e^{-j\omega t}\,dt"></div>
-          <div class="formula-sub">Zaman domaininden sürekli frekans yoğunluğuna geçiş</div>
+          <div class="formula-sub">Tekil bir <span data-tex="a_k"></span> genliği değil; birim açısal frekans başına düşen <strong>yoğunluğu</strong> (birimi: <span data-tex="[x]/(\text{rad/sn})"></span>) hesaplar.</div>
         </div>
         <div class="card formula-card key-formula">
-          <div class="formula-tag">TERS FOURİER DÖNÜŞÜMÜ (SENTEZ)</div>
+          <div class="formula-tag">TERS FOURİER DÖNÜŞÜMÜ (SENTEZ — ALAN TOPLAMI)</div>
           <div class="math-display" data-tex-block="x(t) = \mathcal{F}^{-1}\{X(\omega)\} = \frac{1}{2\pi}\int_{-\infty}^{\infty} X(\omega)\,e^{j\omega t}\,d\omega"></div>
-          <div class="formula-sub">Frekans spektrumundan zaman işaretinin yeniden oluşturulması</div>
+          <div class="formula-sub">Tek bir <span data-tex="\omega_0"></span> noktasının katkısı 0'dır; işareti <span data-tex="\frac{1}{2\pi}X(\omega)\,d\omega"></span> ağırlıklı frekans dilimlerinin toplamı kurar.</div>
         </div>
       </div>
 
-      <!-- FT MODE 1: FORWARD FT -->
+      <div class="card info-banner mt-12">
+        <strong>Neden Genlik (<span data-tex="a_k"></span>) Değil, Yoğunluk (<span data-tex="X(\omega)"></span>)?</strong>
+        Periyodik işarette enerji kesikli <span data-tex="k\omega_0"></span> çizgilerinde toplanır (<span data-tex="a_k"></span> doğrudan genliktir). Periyot <span data-tex="T \to \infty"></span> olunca çizgiler sıklaşır (<span data-tex="\Delta\omega = \frac{2\pi}{T} \to 0"></span>) ve her tekil <span data-tex="a_k \to 0"></span> sıfıra iner; ancak birim frekans başına düşen oran <span data-tex="T\cdot a_k = \frac{2\pi a_k}{\Delta\omega} \to X(\omega)"></span> sonlu kalır. Bir <span data-tex="\Delta\omega"></span> şeridinin zamana katkısı <span data-tex="\Delta x(t) \approx \frac{1}{2\pi}X(\omega_0)\Delta\omega\,e^{j\omega_0 t}"></span> alanından gelir.
+      </div>
+
+      <!-- FT MODE 1: FORWARD FT (ANALİZ) -->
       <div id="ftForwardView" class="mode-view active">
         <div class="card control-card">
           <div class="fs-controls-grid">
             <div>
               <label class="field-label">Zaman Domaini İşareti <span data-tex="x(t)"></span></label>
               <select id="ftSignalSelect" class="select-input">
-                <option value="rect">Dikdörtgen Darbe (rect ↔ sinc)</option>
-                <option value="exp1">Tek Taraflı Üstel Darbe</option>
-                <option value="exp2">Çift Taraflı Üstel Darbe</option>
-                <option value="gauss">Gauss Darbesi</option>
-                <option value="tri">Üçgen Darbe</option>
-                <option value="modrect">Modüle Edilmiş Dikdörtgen Darbe</option>
+                <option value="rect">Dikdörtgen Darbe (L12 Ö4: rect ↔ sinc)</option>
+                <option value="exp1">Tek Taraflı Üstel (L12 Ö1: e⁻ᵃᵗ u(t))</option>
+                <option value="exp2">Çift Taraflı Üstel (L12 Ö2: e⁻ᵃ|ᵗ|)</option>
+                <option value="teexp">t·e⁻ᵃᵗ u(t) (L12 Ö11: Frekansta Türev)</option>
+                <option value="lorentz">1 / (a² + t²) (L12 Ö15: Çift Taraflılık)</option>
+                <option value="gauss">Gauss Darbesi (e⁻ᵃᵗ²)</option>
+                <option value="tri">Üçgen Darbe (Λ ↔ sinc²)</option>
+                <option value="modrect">Modüle Dikdörtgen Darbe (cos(ω_c t))</option>
               </select>
             </div>
             <div class="control-compact">
@@ -531,9 +538,17 @@
               <label>Zaman Kayması <span data-tex="t_0"></span>: <strong id="ftShiftVal" class="mono">0.0 sn</strong></label>
               <input type="range" id="ftShift" min="-2.0" max="2.0" step="0.1" value="0.0" />
             </div>
+            <div class="control-compact">
+              <label>Zaman Ölçekleme <span data-tex="\beta"></span> (<span data-tex="x(\beta t)"></span>): <strong id="ftScaleVal" class="mono">1</strong></label>
+              <input type="range" id="ftScale" min="0.5" max="2.0" step="0.25" value="1.0" />
+            </div>
             <div class="control-compact" id="ftModWrap" style="display:none;">
               <label>Taşıyıcı <span data-tex="\omega_c"></span>: <strong id="ftWcVal" class="mono">6.0 rad/sn</strong></label>
               <input type="range" id="ftWc" min="2" max="12" step="0.5" value="6" />
+            </div>
+            <div class="control-compact">
+              <label>İnceleme Frekansı <span data-tex="\omega_{\text{test}}"></span>: <strong id="ftTestWVal" class="mono">1.0 rad/sn</strong></label>
+              <input type="range" id="ftTestW" min="-10" max="10" step="0.25" value="1.0" />
             </div>
           </div>
           <div id="ftForwardFormula" class="formula-box mt-12"></div>
@@ -543,13 +558,13 @@
           <div class="card canvas-card">
             <div class="card-title-row">
               <h3>Zaman Domaini — <span data-tex="x(t)"></span></h3>
-              <span class="hint">Darbe daraldıkça spektrum genişler (Ölçekleme özelliği)</span>
+              <span class="hint">Darbe daraldıkça (<span data-tex="\beta"></span> büyüdükçe) spektrum genişler</span>
             </div>
             <canvas id="ftTimeCanvas" class="viz-canvas" height="290"></canvas>
           </div>
           <div class="card canvas-card">
             <div class="card-title-row">
-              <h3>Frekans Domaini — <span data-tex="X(\omega)"></span></h3>
+              <h3>Frekans Yoğunluğu — <span data-tex="X(\omega)"></span></h3>
               <div class="segmented small" id="ftSpecViewSwitch">
                 <button class="seg-btn active" data-view="mag-phase"><span data-tex="|X(\omega)|"></span> ve <span data-tex="\angle X(\omega)"></span></button>
                 <button class="seg-btn" data-view="re-im"><span data-tex="\operatorname{Re}\{X\}"></span> ve <span data-tex="\operatorname{Im}\{X\}"></span></button>
@@ -559,17 +574,29 @@
             <canvas id="ftSpecBotCanvas" class="viz-canvas" height="125"></canvas>
           </div>
         </div>
+
+        <div class="card canvas-card mt-16">
+          <div class="card-title-row">
+            <h3>Analiz İntegrali Görselleştirici (<span data-tex="\omega_{\text{test}}"></span>): <span data-tex="x(t)e^{-j\omega_{\text{test}}t}"></span> Alanı = Yoğunluk <span data-tex="X(\omega_{\text{test}})"></span></h3>
+            <span id="ftTestXReadout" class="badge-val"></span>
+          </div>
+          <canvas id="ftIntegrandCanvas" class="viz-canvas" height="195"></canvas>
+          <div class="legend-row">
+            <span><i class="dot c-green"></i><span data-tex="\operatorname{Re}: x(t)\cos(\omega_{\text{test}}t)"></span> (taralı net alan = <span data-tex="\operatorname{Re}\{X\}"></span>)</span>
+            <span><i class="dot c-pink"></i><span data-tex="\operatorname{Im}: -x(t)\sin(\omega_{\text{test}}t)"></span> (taralı net alan = <span data-tex="\operatorname{Im}\{X\}"></span>)</span>
+          </div>
+        </div>
       </div>
 
-      <!-- FT MODE 2: INVERSE FT -->
+      <!-- FT MODE 2: INVERSE FT (SENTEZ) -->
       <div id="ftInverseView" class="mode-view">
         <div class="card control-card">
           <div class="fs-controls-grid">
             <div>
               <label class="field-label">Frekans Domaini Spektrumu <span data-tex="X(\omega)"></span></label>
               <select id="iftSpecSelect" class="select-input">
-                <option value="lpf">İdeal Alçak Geçiren Filtre (LPF)</option>
-                <option value="bpf">İdeal Bant Geçiren Filtre (BPF)</option>
+                <option value="lpf">İdeal Alçak Geçiren (L12 Ö5: |ω| ≤ W)</option>
+                <option value="bpf">İdeal Bant Geçiren (BPF)</option>
                 <option value="tri">Üçgen Spektrum</option>
                 <option value="gauss">Gauss Spektrumu</option>
                 <option value="impulses">Dürtü Çifti (Kosinüs)</option>
@@ -587,24 +614,49 @@
               <label>Merkez Frekans <span data-tex="\omega_c"></span>: <strong id="iftWcVal" class="mono">6.0</strong></label>
               <input type="range" id="iftWc" min="2" max="10" step="0.5" value="6" />
             </div>
+            <div class="control-compact" id="iftWMaxWrap">
+              <label>Kısmi Sentez Sınırı <span data-tex="\omega_{\max}"></span>: <strong id="iftWMaxVal" class="mono">14.0 rad/sn</strong></label>
+              <input type="range" id="iftWMax" min="0.5" max="14.0" step="0.25" value="14.0" />
+            </div>
           </div>
+
+          <div class="toolbar-3d mt-12" id="iftStripBar" style="margin-bottom:0;">
+            <label class="chk"><input type="checkbox" id="iftShowStrip" checked /> <span>Frekans Şeridi (<span data-tex="\Delta\omega"></span>) Yoğunluk Katkısını Göster</span></label>
+            <div class="slider-inline">
+              <label for="iftStripW0"><span data-tex="\omega_0"></span>:</label>
+              <input type="range" id="iftStripW0" min="0.5" max="7.0" step="0.25" value="1.5" />
+              <span id="iftStripW0Val" class="mono badge-val">1.5</span>
+            </div>
+            <div class="slider-inline">
+              <label for="iftStripDw"><span data-tex="\Delta\omega"></span>:</label>
+              <input type="range" id="iftStripDw" min="0.1" max="2.0" step="0.1" value="0.6" />
+              <span id="iftStripDwVal" class="mono badge-val">0.6</span>
+            </div>
+            <span id="iftStripReadout" class="badge-val"></span>
+          </div>
+
           <div id="iftFormulaBox" class="formula-box mt-12"></div>
         </div>
 
         <div class="grid-2-equal">
           <div class="card canvas-card">
             <div class="card-title-row">
-              <h3>Verilen Frekans Spektrumu — <span data-tex="X(\omega)"></span></h3>
-              <span class="hint">Frekans ekseninde genişleme ↔ zamanda daralma</span>
+              <h3>Frekans Yoğunluğu <span data-tex="X(\omega)"></span>, Sentez Bandı <span data-tex="[-\omega_{\max}, \omega_{\max}]"></span> ve Şerit <span data-tex="\Delta\omega"></span></h3>
+              <span class="hint">Tek noktanın alanı 0; yalnız şerit alanı katkı verir</span>
             </div>
             <canvas id="iftSpecCanvas" class="viz-canvas" height="290"></canvas>
           </div>
           <div class="card canvas-card">
             <div class="card-title-row">
-              <h3>Ters Fourier ile Elde Edilen İşaret — <span data-tex="x(t)"></span></h3>
-              <span class="mono badge-val">Sayısal ve Analitik Karşılaştırma</span>
+              <h3>Ters Fourier Sentezi — <span data-tex="x_{\omega_{\max}}(t)"></span> vs <span data-tex="x(t)"></span></h3>
+              <span id="iftSynthBadge" class="mono badge-val"></span>
             </div>
             <canvas id="iftTimeCanvas" class="viz-canvas" height="290"></canvas>
+            <div class="legend-row">
+              <span><i class="dot c-green"></i>Kısmi sentez <span data-tex="x_{\omega_{\max}}(t)"></span></span>
+              <span><i class="dot c-blue"></i>Tam analitik <span data-tex="x(t)"></span> (kesikli)</span>
+              <span><i class="dot c-amber"></i>Seçili <span data-tex="\Delta\omega"></span> şerit katkısı <span data-tex="\Delta x(t)"></span></span>
+            </div>
           </div>
         </div>
       </div>
@@ -612,8 +664,8 @@
       <!-- FT MODE 3: BRIDGE FROM FOURIER SERIES TO FOURIER TRANSFORM -->
       <div id="ftBridgeView" class="mode-view">
         <div class="card info-banner">
-          <strong>Slayt 10 Örnek 8'den Fourier Dönüşümüne Köprü:</strong>
-          Periyodik dikdörtgen darbenin genişliği <span data-tex="2T_1"></span> sabit tutulup periyot <span data-tex="T"></span> büyütüldükçe temel frekans <span data-tex="\omega_0 = 2\pi/T"></span> küçülür, ayrık spektrum çizgileri sıklaşır ve <span data-tex="T\cdot a_k"></span> zarfı sürekli Fourier Dönüşümü <span data-tex="X(\omega) = 2T_1\operatorname{sinc}(\omega T_1/\pi)"></span> eğrisine oturur.
+          <strong>Slayt 10 Örnek 8'den Fourier Dönüşümüne Köprü (<span data-tex="a_k \to 0"></span> ama <span data-tex="T\cdot a_k \to X(\omega)"></span>):</strong>
+          Periyodik dikdörtgen darbenin genişliği <span data-tex="2T_1"></span> sabit tutulup periyot <span data-tex="T"></span> büyütüldükçe çizgiler arası mesafe <span data-tex="\Delta\omega = \omega_0 = \frac{2\pi}{T} \to 0"></span> daralır ve ham genlikler <span data-tex="a_k \to 0"></span> erir; ancak birim frekans yoğunluğu <span data-tex="T\cdot a_k = \frac{2\pi a_k}{\Delta\omega}"></span> sabit kalarak sürekli <span data-tex="X(\omega) = \frac{2}{\omega}\sin(\omega T_1)"></span> zarfına oturur.
         </div>
         <div class="card control-card">
           <div class="fs-controls-grid">
@@ -627,7 +679,12 @@
               <button class="chip" data-br-t="16"><span data-tex="T = 16T_1"></span></button>
               <button class="chip" data-br-t="32"><span data-tex="T = 32T_1\ (T \to \infty)"></span></button>
             </div>
+            <div class="segmented small" id="brViewSwitch">
+              <button class="seg-btn active" data-br-view="density"><span data-tex="T\cdot a_k"></span> (Yoğunluk → <span data-tex="X(\omega)"></span>)</button>
+              <button class="seg-btn" data-br-view="raw">Ham <span data-tex="a_k"></span> (Genlik → 0)</button>
+            </div>
           </div>
+          <div id="brDensityMetrics" class="metrics-bar mt-12"></div>
         </div>
         <div class="grid-2-equal">
           <div class="card canvas-card">
@@ -639,8 +696,8 @@
           </div>
           <div class="card canvas-card">
             <div class="card-title-row">
-              <h3>Ayrık <span data-tex="T\cdot a_k"></span> Çizgileri ve Sürekli Zarf <span data-tex="X(\omega)"></span></h3>
-              <span class="hint">Kesikli çizgi: Sürekli Fourier Dönüşümü zarfı</span>
+              <h3 id="brSpecTitle">Ayrık <span data-tex="T\cdot a_k"></span> Çizgileri ve Sürekli Zarf <span data-tex="X(\omega)"></span></h3>
+              <span id="brSpecHint" class="hint">Kesikli çizgi: Sürekli Fourier Dönüşümü zarfı</span>
             </div>
             <canvas id="brSpecCanvas" class="viz-canvas" height="270"></canvas>
           </div>
@@ -649,19 +706,20 @@
     </section>
 
     <!-- ================================================================ -->
-    <!-- TAB 4: BSM307 SLIDE 10 & 11 EXAMPLES GALLERY + CUSTOM SOLVER     -->
+    <!-- TAB 4: BSM307 SLIDE 10, 11 & 12 EXAMPLES GALLERY + CUSTOM SOLVER -->
     <!-- ================================================================ -->
     <section id="tab-examples" class="tab-panel" role="tabpanel">
       <div class="panel-header">
         <div>
-          <h2>BSM307 Slayt 10 &amp; 11 Örnekleri — 2D/3D İnteraktif Çözüm ve Fazör</h2>
+          <h2>BSM307 Slayt 10, 11 &amp; 12 Örnekleri — 2D/3D İnteraktif Çözüm ve Fazör</h2>
           <p class="subtitle">
-            Dr. Seçkin Arı'nın <strong>BSM307_L10.pdf</strong> (9 örnek) ve <strong>BSM307_L11.pdf</strong> (Özellikler, 9 örnek) ders notlarındaki tüm örnekler + çarpım ve L11 dönüşüm destekli <strong>Kendi İşaretini Çöz</strong> motoru.
+            Dr. Seçkin Arı'nın <strong>BSM307_L10.pdf</strong> (9 örnek), <strong>BSM307_L11.pdf</strong> (9 örnek) ve <strong>BSM307_L12.pdf</strong> (19 örnek — sürekli ve dürtülü CTFT spektrumları) ders notlarındaki tüm örnekler + <strong>Kendi İşaretini Çöz</strong> motoru.
           </p>
         </div>
         <div class="segmented" id="exSourceSwitch">
           <button class="seg-btn active" data-group="l10">Slayt 10 (Ö1–Ö9)</button>
           <button class="seg-btn" data-group="l11">Slayt 11 (Ö1–Ö8)</button>
+          <button class="seg-btn" data-group="l12">Slayt 12 (Ö1–Ö19)</button>
           <button class="seg-btn" data-group="custom">Kendi İşaretini Çöz</button>
         </div>
       </div>

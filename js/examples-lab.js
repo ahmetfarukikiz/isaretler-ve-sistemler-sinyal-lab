@@ -1630,6 +1630,1011 @@
           caption3d: `Üçgen dalga çift fonksiyon olduğundan tüm dürtüler arka Re duvarında reel kalır; ${texInline('1/k^2')} hızıyla sönümlendiği için 3D sarmalda 3 harmonik bile neredeyse kusursuz üçgen çizer!`
         };
       }
+    },
+
+    // ========================================================================
+    // SLAYT 12 ÖRNEKLERİ (L12 ÖRNEK 1–19) — SÜREKLİ & DÜRTÜLÜ CTFT + 3D
+    // ========================================================================
+    {
+      id: 201,
+      group: 'l12',
+      badgeLabel: 'L12 · Örnek 1',
+      shortTex: 'e^{-at}u(t)',
+      tag: 'Tek Taraflı Üstel',
+      slideRef: 'BSM307_L12.pdf · Sayfa 10–14 (CTFT Temel İntegrali)',
+      defaults: { a: 1 },
+      controls: [
+        { key: 'a', label: 'Sönüm Katsayısı a > 0 (Slayt: 1)', min: 0.5, max: 3, step: 0.5,
+          presets: [{ lbl: 'a = 1/2', val: 0.5 }, { lbl: 'a = 1 (Slayt)', val: 1 }, { lbl: 'a = 2', val: 2 }] }
+      ],
+      titleTex: (p) => `x(t) = e^{-${p.a === 1 ? '' : texFrac(p.a)}t}u(t) \\;\\longleftrightarrow\\; X(\\omega) = \\frac{1}{${texFrac(p.a)} + j\\omega}`,
+      steps: (p) => {
+        const aT = texFrac(p.a);
+        const a2T = texFrac(p.a * p.a);
+        return [
+          step(
+            'Fourier Analiz İntegrali (Slayt 10–12)',
+            `Birim basamak ${texInline('u(t)')} integrali ${texInline('[0,\\infty)')} aralığına kısıtlar (${texInline('a>0')} yakınsama şartı):`,
+            `X(\\omega) = \\int_{0}^{\\infty} e^{-(${aT}+j\\omega)t}\\,dt = \\left.\\frac{e^{-(${aT}+j\\omega)t}}{-(${aT}+j\\omega)}\\right|_{0}^{\\infty} = \\frac{1}{${aT} + j\\omega}`
+          ),
+          step(
+            'Genlik, Faz ve Gerçel–Sanal Bileşenler (Slayt 13–14)',
+            `Eşlenikle çarpınca ${texInline('X(\\omega)')} yoğunluğunun Re ve Im izleri ortaya çıkar:`,
+            `X(\\omega) = \\frac{${aT}}{${a2T}+\\omega^2} - j\\frac{\\omega}{${a2T}+\\omega^2}, \\qquad |X(\\omega)| = \\frac{1}{\\sqrt{${a2T}+\\omega^2}}, \\qquad \\angle X(\\omega) = -\\arctan\\!\\left(\\frac{\\omega}{${aT}}\\right)`
+          )
+        ];
+      },
+      getData(p, c) {
+        const a = p.a;
+        const valLim = Math.max(1.2, (1 / a) * 1.25);
+        return {
+          tMin: -1.5, tMax: 5.5, yLim: 1.35, yMinTime: -0.25,
+          wLim: Math.max(8, 4 * a + 4), valLim,
+          impulses: [],
+          continuousCurve: (w) => {
+            const d = a * a + w * w;
+            return { re: a / d, im: -w / d };
+          },
+          curveColor: c.blue,
+          evalReal: (t) => (t >= 0 ? Math.exp(-a * t) : 0),
+          timeMeta: `a = ${fmtFrac(a)}, x(0⁺) = 1`,
+          specMeta: `X(0) = ${fmtFrac(1 / a)} (yoğunluk)`,
+          caption3d: `Sürekli kompleks CTFT eğrisi ${texInline('X(\\omega)=1/(a+j\\omega)')}: 3D görünümü <strong>Fazör (Re–Im)</strong> açısına döndürdüğünüzde eğrinin çapı ${texInline('1/a')} olan bir çember çizdiğini görün!`,
+          caption3dHelix: `Periyodik olmayan gerçel işaret ${texInline('x(t)=e^{-at}u(t)')} zaman ekseni boyunca arka yeşil Re duvarı üzerinde sönümlenir.`
+        };
+      }
+    },
+
+    {
+      id: 202,
+      group: 'l12',
+      badgeLabel: 'L12 · Örnek 2',
+      shortTex: 'e^{-a|t|}',
+      tag: 'Çift Taraflı Üstel',
+      slideRef: 'BSM307_L12.pdf · Sayfa 15–24 (Çift & Gerçel Spektrum)',
+      defaults: { a: 1 },
+      controls: [
+        { key: 'a', label: 'Sönüm Katsayısı a > 0 (Slayt: 1)', min: 0.5, max: 3, step: 0.5,
+          presets: [{ lbl: 'a = 1/2', val: 0.5 }, { lbl: 'a = 1 (Slayt)', val: 1 }, { lbl: 'a = 2', val: 2 }] }
+      ],
+      titleTex: (p) => `x(t) = e^{-${p.a === 1 ? '' : texFrac(p.a)}|t|} \\;\\longleftrightarrow\\; X(\\omega) = \\frac{${texFrac(2 * p.a)}}{${texFrac(p.a * p.a)} + \\omega^2}`,
+      steps: (p) => {
+        const aT = texFrac(p.a);
+        const a2T = texFrac(p.a * p.a);
+        return [
+          step(
+            'İntegrali t < 0 ve t ≥ 0 Parçalarına Ayırma (Slayt 16–20)',
+            `İşaret çift simetrik olduğundan iki tek taraflı üstelin toplamı gibi integrallenir:`,
+            `X(\\omega) = \\int_{-\\infty}^{0} e^{(${aT}-j\\omega)t}\\,dt + \\int_{0}^{\\infty} e^{-(${aT}+j\\omega)t}\\,dt = \\frac{1}{${aT}-j\\omega} + \\frac{1}{${aT}+j\\omega}`
+          ),
+          step(
+            'Payda Eşitleme ve Tamamen Gerçel Sonuç (Slayt 21–24)',
+            `Sanal kısımlar birbirini götürür; ${texInline('x(t)')} gerçel ve çift olduğu için ${texInline('X(\\omega)')} de gerçel ve çifttir:`,
+            `X(\\omega) = \\frac{2a}{a^2+\\omega^2} = \\frac{${texFrac(2 * p.a)}}{${a2T}+\\omega^2}, \\qquad X(0) = \\frac{2}{a} = ${texFrac(2 / p.a)}`
+          )
+        ];
+      },
+      getData(p, c) {
+        const a = p.a;
+        return {
+          tMin: -5, tMax: 5, yLim: 1.3, yMinTime: -0.2,
+          wLim: Math.max(8, 4 * a + 4), valLim: Math.max(2.4, (2 / a) * 1.2),
+          impulses: [],
+          continuousCurve: (w) => ({ re: (2 * a) / (a * a + w * w), im: 0 }),
+          curveColor: c.green,
+          evalReal: (t) => Math.exp(-a * Math.abs(t)),
+          timeMeta: `Çift simetrik, alan = ${fmtFrac(2 / a)}`,
+          specMeta: `X(0) = ${fmtFrac(2 / a)} (tamamen reel)`,
+          caption3d: `${texInline('x(t)=e^{-a|t|}')} gerçel ve çift olduğu için ${texInline('X(\\omega)')} tamamen arka yeşil Re duvarında pozitif bir çan eğrisi çizer (${texInline('\\operatorname{Im}\\{X(\\omega)\\}=0')}).`,
+          caption3dHelix: `Çift simetrik üstel işaret zaman ekseni boyunca ${texInline('t=0')} noktasında tepe yapar.`
+        };
+      }
+    },
+
+    {
+      id: 203,
+      group: 'l12',
+      badgeLabel: 'L12 · Örnek 3',
+      shortTex: '\\delta(t)',
+      tag: 'Birim Dürtü → Sabit 1',
+      slideRef: 'BSM307_L12.pdf · Sayfa 25–26 (Tüm Frekanslarda Eşit Yoğunluk)',
+      defaults: { A: 1 },
+      controls: [
+        { key: 'A', label: 'Dürtü Ağırlığı A (Slayt: 1)', min: 0.5, max: 3, step: 0.5,
+          presets: [{ lbl: 'A = 1 (Slayt)', val: 1 }, { lbl: 'A = 2', val: 2 }] }
+      ],
+      titleTex: (p) => `x(t) = ${p.A === 1 ? '' : texFrac(p.A)}\\delta(t) \\;\\longleftrightarrow\\; X(\\omega) = ${texFrac(p.A)}`,
+      steps: (p) => {
+        const aT = texFrac(p.A);
+        return [
+          step(
+            'Dürtünün Eleme (Sifting) Özelliği (Slayt 25–26)',
+            `İntegral içinde ${texInline('\\delta(t)')} yalnızca ${texInline('t=0')} değerini çeker:`,
+            `X(\\omega) = \\int_{-\\infty}^{\\infty} ${p.A === 1 ? '' : aT}\\delta(t)\\,e^{-j\\omega t}\\,dt = ${p.A === 1 ? '' : aT + '\\,'}e^{-j\\omega\\cdot 0} = ${aT}`
+          ),
+          step(
+            'Fiziksel Yorum — Beyaz Spektrum',
+            `Zamanda sonsuz dar bir darbe (${texInline('\\delta(t)')}), frekans ekseninin tamamına (${texInline('-\\infty<\\omega<\\infty')}) eşit yoğunlukla yayılır:`,
+            `|X(\\omega)| = ${aT}, \\qquad \\angle X(\\omega) = 0 \\quad (\\forall\\omega \\in \\mathbb{R})`
+          )
+        ];
+      },
+      getData(p, c) {
+        const A = p.A;
+        return {
+          tMin: -4, tMax: 4, yLim: Math.max(1.5, A * 1.4), yMinTime: -0.3,
+          wLim: 10, valLim: Math.max(1.6, A * 1.45),
+          impulses: [],
+          timeImpulses: [{ x: 0, y: A, color: c.blue, label: A === 1 ? 'δ(t)' : `${fmtFrac(A)}δ(t)` }],
+          continuousCurve: () => ({ re: A, im: 0 }),
+          curveColor: c.amber,
+          evalReal: () => 0,
+          timeMeta: `t = 0 anında ağırlık = ${fmtFrac(A)}`,
+          specMeta: `X(ω) = ${fmtFrac(A)} (tüm ω için sabit)`,
+          caption3d: `Zamanda tek noktada toplanan ${texInline('\\delta(t)')}, frekansta tüm ${texInline('\\omega')} değerlerinde sabit ${texInline('X(\\omega)=' + texFrac(A))} düz şeridi oluşturur (zaman–frekans belirsizlik ilkesi).`,
+          caption3dHelix: `Dürtü işareti yalnızca ${texInline('t=0')} anında konsantredir; tüm harmoniklerin eşit ağırlıklı faz-hizalı toplamıdır.`
+        };
+      }
+    },
+
+    {
+      id: 204,
+      group: 'l12',
+      badgeLabel: 'L12 · Örnek 4',
+      shortTex: '\\mathrm{rect}(|t|\\le T_1)',
+      tag: 'Kare Darbe → sinc',
+      slideRef: 'BSM307_L12.pdf · Sayfa 27–36 (Dikdörtgen Darbe CTFT)',
+      defaults: { T1: 1 },
+      controls: [
+        { key: 'T1', label: 'Yarı Genişlik T₁ (Slayt: T₁ = 1)', min: 0.5, max: 3, step: 0.25,
+          presets: [{ lbl: 'T₁ = 1/2', val: 0.5 }, { lbl: 'T₁ = 1 (Slayt)', val: 1 }, { lbl: 'T₁ = 2', val: 2 }] }
+      ],
+      titleTex: (p) => `x(t) = \\begin{cases}1, & |t| \\le ${texFrac(p.T1)} \\\\ 0, & |t| > ${texFrac(p.T1)}\\end{cases} \\;\\longleftrightarrow\\; X(\\omega) = \\frac{2\\sin(${p.T1 === 1 ? '' : texFrac(p.T1)}\\omega)}{\\omega}`,
+      steps: (p) => {
+        const t1T = texFrac(p.T1);
+        const zeroT = texPiFrac(1 / p.T1);
+        return [
+          step(
+            'Sonlu Aralıkta Analiz İntegrali (Slayt 28–31)',
+            `İntegral ${texInline(`[-${t1T},\\,${t1T}]`)} sınırlarında doğrudan alınır:`,
+            `X(\\omega) = \\int_{-${t1T}}^{${t1T}} 1\\cdot e^{-j\\omega t}\\,dt = \\frac{e^{j\\omega ${t1T}} - e^{-j\\omega ${t1T}}}{j\\omega} = \\frac{2\\sin(\\omega ${t1T})}{\\omega}`
+          ),
+          step(
+            'Tepe Değeri ve Sıfır Geçişleri (Slayt 32–36)',
+            `Zamanda darbe daraldıkça (${texInline('T_1 \\downarrow')}) ana lob genişler (${texInline('\\pi/T_1 \\uparrow')}):`,
+            `X(0) = 2T_1 = ${texFrac(2 * p.T1)}, \\qquad X(\\omega) = 0 \\iff \\omega = k\\frac{\\pi}{T_1} = k\\cdot ${zeroT}\\;(k\\in\\mathbb{Z}\\setminus\\{0\\})`
+          )
+        ];
+      },
+      getData(p, c) {
+        const T1 = p.T1;
+        return {
+          tMin: -4.5, tMax: 4.5, yLim: 1.4, yMinTime: -0.25,
+          wLim: Math.max(10, (3.2 * PI) / T1), valLim: Math.max(2.6, 2 * T1 * 1.25),
+          impulses: [],
+          continuousCurve: (w) => ({
+            re: Math.abs(w) < 1e-6 ? 2 * T1 : (2 * Math.sin(w * T1)) / w,
+            im: 0
+          }),
+          curveColor: c.blue,
+          evalReal: (t) => (Math.abs(t) <= T1 ? 1 : 0),
+          timeMeta: `Genişlik 2T₁ = ${fmtFrac(2 * T1)}`,
+          specMeta: `X(0) = ${fmtFrac(2 * T1)}, ilk sıfır ω = ${fmtPiFrac(1 / T1)}`,
+          caption3d: `Kare darbenin CTFT yoğunluğu tamamen reel ${texInline('2\\sin(\\omega T_1)/\\omega')} eğrisidir; ${texInline('T_1')} büyüdükçe frekans lobu daralır, ${texInline('X(0)=2T_1')} yükselir.`,
+          caption3dHelix: `Dikdörtgen darbe ${texInline('[-T_1, T_1]')} aralığında 1, dışında 0 değerini alır.`
+        };
+      }
+    },
+
+    {
+      id: 205,
+      group: 'l12',
+      badgeLabel: 'L12 · Örnek 5',
+      shortTex: 'X(\\omega)=\\mathrm{rect}(|\\omega|\\le W)',
+      tag: 'İdeal LPF (Ters FT)',
+      slideRef: 'BSM307_L12.pdf · Sayfa 38–49 (Sentez / Ters CTFT)',
+      defaults: { W: 3 },
+      controls: [
+        { key: 'W', label: 'Kesim Frekansı W (rad/sn) (Slayt: W)', min: 1, max: 8, step: 0.5,
+          presets: [{ lbl: 'W = 2', val: 2 }, { lbl: 'W = 3', val: 3 }, { lbl: 'W = 6', val: 6 }] }
+      ],
+      titleTex: (p) => `X(\\omega) = \\begin{cases}1, & |\\omega| \\le ${texFrac(p.W)} \\\\ 0, & |\\omega| > ${texFrac(p.W)}\\end{cases} \\;\\longleftrightarrow\\; x(t) = \\frac{\\sin(${texFrac(p.W)}t)}{\\pi t}`,
+      steps: (p) => {
+        const wT = texFrac(p.W);
+        return [
+          step(
+            'Ters Fourier Dönüşümü (Sentez) İntegrali (Slayt 38–44)',
+            `Sentez denkleminde ${texInline('\\frac{1}{2\\pi}')} çarpanıyla ${texInline(`[-${wT},\\,${wT}]`)} bandı integrallenir:`,
+            `x(t) = \\frac{1}{2\\pi}\\int_{-${wT}}^{${wT}} 1\\cdot e^{j\\omega t}\\,d\\omega = \\frac{e^{j${wT}t}-e^{-j${wT}t}}{2\\pi j t} = \\frac{\\sin(${wT}t)}{\\pi t}`
+          ),
+          step(
+            'Örnek 4 ile Simetri & İdeal Alçak Geçiren Filtre (Slayt 45–49)',
+            `Frekansta keskin kutu (${texInline('W')} büyüdükçe), zamanda ${texInline('t=0')} etrafında daralıp yükselen ${texInline('\\operatorname{sinc}')} dürtü cevabına dönüşür:`,
+            `x(0) = \\frac{W}{\\pi} = \\frac{${wT}}{\\pi}, \\qquad x(t) = 0 \\iff t = k\\frac{\\pi}{${wT}}\\; (k\\neq 0)`
+          )
+        ];
+      },
+      getData(p, c) {
+        const W = p.W;
+        const peak = W / PI;
+        return {
+          tMin: -6, tMax: 6, yLim: Math.max(1.2, peak * 1.25), yMinTime: -Math.max(0.4, peak * 0.35),
+          wLim: Math.max(8, W + 4), valLim: 1.4,
+          impulses: [],
+          continuousCurve: (w) => ({ re: Math.abs(w) <= W ? 1 : 0, im: 0 }),
+          curveColor: c.green,
+          evalReal: (t) => (Math.abs(t) < 1e-6 ? W / PI : Math.sin(W * t) / (PI * t)),
+          timeMeta: `x(0) = W/π = ${(W / PI).toFixed(3)}`,
+          specMeta: `Bant |ω| ≤ ${fmtFrac(W)} (İdeal LPF)`,
+          caption3d: `İdeal alçak geçiren filtrenin frekans cevabı ${texInline('[-W,W]')} bandında 1 olan reel bir kutudur; ${texInline('W \\to \\infty')} iken ${texInline('x(t)\\to\\delta(t)')} olur.`,
+          caption3dHelix: `Sentezlenen ${texInline('\\sin(Wt)/(\\pi t)')} zaman ekseninde iki yana sonsuza uzanır (nedensel değildir).`
+        };
+      }
+    },
+
+    {
+      id: 206,
+      group: 'l12',
+      badgeLabel: 'L12 · Örnek 6',
+      shortTex: 'X(\\omega)=2\\pi\\delta(\\omega-\\omega_0)',
+      tag: 'Karmaşık Üstel',
+      slideRef: 'BSM307_L12.pdf · Sayfa 50–56 (Tek Frekanslı Dürtü)',
+      defaults: { w0: 2 },
+      controls: [
+        { key: 'w0', label: 'Açısal Frekans ω₀ (rad/sn)', min: -4, max: 4, step: 0.5,
+          presets: [{ lbl: '−2', val: -2 }, { lbl: '1', val: 1 }, { lbl: '2', val: 2 }, { lbl: '3', val: 3 }] }
+      ],
+      phasorCfg: (p) => {
+        if (Math.abs(p.w0) < 1e-6) return null;
+        return {
+          mode: 'single', exId: 206,
+          title: `L12 Ö6: x(t) = e^{j·${fmtFrac(p.w0)}t}`,
+          A: 1, w: p.w0, phiDeg: 0
+        };
+      },
+      titleTex: (p) => `X(\\omega) = 2\\pi\\delta(\\omega ${p.w0 === 0 ? '' : (p.w0 > 0 ? '- ' + texFrac(p.w0) : '+ ' + texFrac(-p.w0))}) \\;\\longleftrightarrow\\; x(t) = e^{j${p.w0 === 1 ? '' : (p.w0 === -1 ? '-' : texFrac(p.w0))}t}`,
+      steps: (p) => {
+        const wT = texFrac(p.w0);
+        const shiftT = p.w0 === 0 ? '\\omega' : (p.w0 > 0 ? `\\omega - ${wT}` : `\\omega + ${texFrac(-p.w0)}`);
+        return [
+          step(
+            'Ters Fourier Sentez İntegrali ve Eleme Özelliği (Slayt 50–54)',
+            `Dürtü fonksiyonu frekans integralinden yalnızca ${texInline(`\\omega = ${wT}`)} noktasını seçer:`,
+            `x(t) = \\frac{1}{2\\pi}\\int_{-\\infty}^{\\infty} 2\\pi\\delta(${shiftT})\\,e^{j\\omega t}\\,d\\omega = e^{j${p.w0 === 1 ? '' : (p.w0 === -1 ? '-' : wT)}t}`
+          ),
+          step(
+            'Euler Açılımı ve 3D Tek Sarmal Yorumu (Slayt 55–56)',
+            `Tek bir pozitif (veya negatif) dürtü karmaşık dönen fazörü üretir; 2D grafikte mavi ${texInline('\\operatorname{Re}=\\cos')} ve kesikli pembe ${texInline('\\operatorname{Im}=\\sin')} gösterilir:`,
+            `e^{j\\omega_0 t} = \\cos(${wT}t) + j\\sin(${wT}t)`
+          )
+        ];
+      },
+      getData(p, c) {
+        const w0 = p.w0;
+        return {
+          tMin: -PI, tMax: PI, yLim: 1.45, wLim: Math.max(5, Math.abs(w0) + 2), valLim: TWO_PI * 1.35,
+          impulses: [{ w: w0, re: TWO_PI, im: 0, color: c.blue, label: '2π' }],
+          evalReal: (t) => Math.cos(w0 * t),
+          evalIm: (t) => Math.sin(w0 * t),
+          evalAnalytic3D: (t) => ({ re: Math.cos(w0 * t), im: Math.sin(w0 * t) }),
+          timeMeta: `Mavi: Re{e^{jω₀t}} = cos(${fmtFrac(w0)}t) | Pembe: Im = sin`,
+          specMeta: `Tek dürtü ω = ${fmtFrac(w0)}, ağırlık 2π`,
+          caption3d: `Tek taraflı ${texInline('2\\pi\\delta(\\omega-\\omega_0)')} dürtüsü gerçel bir işaret değil, <strong>3D Zaman Sarmalı</strong> modunda tek yönde dönen saf karmaşık ${texInline('e^{j\\omega_0 t}')} sarmalını üretir.`,
+          caption3dHelix: `Saf karmaşık üstel ${texInline('x(t)=e^{j\\omega_0 t}')}: arka yeşil duvarda ${texInline('\\cos(\\omega_0 t)')}, alt pembe tabanda ${texInline('\\sin(\\omega_0 t)')} izdüşümü görünür.`
+        };
+      }
+    },
+
+    {
+      id: 207,
+      group: 'l12',
+      badgeLabel: 'L12 · Örnek 7',
+      shortTex: 'X(\\omega)=2\\pi\\delta(\\omega-k\\omega_0)',
+      tag: 'Periyodik FT Köprüsü',
+      slideRef: 'BSM307_L12.pdf · Sayfa 57–65 (Fourier Serisinden CTFT\'ye)',
+      defaults: { w0: 1, k: 2 },
+      controls: [
+        { key: 'k', label: 'Harmonik İndeksi k', min: -4, max: 4, step: 1,
+          presets: [{ lbl: 'k = −2', val: -2 }, { lbl: 'k = 1', val: 1 }, { lbl: 'k = 2', val: 2 }, { lbl: 'k = 3', val: 3 }] },
+        { key: 'w0', label: 'Temel Frekans ω₀ (rad/sn)', min: 1, max: 3, step: 0.5 }
+      ],
+      phasorCfg: (p) => {
+        const wk = p.k * p.w0;
+        if (Math.abs(wk) < 1e-6) return null;
+        return {
+          mode: 'single', exId: 207,
+          title: `L12 Ö7: e^{j·${fmtFrac(wk)}t} (k=${p.k})`,
+          A: 1, w: wk, phiDeg: 0
+        };
+      },
+      titleTex: (p) => {
+        const wk = p.k * p.w0;
+        const shiftT = wk === 0 ? '\\omega' : (wk > 0 ? `\\omega - ${texFrac(wk)}` : `\\omega + ${texFrac(-wk)}`);
+        return `X(\\omega) = 2\\pi\\delta(${shiftT}) \\;\\longleftrightarrow\\; x(t) = e^{j(${p.k})(${texFrac(p.w0)})t}`;
+      },
+      steps: (p) => {
+        const wk = p.k * p.w0;
+        return [
+          step(
+            'k-ıncı Harmonik Bileşenin Ters CTFT\'si (Slayt 57–60)',
+            `Örnek 6 sonucunu ${texInline('k\\omega_0 = ' + texFrac(wk))} harmonik frekansına genelleriz:`,
+            `e^{jk\\omega_0 t} \\;\\longleftrightarrow\\; 2\\pi\\delta(\\omega - k\\omega_0)`
+          ),
+          step(
+            'Periyodik İşaretlerin Fourier Dönüşümü (Slayt 61–65)',
+            `Doğrusallık uygulandığında herhangi bir periyodik işaretin CTFT\'si, ${texInline('2\\pi a_k')} ağırlıklı dürtüler katarına dönüşür:`,
+            `x(t) = \\sum_{k=-\\infty}^{\\infty} a_k e^{jk\\omega_0 t} \\;\\longleftrightarrow\\; X(\\omega) = \\sum_{k=-\\infty}^{\\infty} 2\\pi a_k\\,\\delta(\\omega - k\\omega_0)`
+          )
+        ];
+      },
+      getData(p, c) {
+        const wk = p.k * p.w0;
+        return {
+          tMin: -PI, tMax: PI, yLim: 1.45, wLim: Math.max(6, Math.abs(wk) + 2), valLim: TWO_PI * 1.35,
+          impulses: [{ w: wk, re: TWO_PI, im: 0, color: c.purple, label: '2π' }],
+          evalReal: (t) => Math.cos(wk * t),
+          evalIm: (t) => Math.sin(wk * t),
+          evalAnalytic3D: (t) => ({ re: Math.cos(wk * t), im: Math.sin(wk * t) }),
+          timeMeta: `kω₀ = ${fmtFrac(wk)} rad/sn (Re mavi, Im pembe)`,
+          specMeta: `Dürtü ω = kω₀ = ${fmtFrac(wk)}, ağırlık 2π`,
+          caption3d: `Her bir periyodik harmonik terimi ${texInline('a_k e^{jk\\omega_0 t}')}, sürekli frekans ekseninde ${texInline('k\\omega_0')} noktasına ${texInline('2\\pi a_k')} ağırlıklı bir Dirac dürtüsü diker.`,
+          caption3dHelix: `${texInline('k=' + p.k)} harmoniği saniyede ${texInline(`|k\\omega_0|=${texFrac(Math.abs(wk))}`)} radyan hızla dönen 3D birim sarmal çizer.`
+        };
+      }
+    },
+
+    {
+      id: 208,
+      group: 'l12',
+      badgeLabel: 'L12 · Örnek 8',
+      shortTex: '\\tfrac{1}{2}x_1(t-\\tfrac{5}{2})+x_2(t-\\tfrac{5}{2})',
+      tag: 'Merdiven Darbe (CTFT)',
+      slideRef: 'BSM307_L12.pdf · Sayfa 68–75 (Doğrusallık + Öteleme)',
+      defaults: { t0: 2.5 },
+      controls: [
+        { key: 't0', label: 'Zaman Ötelemesi t₀ (Slayt: 5/2 = 2.5)', min: 0, max: 4, step: 0.5,
+          presets: [{ lbl: 't₀ = 0 (Simetrik)', val: 0 }, { lbl: 't₀ = 5/2 (Slayt)', val: 2.5 }] }
+      ],
+      titleTex: (p) => {
+        const sh = p.t0 === 0 ? 't' : (p.t0 > 0 ? `t - ${texFrac(p.t0)}` : `t + ${texFrac(-p.t0)}`);
+        return `x(t) = \\frac{1}{2}x_1(${sh}) + x_2(${sh}), \\quad T_{1a}=\\frac{1}{2},\\; T_{1b}=\\frac{3}{2}`;
+      },
+      steps: (p) => {
+        const phTex = p.t0 === 0 ? '' : (p.t0 > 0 ? `e^{-j${texFrac(p.t0)}\\omega}` : `e^{+j${texFrac(-p.t0)}\\omega}`);
+        return [
+          step(
+            'İki Simetrik Kare Darbenin Bilinen CTFT\'si (Slayt 68–71)',
+            `Örnek 4 (${texInline('2\\sin(\\omega T_1)/\\omega')}) formülüyle ${texInline('T_{1a}=1/2')} ve ${texInline('T_{1b}=3/2')} için:`,
+            `X_1(\\omega) = \\frac{2\\sin(\\omega/2)}{\\omega}, \\qquad X_2(\\omega) = \\frac{2\\sin(3\\omega/2)}{\\omega}`
+          ),
+          step(
+            'Doğrusallık + Zamanda Öteleme (Slayt 72–75)',
+            `Öteleme ${texInline('t_0 = ' + texFrac(p.t0))} genliği korurken tüm sürekli spektrumu ${texInline(phTex || '1')} ile döndürür:`,
+            `X(\\omega) = ${phTex}\\left[\\frac{\\sin(\\omega/2)}{\\omega} + \\frac{2\\sin(3\\omega/2)}{\\omega}\\right], \\qquad X(0) = \\frac{7}{2}`
+          )
+        ];
+      },
+      getData(p, c) {
+        const t0 = p.t0;
+        const baseSpec = (w) => (Math.abs(w) < 1e-6 ? 3.5 : Math.sin(0.5 * w) / w + (2 * Math.sin(1.5 * w)) / w);
+        return {
+          tMin: -3, tMax: 6.5, yLim: 1.85, yMinTime: -0.25,
+          wLim: 12, valLim: 4.2,
+          impulses: [],
+          continuousCurve: (w) => {
+            const mag = baseSpec(w);
+            return { re: mag * Math.cos(w * t0), im: -mag * Math.sin(w * t0) };
+          },
+          curveColor: c.purple,
+          evalRef: (t) => (Math.abs(t) <= 0.5 ? 0.5 : 0) + (Math.abs(t) <= 1.5 ? 1 : 0),
+          evalReal: (t) => {
+            const u = t - t0;
+            return (Math.abs(u) <= 0.5 ? 0.5 : 0) + (Math.abs(u) <= 1.5 ? 1 : 0);
+          },
+          timeMeta: `t₀ = ${fmtFrac(t0)}, alan = 7/2`,
+          specMeta: `|X(0)| = 7/2, faz −${fmtFrac(t0)}ω`,
+          caption3d: `${texInline('t_0=0')} iken spektrum arka Re duvarında düzlemsel kalır; ${texInline('t_0=5/2')} (slayt) yapıldığında ${texInline('e^{-j(5/2)\\omega}')} çarpanı tüm sürekli spektrumu 3D spiral hâline büker!`,
+          caption3dHelix: `İki basamaklı merdiven darbe: kesikli gri simetrik konum, mavi çizgi ${texInline('t_0')} ötelenmiş işaret.`
+        };
+      }
+    },
+
+    {
+      id: 209,
+      group: 'l12',
+      badgeLabel: 'L12 · Örnek 9',
+      shortTex: 'e^{at}u(-t)',
+      tag: 'Zamanda Ters Çevirme',
+      slideRef: 'BSM307_L12.pdf · Sayfa 77–81 (x(−t) ↔ X(−ω))',
+      defaults: { a: 1 },
+      controls: [
+        { key: 'a', label: 'Sönüm Katsayısı a > 0 (Slayt: 1)', min: 0.5, max: 3, step: 0.5 }
+      ],
+      titleTex: (p) => `x_1(t) = e^{${p.a === 1 ? '' : texFrac(p.a)}t}u(-t) \\;\\longleftrightarrow\\; X_1(\\omega) = \\frac{1}{${texFrac(p.a)} - j\\omega}`,
+      steps: (p) => {
+        const aT = texFrac(p.a);
+        return [
+          step(
+            'Örnek 1\'e Zamanda Ters Çevirme Uygulama (Slayt 77–79)',
+            `Referans ${texInline(`x(t)=e^{-${aT}t}u(t)`)} işaretinde ${texInline('t\\to -t')} dönüşümü yapılır:`,
+            `x(-t) \\;\\longleftrightarrow\\; X(-\\omega) \\implies x_1(t) = x(-t) = e^{${aT}t}u(-t)`
+          ),
+          step(
+            'Spektrumda ω → −ω ve Eşlenik Simetri (Slayt 80–81)',
+            `Sanal kısım işaret değiştirir (${texInline('X(-\\omega) = X^*(\\omega)')}); genlik değişmez, faz tersine döner:`,
+            `X_1(\\omega) = X(-\\omega) = \\frac{1}{${aT} - j\\omega} = \\frac{${aT}}{${texFrac(p.a * p.a)}+\\omega^2} + j\\frac{\\omega}{${texFrac(p.a * p.a)}+\\omega^2}`
+          )
+        ];
+      },
+      getData(p, c) {
+        const a = p.a;
+        return {
+          tMin: -5.5, tMax: 5.5, yLim: 1.35, yMinTime: -0.25,
+          wLim: Math.max(8, 4 * a + 4), valLim: Math.max(1.2, (1 / a) * 1.25),
+          impulses: [],
+          continuousCurve: (w) => {
+            const d = a * a + w * w;
+            return { re: a / d, im: w / d };
+          },
+          curveColor: c.pink,
+          evalRef: (t) => (t >= 0 ? Math.exp(-a * t) : 0),
+          evalReal: (t) => (t <= 0 ? Math.exp(a * t) : 0),
+          timeMeta: `Mavi: e^{at}u(−t) | Gri: e^{−at}u(t)`,
+          specMeta: `Im{X₁(ω)} = −Im{X(ω)}`,
+          caption3d: `Zamanda ayna simetrisi (${texInline('t\\to -t')}), 3D spektrumda çemberi Re düzlemine göre karşı tarafa yansıtır (${texInline('\\operatorname{Im}')} işareti tersine döner).`,
+          caption3dHelix: `Anti-nedensel üstel ${texInline('e^{at}u(-t)')} yalnız ${texInline('t\\le 0')} bölgesinde aktiftir.`
+        };
+      }
+    },
+
+    {
+      id: 210,
+      group: 'l12',
+      badgeLabel: 'L12 · Örnek 10',
+      shortTex: 'e^{-2at}u(t)',
+      tag: 'Zamanda Ölçekleme',
+      slideRef: 'BSM307_L12.pdf · Sayfa 85–87 (x(αt) ↔ (1/|α|)X(ω/α))',
+      defaults: { scale: 2, a: 1 },
+      controls: [
+        { key: 'scale', label: 'Ölçek Çarpanı α (Slayt: 2)', min: 0.5, max: 4, step: 0.5,
+          presets: [{ lbl: 'α = 1/2 (Genişlet)', val: 0.5 }, { lbl: 'α = 2 (Slayt)', val: 2 }, { lbl: 'α = 3', val: 3 }] },
+        { key: 'a', label: 'Referans a (Slayt: 1)', min: 0.5, max: 2, step: 0.5 }
+      ],
+      titleTex: (p) => `x_1(t) = x(${texFrac(p.scale)}t) = e^{-${texFrac(p.scale * p.a)}t}u(t) \\;\\longleftrightarrow\\; X_1(\\omega) = \\frac{1}{${texFrac(p.scale * p.a)} + j\\omega}`,
+      steps: (p) => {
+        const sT = texFrac(p.scale);
+        const aT = texFrac(p.a);
+        const saT = texFrac(p.scale * p.a);
+        return [
+          step(
+            'Zamanda Ölçekleme Özelliği (Slayt 84–85)',
+            `Referans ${texInline(`x(t)=e^{-${aT}t}u(t) \\leftrightarrow \\frac{1}{${aT}+j\\omega}`)} için ${texInline(`x(\\alpha t) \\leftrightarrow \\frac{1}{|\\alpha|}X(\\omega/\\alpha)`)} uygulanır:`,
+            `X_1(\\omega) = \\frac{1}{${sT}}\\,X\\!\\left(\\frac{\\omega}{${sT}}\\right) = \\frac{1}{${sT}}\\cdot\\frac{1}{${aT} + j\\frac{\\omega}{${sT}}}`
+          ),
+          step(
+            'Sadeleştirme ve Zaman–Frekans Ters Orantısı (Slayt 86–87)',
+            `Zamanda ${texInline('\\alpha=' + sT)} kat sıkıştırma, frekansta bandı ${texInline(sT)} kat genişletir ve tepe yoğunluğu ${texInline('1/' + sT)} oranında düşürür:`,
+            `X_1(\\omega) = \\frac{1}{${saT} + j\\omega}, \\qquad X_1(0) = \\frac{1}{${saT}}`
+          )
+        ];
+      },
+      getData(p, c) {
+        const sa = p.scale * p.a;
+        const a = p.a;
+        return {
+          tMin: -1, tMax: 5, yLim: 1.35, yMinTime: -0.2,
+          wLim: Math.max(10, 4 * sa + 4), valLim: Math.max(1.2, (1 / Math.min(a, sa)) * 1.15),
+          impulses: [],
+          continuousCurve: (w) => {
+            const d = sa * sa + w * w;
+            return { re: sa / d, im: -w / d };
+          },
+          curveColor: c.blue,
+          evalRef: (t) => (t >= 0 ? Math.exp(-a * t) : 0),
+          evalReal: (t) => (t >= 0 ? Math.exp(-sa * t) : 0),
+          timeMeta: `Mavi: x(${fmtFrac(p.scale)}t) | Gri: x(t)`,
+          specMeta: `X₁(0) = ${fmtFrac(1 / sa)} (bant ${fmtFrac(p.scale)}×)`,
+          caption3d: `${texInline('\\alpha > 1')} yaptıkça zaman darbesi hızla sönümlenir, 3D frekans eğrisi ise ${texInline('\\omega')} eksenine doğru yayılıp yüksekliği ${texInline('1/\\alpha')} oranında azalır.`,
+          caption3dHelix: `Ölçeklenmiş üstel ${texInline('e^{-\\alpha a t}u(t)')} zaman ekseninde referans işarete kıyasla daha hızlı (veya yavaş) söner.`
+        };
+      }
+    },
+
+    {
+      id: 211,
+      group: 'l12',
+      badgeLabel: 'L12 · Örnek 11',
+      shortTex: 't\\,e^{-at}u(t)',
+      tag: 'Frekansta Türev',
+      slideRef: 'BSM307_L12.pdf · Sayfa 90–92 (t·x(t) ↔ j dX/dω)',
+      defaults: { a: 1 },
+      controls: [
+        { key: 'a', label: 'Sönüm Katsayısı a > 0 (Slayt: 1)', min: 0.5, max: 3, step: 0.5,
+          presets: [{ lbl: 'a = 1/2', val: 0.5 }, { lbl: 'a = 1 (Slayt)', val: 1 }, { lbl: 'a = 2', val: 2 }] }
+      ],
+      titleTex: (p) => `x(t) = t\\,e^{-${p.a === 1 ? '' : texFrac(p.a)}t}u(t) \\;\\longleftrightarrow\\; X(\\omega) = \\frac{1}{(${texFrac(p.a)} + j\\omega)^2}`,
+      steps: (p) => {
+        const aT = texFrac(p.a);
+        const a2T = texFrac(p.a * p.a);
+        return [
+          step(
+            'Frekansta Türev Özelliği (Slayt 89–90)',
+            `Zamanda ${texInline('t')} ile çarpma, frekansta ${texInline('j\\frac{d}{d\\omega}')} işlemine eşdeğerdir:`,
+            `t\\,x_0(t) \\;\\longleftrightarrow\\; j\\frac{dX_0(\\omega)}{d\\omega}, \\qquad X_0(\\omega) = \\frac{1}{${aT}+j\\omega}`
+          ),
+          step(
+            'Türevi Hesaplama ve Çift Kutuplu Spektrum (Slayt 91–92)',
+            `Bölüm / zincir kuralıyla ${texInline('j \\cdot (-j) = +1')} gelir ve keskin bir 2. derece spektrum elde edilir:`,
+            `X(\\omega) = j\\frac{d}{d\\omega}\\!\\left[(${aT}+j\\omega)^{-1}\\right] = j\\cdot(-1)(${aT}+j\\omega)^{-2}(j) = \\frac{1}{(${aT}+j\\omega)^2} = \\frac{${a2T}-\\omega^2 - j(2\\cdot${aT}\\omega)}{(${a2T}+\\omega^2)^2}`
+          )
+        ];
+      },
+      getData(p, c) {
+        const a = p.a;
+        const peakT = 1 / (a * Math.E);
+        const peakW = 1 / (a * a);
+        return {
+          tMin: -1, tMax: 6.5, yLim: Math.max(0.6, peakT * 1.45), yMinTime: -0.15,
+          wLim: Math.max(8, 4 * a + 4), valLim: Math.max(1.2, peakW * 1.25),
+          impulses: [],
+          continuousCurve: (w) => {
+            const d2 = (a * a + w * w) ** 2;
+            return { re: (a * a - w * w) / d2, im: (-2 * a * w) / d2 };
+          },
+          curveColor: c.purple,
+          evalReal: (t) => (t >= 0 ? t * Math.exp(-a * t) : 0),
+          timeMeta: `Tepe t = 1/a = ${fmtFrac(1 / a)}, x_max = ${peakT.toFixed(3)}`,
+          specMeta: `X(0) = ${fmtFrac(peakW)}, faz −2arctan(ω/a)`,
+          caption3d: `Çift kutuplu ${texInline('1/(a+j\\omega)^2')} spektrumu ${texInline('\\omega = \\pm a')} noktalarında Re=0 eksenini keserek 3D uzayda tam bir ilmek (kardioid benzeri) çizer!`,
+          caption3dHelix: `${texInline('t\\,e^{-at}u(t)')} zaman ekseninde 0'dan başlayıp ${texInline('t=1/a')} anında tepe yapar.`
+        };
+      }
+    },
+
+    {
+      id: 212,
+      group: 'l12',
+      badgeLabel: 'L12 · Örnek 12',
+      shortTex: 'x(t) = 1',
+      tag: 'Çift Taraflılık (DC)',
+      slideRef: 'BSM307_L12.pdf · Sayfa 94–96 (Sabit İşaret → 2πδ(ω))',
+      defaults: { A: 1 },
+      controls: [
+        { key: 'A', label: 'Sabit Değer A (Slayt: 1)', min: 0.5, max: 3, step: 0.5,
+          presets: [{ lbl: 'A = 1 (Slayt)', val: 1 }, { lbl: 'A = 2', val: 2 }] }
+      ],
+      titleTex: (p) => `x(t) = ${texFrac(p.A)} \\;\\longleftrightarrow\\; X(\\omega) = ${texPiFrac(2 * p.A)}\\,\\delta(\\omega)`,
+      steps: (p) => {
+        const aT = texFrac(p.A);
+        const wT = texPiFrac(2 * p.A);
+        return [
+          step(
+            'Çift Taraflılık (Duality) İlkesi (Slayt 94–95)',
+            `Örnek 3'teki ${texInline('g(t)=\\delta(t) \\leftrightarrow G(\\omega)=1')} çiftine ${texInline('G(t) \\leftrightarrow 2\\pi g(-\\omega)')} uygulanır:`,
+            `g(t) = \\delta(t) \\leftrightarrow G(\\omega) = 1 \\implies G(t) = 1 \\;\\longleftrightarrow\\; 2\\pi\\delta(-\\omega) = 2\\pi\\delta(\\omega)`
+          ),
+          step(
+            'Doğrusallık ile Ölçekleme (Slayt 96)',
+            `Sabit DC işaretin tüm enerjisi tek başına ${texInline('\\omega = 0')} frekansında yoğunlaşır:`,
+            `x(t) = ${aT} \\;\\longleftrightarrow\\; X(\\omega) = ${wT}\\,\\delta(\\omega)`
+          )
+        ];
+      },
+      getData(p, c) {
+        const A = p.A;
+        const X0 = C.make(TWO_PI * A, 0);
+        return {
+          tMin: -4, tMax: 4, yLim: Math.max(1.6, A * 1.45), yMinTime: -0.4,
+          wLim: 6, valLim: Math.max(TWO_PI * 1.35, TWO_PI * A * 1.3),
+          impulses: [{ w: 0, re: X0.re, im: 0, color: c.amber, label: fmtSpectrumPiLabel(X0) }],
+          evalReal: () => A,
+          timeMeta: `Sabit DC işaret x(t) = ${fmtFrac(A)}`,
+          specMeta: `Tek dürtü ω = 0, ağırlık ${fmtPiFrac(2 * A)}`,
+          caption3d: `Örnek 3'ün tam ikilisi (duali): zamanda sabit kalan ${texInline('x(t)=' + texFrac(A))}, frekansta yalnızca ${texInline('\\omega=0')} noktasında ${texInline(texPiFrac(2 * A))} ağırlıklı tek bir Dirac dürtüsüdür.`,
+          caption3dHelix: `DC bileşen dönmeyen sabit bir vektördür (${texInline('\\omega=0')}).`
+        };
+      }
+    },
+
+    {
+      id: 213,
+      group: 'l12',
+      badgeLabel: 'L12 · Örnek 13',
+      shortTex: '\\delta(t - a)',
+      tag: 'Ötelenmiş Dürtü → Spiral',
+      slideRef: 'BSM307_L12.pdf · Sayfa 97–103 (Çift Taraflılık + Öteleme)',
+      defaults: { a: 1 },
+      controls: [
+        { key: 'a', label: 'Dürtü Konumu a (Slayt: a > 0)', min: -3, max: 3, step: 0.5,
+          presets: [{ lbl: 'a = −1', val: -1 }, { lbl: 'a = 1 (Slayt)', val: 1 }, { lbl: 'a = 2', val: 2 }] }
+      ],
+      titleTex: (p) => {
+        const sh = p.a === 0 ? 't' : (p.a > 0 ? `t - ${texFrac(p.a)}` : `t + ${texFrac(-p.a)}`);
+        const ex = p.a === 0 ? '1' : (p.a > 0 ? `e^{-j${p.a === 1 ? '' : texFrac(p.a)}\\omega}` : `e^{+j${p.a === -1 ? '' : texFrac(-p.a)}\\omega}`);
+        return `x(t) = \\delta(${sh}) \\;\\longleftrightarrow\\; X(\\omega) = ${ex}`;
+      },
+      steps: (p) => {
+        const aT = texFrac(p.a);
+        const sh = p.a === 0 ? 't' : (p.a > 0 ? `t - ${aT}` : `t + ${texFrac(-p.a)}`);
+        const ex = p.a === 0 ? '1' : (p.a > 0 ? `e^{-j${p.a === 1 ? '' : aT}\\omega}` : `e^{+j${p.a === -1 ? '' : texFrac(-p.a)}\\omega}`);
+        return [
+          step(
+            'Öteleme Özelliği veya Doğrudan İntegral (Slayt 97–100)',
+            `Dürtü ${texInline(`t = ${aT}`)} noktasındaki karmaşık üsteli seçer (veya Örnek 6'ya çift taraflılık uygulanır):`,
+            `X(\\omega) = \\int_{-\\infty}^{\\infty} \\delta(${sh})\\,e^{-j\\omega t}\\,dt = ${ex}`
+          ),
+          step(
+            'Birim Genlik & Lineer Faz Sarmalı (Slayt 101–103)',
+            `Tüm frekanslarda genlik 1 kalırken faz ${texInline(`-${aT}\\omega`)} hızıyla doğrusal döner:`,
+            `|X(\\omega)| = 1, \\qquad \\angle X(\\omega) = -(${aT})\\omega, \\qquad X(\\omega) = \\cos(${aT}\\omega) - j\\sin(${aT}\\omega)`
+          )
+        ];
+      },
+      getData(p, c) {
+        const a = p.a;
+        return {
+          tMin: -4, tMax: 4, yLim: 1.5, yMinTime: -0.3,
+          wLim: 9, valLim: 1.45,
+          impulses: [],
+          timeImpulses: [{ x: a, y: 1, color: c.blue, label: a === 0 ? 'δ(t)' : (a > 0 ? `δ(t−${fmtFrac(a)})` : `δ(t+${fmtFrac(-a)})`) }],
+          continuousCurve: (w) => ({ re: Math.cos(w * a), im: -Math.sin(w * a) }),
+          curveColor: c.blue,
+          evalReal: () => 0,
+          timeMeta: `Dürtü konumu t = ${fmtFrac(a)}`,
+          specMeta: `|X(ω)| = 1, ∠X(ω) = −${fmtFrac(a)}ω`,
+          caption3d: `Frekans domeninde saf birim yarıçaplı 3D sarmal ${texInline('e^{-j\\omega a}')}: arka yeşil duvarda ${texInline('\\cos(a\\omega)')}, alt pembe tabanda ${texInline('-\\sin(a\\omega)')} dalgasını izleyin!`,
+          caption3dHelix: `Zaman domeninde tek noktada (${texInline('t=' + texFrac(a))}) yoğunlaşmış dürtü.`
+        };
+      }
+    },
+
+    {
+      id: 214,
+      group: 'l12',
+      badgeLabel: 'L12 · Örnek 14',
+      shortTex: '\\frac{\\sin(at)}{\\pi t}',
+      tag: 'Çift Taraflılık (sinc→rect)',
+      slideRef: 'BSM307_L12.pdf · Sayfa 104–107 (Örnek 4\'ün İkilisi)',
+      defaults: { a: 2 },
+      controls: [
+        { key: 'a', label: 'Bant Parametresi a > 0 (Slayt: a)', min: 0.5, max: 6, step: 0.5,
+          presets: [{ lbl: 'a = 1', val: 1 }, { lbl: 'a = 2', val: 2 }, { lbl: 'a = 4', val: 4 }] }
+      ],
+      titleTex: (p) => `x(t) = \\frac{\\sin(${texFrac(p.a)}t)}{\\pi t} \\;\\longleftrightarrow\\; X(\\omega) = \\begin{cases}1, & |\\omega| \\le ${texFrac(p.a)} \\\\ 0, & |\\omega| > ${texFrac(p.a)}\\end{cases}`,
+      steps: (p) => {
+        const aT = texFrac(p.a);
+        return [
+          step(
+            'Örnek 4\'e Çift Taraflılık Uygulama (Slayt 104–105)',
+            `${texInline(`g(t) = \\mathrm{rect}(|t|\\le ${aT}) \\leftrightarrow G(\\omega)=\\frac{2\\sin(${aT}\\omega)}{\\omega}`)} çiftinde ${texInline('G(t) \\leftrightarrow 2\\pi g(-\\omega)')} yazılır:`,
+            `\\frac{2\\sin(${aT}t)}{t} \\;\\longleftrightarrow\\; 2\\pi\\,\\mathrm{rect}(|-\\omega|\\le ${aT})`
+          ),
+          step(
+            'Her İki Yanı 2π ile Bölme (Slayt 106–107)',
+            `Kutu çift simetrik olduğundan ${texInline('g(-\\omega)=g(\\omega)')} olur ve sonuç Örnek 5 ile örtüşür:`,
+            `\\frac{\\sin(${aT}t)}{\\pi t} \\;\\longleftrightarrow\\; \\mathrm{rect}(|\\omega|\\le ${aT})`
+          )
+        ];
+      },
+      getData(p, c) {
+        const a = p.a;
+        const peak = a / PI;
+        return {
+          tMin: -6, tMax: 6, yLim: Math.max(1.1, peak * 1.3), yMinTime: -Math.max(0.35, peak * 0.35),
+          wLim: Math.max(7, a + 3.5), valLim: 1.4,
+          impulses: [],
+          continuousCurve: (w) => ({ re: Math.abs(w) <= a ? 1 : 0, im: 0 }),
+          curveColor: c.green,
+          evalReal: (t) => (Math.abs(t) < 1e-6 ? a / PI : Math.sin(a * t) / (PI * t)),
+          timeMeta: `x(0) = a/π = ${(a / PI).toFixed(3)}`,
+          specMeta: `X(ω) = 1 (|ω| ≤ ${fmtFrac(a)})`,
+          caption3d: `Çift taraflılık sayesinde zor bir ${texInline('\\sin(at)/(\\pi t)')} integralini hesaplamadan doğrudan ${texInline('[-a,a]')} bandında 1 olan kutu spektrumu elde edilir.`,
+          caption3dHelix: `${texInline('\\sin(at)/(\\pi t)')} işaretinin gerçel salınımı.`
+        };
+      }
+    },
+
+    {
+      id: 215,
+      group: 'l12',
+      badgeLabel: 'L12 · Örnek 15',
+      shortTex: '\\frac{1}{a^2 + t^2}',
+      tag: 'Çift Taraflılık (Lorentz)',
+      slideRef: 'BSM307_L12.pdf · Sayfa 108–110 (Örnek 2\'nin İkilisi)',
+      defaults: { a: 1 },
+      controls: [
+        { key: 'a', label: 'Parametre a > 0 (Slayt: a)', min: 0.5, max: 3, step: 0.5,
+          presets: [{ lbl: 'a = 1/2', val: 0.5 }, { lbl: 'a = 1', val: 1 }, { lbl: 'a = 2', val: 2 }] }
+      ],
+      titleTex: (p) => `x(t) = \\frac{1}{${texFrac(p.a * p.a)} + t^2} \\;\\longleftrightarrow\\; X(\\omega) = ${texPiFrac(1 / p.a)}\\,e^{-${p.a === 1 ? '' : texFrac(p.a)}|\\omega|}`,
+      steps: (p) => {
+        const aT = texFrac(p.a);
+        const a2T = texFrac(p.a * p.a);
+        return [
+          step(
+            'Örnek 2 Çiftine Çift Taraflılık Uygulama (Slayt 108–109)',
+            `${texInline(`g(t) = e^{-${aT}|t|} \\leftrightarrow G(\\omega) = \\frac{2\\cdot${aT}}{${a2T}+\\omega^2}`)} çiftinde ${texInline('G(t) \\leftrightarrow 2\\pi g(-\\omega)')}:`,
+            `\\frac{2a}{a^2 + t^2} \\;\\longleftrightarrow\\; 2\\pi\\,e^{-a|-\\omega|} = 2\\pi\\,e^{-a|\\omega|}`
+          ),
+          step(
+            'Her İki Yanı 2a ile Bölme (Slayt 110)',
+            `Doğrudan integrali rezidü hesabı gerektiren Lorentz darbesi çift taraflılıkla tek satırda çözülür:`,
+            `\\frac{1}{${a2T} + t^2} \\;\\longleftrightarrow\\; \\frac{\\pi}{${aT}}\\,e^{-${p.a === 1 ? '' : aT}|\\omega|} = ${texPiFrac(1 / p.a)}\\,e^{-${p.a === 1 ? '' : aT}|\\omega|}`
+          )
+        ];
+      },
+      getData(p, c) {
+        const a = p.a;
+        const peakT = 1 / (a * a);
+        const peakW = PI / a;
+        return {
+          tMin: -5, tMax: 5, yLim: Math.max(1.2, peakT * 1.25), yMinTime: -0.15,
+          wLim: Math.max(6, 5 / a + 2), valLim: Math.max(2.5, peakW * 1.2),
+          impulses: [],
+          continuousCurve: (w) => ({ re: peakW * Math.exp(-a * Math.abs(w)), im: 0 }),
+          curveColor: c.green,
+          evalReal: (t) => 1 / (a * a + t * t),
+          timeMeta: `x(0) = 1/a² = ${fmtFrac(peakT)}`,
+          specMeta: `X(0) = π/a = ${fmtPiFrac(1 / a)} (tamamen reel)`,
+          caption3d: `Lorentz darbesinin spektrumu arka yeşil Re duvarında keskin tepeli çift taraflı üstel ${texInline('(\\pi/a)e^{-a|\\omega|}')} çizer.`,
+          caption3dHelix: `Çift simetrik rasyonel işaret ${texInline('1/(a^2+t^2)')} zaman ekseninde yumuşak çan oluşturur.`
+        };
+      }
+    },
+
+    {
+      id: 216,
+      group: 'l12',
+      badgeLabel: 'L12 · Örnek 16',
+      shortTex: 'h(t) = \\delta(t - t_0)',
+      tag: 'Konvolüsyon: Gecikme',
+      slideRef: 'BSM307_L12.pdf · Sayfa 113–119 (İdeal Gecikme Sistemi)',
+      defaults: { t0: 1.5 },
+      controls: [
+        { key: 't0', label: 'Sistem Gecikmesi t₀ (sn)', min: -3, max: 3, step: 0.5,
+          presets: [{ lbl: 't₀ = −1', val: -1 }, { lbl: 't₀ = 0', val: 0 }, { lbl: 't₀ = 3/2', val: 1.5 }, { lbl: 't₀ = 2', val: 2 }] }
+      ],
+      titleTex: (p) => {
+        const sh = p.t0 === 0 ? 't' : (p.t0 > 0 ? `t - ${texFrac(p.t0)}` : `t + ${texFrac(-p.t0)}`);
+        const ex = p.t0 === 0 ? '1' : (p.t0 > 0 ? `e^{-j${texFrac(p.t0)}\\omega}` : `e^{+j${texFrac(-p.t0)}\\omega}`);
+        return `h(t)=\\delta(${sh}) \\implies H(\\omega)=${ex} \\implies y(t)=x(${sh})`;
+      },
+      steps: (p) => {
+        const sh = p.t0 === 0 ? 't' : (p.t0 > 0 ? `t - ${texFrac(p.t0)}` : `t + ${texFrac(-p.t0)}`);
+        const ex = p.t0 === 0 ? '1' : (p.t0 > 0 ? `e^{-j${texFrac(p.t0)}\\omega}` : `e^{+j${texFrac(-p.t0)}\\omega}`);
+        return [
+          step(
+            'Konvolüsyon Özelliği: y(t) = x(t) * h(t) ↔ Y(ω) = X(ω)H(ω) (Slayt 113–116)',
+            `Sistemin dürtü cevabı ${texInline(`h(t)=\\delta(${sh})`)} olduğundan frekans cevabı ${texInline(`H(\\omega)=${ex}`)} olur:`,
+            `Y(\\omega) = X(\\omega)\\,H(\\omega) = X(\\omega)\\,${ex}`
+          ),
+          step(
+            'Ters Dönüşüm — Distorsiyonsuz Gecikme (Slayt 117–119)',
+            `${texInline('|H(\\omega)|=1')} genliği korur, doğrusal faz ${texInline(`\\angle H(\\omega)=-${texFrac(p.t0)}\\omega`)} çıkışı şeklini bozmadan öteler (grafikte örnek giriş ${texInline('x(t)=e^{-|t|}')}):`,
+            `y(t) = \\mathcal{F}^{-1}\\!\\left\\{X(\\omega)${ex}\\right\\} = x(${sh})`
+          )
+        ];
+      },
+      getData(p, c) {
+        const t0 = p.t0;
+        return {
+          tMin: -4.5, tMax: 5.5, yLim: 1.35, yMinTime: -0.2,
+          wLim: 9, valLim: 1.45,
+          impulses: [],
+          continuousCurve: (w) => ({ re: Math.cos(w * t0), im: -Math.sin(w * t0) }),
+          curveColor: c.amber,
+          evalRef: (t) => Math.exp(-Math.abs(t)),
+          evalReal: (t) => Math.exp(-Math.abs(t - t0)),
+          timeMeta: `Gri: x(t)=e^{−|t|} | Mavi: y(t)=x(t−${fmtFrac(t0)})`,
+          specMeta: `H(ω) = e^{−j(${fmtFrac(t0)})ω}, |H(ω)| = 1`,
+          caption3d: `Grafikte gecikme sisteminin frekans cevabı ${texInline('H(\\omega)=e^{-j\\omega t_0}')} çizilidir: birim yarıçaplı 3D sarmal tüm frekansları eşit genlikle geçirip yalnızca lineer faz gecikmesi ekler.`,
+          caption3dHelix: `Çıkış ${texInline('y(t)=x(t-t_0)')} girişle aynı biçime sahip olup ${texInline('t_0')} kadar ötelenmiştir.`
+        };
+      }
+    },
+
+    {
+      id: 217,
+      group: 'l12',
+      badgeLabel: 'L12 · Örnek 17',
+      shortTex: 'e^{-at}u(t) * e^{-bt}u(t)',
+      tag: 'Konvolüsyon: İki Üstel',
+      slideRef: 'BSM307_L12.pdf · Sayfa 120–122 (a ≠ b ve a = b Durumları)',
+      defaults: { a: 1, b: 2 },
+      controls: [
+        { key: 'a', label: 'Sistem Kutbu a > 0', min: 0.5, max: 3, step: 0.5,
+          presets: [{ lbl: 'a = 1', val: 1 }, { lbl: 'a = 2 (a=b)', val: 2 }] },
+        { key: 'b', label: 'Giriş Kutbu b > 0', min: 0.5, max: 3, step: 0.5,
+          presets: [{ lbl: 'b = 1 (a=b)', val: 1 }, { lbl: 'b = 2 (a≠b)', val: 2 }, { lbl: 'b = 3', val: 3 }] }
+      ],
+      titleTex: (p) => `x(t)=e^{-${texFrac(p.b)}t}u(t),\\; h(t)=e^{-${texFrac(p.a)}t}u(t) \\implies Y(\\omega)=\\frac{1}{(${texFrac(p.a)}+j\\omega)(${texFrac(p.b)}+j\\omega)}`,
+      steps: (p) => {
+        const aT = texFrac(p.a), bT = texFrac(p.b);
+        const same = Math.abs(p.a - p.b) < 1e-6;
+        if (same) {
+          return [
+            step(
+              'Frekansta Çarpma — Çift Kutup (a = b) (Slayt 120–121)',
+              `Zamanda konvolüsyon yerine frekansta ${texInline('X(\\omega)H(\\omega)')} çarpılır:`,
+              `Y(\\omega) = \\frac{1}{${aT}+j\\omega}\\cdot\\frac{1}{${aT}+j\\omega} = \\frac{1}{(${aT}+j\\omega)^2}`
+            ),
+            step(
+              'Ters Dönüşüm — Örnek 11 Sonucu (Slayt 122)',
+              `${texInline('a=b')} özel durumunda Örnek 11 doğrudan çıkış işaretini verir:`,
+              `y(t) = t\\,e^{-${p.a === 1 ? '' : aT}t}u(t)`
+            )
+          ];
+        }
+        const invDiff = texFrac(1 / (p.b - p.a));
+        return [
+          step(
+            'Frekansta Çarpma ve Basit Kesirlere Ayırma (a ≠ b) (Slayt 120–121)',
+            `Farklı kutuplarda ${texInline('Y(\\omega)')} iki birinci derece terimin farkına ayrılır:`,
+            `Y(\\omega) = \\frac{1}{(${aT}+j\\omega)(${bT}+j\\omega)} = ${invDiff}\\left(\\frac{1}{${aT}+j\\omega} - \\frac{1}{${bT}+j\\omega}\\right)`
+          ),
+          step(
+            'Ters Fourier Dönüşümü ile Çıkış y(t) (Slayt 122)',
+            `Her basit kesir Örnek 1'den doğrudan zamana çevrilir:`,
+            `y(t) = ${invDiff}\\left(e^{-${p.a === 1 ? '' : aT}t} - e^{-${p.b === 1 ? '' : bT}t}\\right)u(t)`
+          )
+        ];
+      },
+      getData(p, c) {
+        const a = p.a, b = p.b;
+        const same = Math.abs(a - b) < 1e-6;
+        const evalY = (t) => {
+          if (t < 0) return 0;
+          if (same) return t * Math.exp(-a * t);
+          return (Math.exp(-a * t) - Math.exp(-b * t)) / (b - a);
+        };
+        const tPeak = same ? 1 / a : Math.log(b / a) / (b - a);
+        const yMax = Math.max(0.4, evalY(tPeak) * 1.45);
+        const yW0 = 1 / (a * b);
+        return {
+          tMin: -1, tMax: 6.5, yLim: yMax, yMinTime: -0.1,
+          wLim: Math.max(8, 3 * (a + b)), valLim: Math.max(1.0, yW0 * 1.3),
+          impulses: [],
+          continuousCurve: (w) => {
+            // 1 / ((a + jw)(b + jw)) = 1 / ((ab - w^2) + j w(a+b))
+            const reD = a * b - w * w;
+            const imD = w * (a + b);
+            const mag2 = reD * reD + imD * imD;
+            return { re: reD / mag2, im: -imD / mag2 };
+          },
+          curveColor: c.purple,
+          evalReal: evalY,
+          timeMeta: same ? `a=b=${fmtFrac(a)} → t·e^{−at}u(t)` : `Tepe t = ${tPeak.toFixed(2)} sn`,
+          specMeta: `Y(0) = 1/(ab) = ${fmtFrac(yW0)}`,
+          caption3d: `İki üstel sistemin konvolüsyonu frekansta ${texInline('Y(\\omega)=1/[(a+j\\omega)(b+j\\omega)]')} eğrisini üretir; ${texInline('a=b')} yaptığınızda Örnek 11'deki çift kutuplu eğriyle birebir örtüşür.`,
+          caption3dHelix: `Çıkış ${texInline('y(t)')} sıfırdan yumuşakça yükselip iki üstelin farkı hızıyla sönümlenir.`
+        };
+      }
+    },
+
+    {
+      id: 218,
+      group: 'l12',
+      badgeLabel: 'L12 · Örnek 18',
+      shortTex: '\\cos(\\tfrac{\\pi}{4}t)\\sin(\\tfrac{2\\pi}{3}t)',
+      tag: 'Çarpma (4 Dürtü)',
+      slideRef: 'BSM307_L12.pdf · Sayfa 124–137 (Frekansta Konvolüsyon)',
+      defaults: { m: 1 },
+      controls: [
+        { key: 'm', label: 'Frekans Ölçek Çarpanı m (Slayt: 1)', min: 1, max: 2, step: 1,
+          presets: [{ lbl: 'm = 1 (Slayt)', val: 1 }, { lbl: 'm = 2', val: 2 }] }
+      ],
+      phasorCfg: (p) => {
+        const wSum = p.m * (11 * PI) / 12;
+        const wDiff = p.m * (5 * PI) / 12;
+        return {
+          mode: 'multi', exId: 218,
+          title: `L12 Ö18: cos(${fmtPiFrac(p.m / 4)}t)·sin(${fmtPiFrac((2 * p.m) / 3)}t)`,
+          dc: 0, tSpan: 24 / p.m, hasN: false,
+          terms: [
+            { label: `ω = ${fmtPiFrac((5 * p.m) / 12)}`, w: wDiff, ak: C.make(0, -0.25), colorKey: 'purple' },
+            { label: `ω = ${fmtPiFrac((11 * p.m) / 12)}`, w: wSum, ak: C.make(0, -0.25), colorKey: 'pink' }
+          ]
+        };
+      },
+      titleTex: (p) => `x(t) = \\cos\\!\\left(${texPiFrac(p.m / 4)}t\\right)\\sin\\!\\left(${texPiFrac((2 * p.m) / 3)}t\\right)`,
+      steps: (p) => {
+        const w1T = texPiFrac(p.m / 4), w2T = texPiFrac((2 * p.m) / 3);
+        const wSumT = texPiFrac((11 * p.m) / 12), wDiffT = texPiFrac((5 * p.m) / 12);
+        return [
+          step(
+            'Çarpanların Ayrı CTFT\'leri (Slayt 124–129)',
+            `İki sinüsoidalin spektrumları ikişer Dirac dürtüsüdür:`,
+            `S(\\omega) = \\pi\\left[\\delta(\\omega-${w1T})+\\delta(\\omega+${w1T})\\right], \\qquad P(\\omega) = \\frac{\\pi}{j}\\left[\\delta(\\omega-${w2T})-\\delta(\\omega+${w2T})\\right]`
+          ),
+          step(
+            'Çarpma Özelliği: X(ω) = (1/2π) S(ω) * P(ω) (Slayt 130–137)',
+            `Dürtü konvolüsyonu frekansları ${texInline(`${w2T} \\pm ${w1T}`)} toplam–fark noktalarına taşır (4 saf sanal dürtü):`,
+            `X(\\omega) = \\frac{\\pi}{2j}\\left[\\delta(\\omega-${wSumT}) + \\delta(\\omega-${wDiffT}) - \\delta(\\omega+${wDiffT}) - \\delta(\\omega+${wSumT})\\right]`
+          )
+        ];
+      },
+      getData(p, c) {
+        const m = p.m;
+        const w1 = (m * PI) / 4, w2 = (2 * m * PI) / 3;
+        const wSum = (11 * m * PI) / 12, wDiff = (5 * m * PI) / 12;
+        const mag = PI / 2; // |π/(2j)| = π/2; π/(2j) = -j·π/2
+        const impPos = C.make(0, -mag);
+        const impNeg = C.make(0, mag);
+        return {
+          tMin: -12 / m, tMax: 12 / m, yLim: 1.35, wLim: wSum + PI * 0.45, valLim: PI * 0.9,
+          wFormat: (v) => fmtPiFrac(v / PI),
+          impulses: [
+            { w: -wSum, re: 0, im: impNeg.im, color: c.pink, label: fmtSpectrumPiLabel(impNeg) },
+            { w: -wDiff, re: 0, im: impNeg.im, color: c.purple, label: fmtSpectrumPiLabel(impNeg) },
+            { w: wDiff, re: 0, im: impPos.im, color: c.purple, label: fmtSpectrumPiLabel(impPos) },
+            { w: wSum, re: 0, im: impPos.im, color: c.pink, label: fmtSpectrumPiLabel(impPos) }
+          ],
+          evalReal: (t) => Math.cos(w1 * t) * Math.sin(w2 * t),
+          timeMeta: `Periyot T₀ = ${fmtFrac(24 / m)} sn, ω = ±${fmtPiFrac((5 * m) / 12)}, ±${fmtPiFrac((11 * m) / 12)}`,
+          specMeta: `4 saf sanal dürtü ±π/(2j)`,
+          caption3d: `Zamanda çarpma = frekansta konvolüsyon: iki sinyalin dürtüleri birleşerek alt pembe Im tabanında 4 adet ${texInline('\\pm\\pi/(2j)')} dürtüsü oluşturur. <strong>↗ Fazör Lab'da Aç</strong> ile iki bileşeni dönerken izleyin!`
+        };
+      }
+    },
+
+    {
+      id: 219,
+      group: 'l12',
+      badgeLabel: 'L12 · Örnek 19',
+      shortTex: '\\cos(\\tfrac{\\pi}{4}t)\\sin(\\tfrac{\\pi}{4}t)',
+      tag: 'Çarpma (ω=0 İptali)',
+      slideRef: 'BSM307_L12.pdf · Sayfa 138–147 (Aynı Frekansta DC İptali)',
+      defaults: { k: 1 },
+      controls: [
+        { key: 'k', label: 'Frekans Katı k (ω₀ = k·π/4, Slayt: k=1)', min: 1, max: 3, step: 1,
+          presets: [{ lbl: 'k = 1 (π/4, Slayt)', val: 1 }, { lbl: 'k = 2 (π/2)', val: 2 }, { lbl: 'k = 3 (3π/4)', val: 3 }] }
+      ],
+      phasorCfg: (p) => {
+        const w2 = (p.k * PI) / 2;
+        return {
+          mode: 'multi', exId: 219,
+          title: `L12 Ö19: (1/2)sin(${fmtPiFrac(p.k / 2)}t)`,
+          dc: 0, tSpan: TWO_PI / w2, hasN: false,
+          terms: [{ label: `ω = ${fmtPiFrac(p.k / 2)}`, w: w2, ak: C.make(0, -0.25), colorKey: 'pink' }]
+        };
+      },
+      titleTex: (p) => `x(t) = \\cos\\!\\left(${texPiFrac(p.k / 4)}t\\right)\\sin\\!\\left(${texPiFrac(p.k / 4)}t\\right) = \\frac{1}{2}\\sin\\!\\left(${texPiFrac(p.k / 2)}t\\right)`,
+      steps: (p) => {
+        const w1T = texPiFrac(p.k / 4);
+        const w2T = texPiFrac(p.k / 2);
+        return [
+          step(
+            'Frekansta Konvolüsyon: 4 Terimli Ara Toplam (Slayt 138–144)',
+            `Aynı ${texInline('\\omega_1 = ' + w1T)} frekanslı kosinüs ve sinüsün konvolüsyonunda iki terim tam ${texInline('\\omega = 0')} noktasında çakışır:`,
+            `X(\\omega) = \\frac{\\pi}{2j}\\left[\\delta(\\omega-${w2T}) + \\underbrace{\\delta(\\omega) - \\delta(\\omega)}_{=\\,0\\text{ (DC iptali!)}} - \\delta(\\omega+${w2T})\\right]`
+          ),
+          step(
+            'Sade Sonuç ve Trigonometrik Doğrulama (Slayt 145–147)',
+            `${texInline('\\omega=0')} dürtüleri zıt işaretli olup birbirini yok eder; sonuç ${texInline(`\\frac{1}{2}\\sin(${w2T}t)`)} ile birebir örtüşür:`,
+            `X(\\omega) = \\frac{\\pi}{2j}\\left[\\delta(\\omega-${w2T}) - \\delta(\\omega+${w2T})\\right]`
+          )
+        ];
+      },
+      getData(p, c) {
+        const w1 = (p.k * PI) / 4;
+        const w2 = (p.k * PI) / 2;
+        const mag = PI / 2;
+        const impPos = C.make(0, -mag);
+        const impNeg = C.make(0, mag);
+        return {
+          tMin: -6 / p.k, tMax: 6 / p.k, yLim: 1.0, wLim: w2 + PI * 0.5, valLim: PI * 0.9,
+          wFormat: (v) => fmtPiFrac(v / PI),
+          impulses: [
+            { w: -w2, re: 0, im: impNeg.im, color: c.pink, label: fmtSpectrumPiLabel(impNeg) },
+            { w: w2, re: 0, im: impPos.im, color: c.pink, label: fmtSpectrumPiLabel(impPos) }
+          ],
+          evalRef: (t) => Math.cos(w1 * t),
+          evalReal: (t) => Math.cos(w1 * t) * Math.sin(w1 * t),
+          timeMeta: `ω₀ = ${fmtPiFrac(p.k / 2)}, DC = 0 (ω=0 iptali)`,
+          specMeta: `Yalnız ±${fmtPiFrac(p.k / 2)} (ağırlık ±π/(2j))`,
+          caption3d: `Aynı frekanslı ${texInline('\\cos')} ve ${texInline('\\sin')} çarpıldığında ${texInline('\\omega=0')} noktasındaki ${texInline('+\\frac{\\pi}{2j}')} ve ${texInline('-\\frac{\\pi}{2j}')} dürtüleri sıfırlanır; yalnızca ${texInline('\\pm 2\\omega_1')} kalır!`
+        };
+      }
     }
   ];
 
@@ -1642,7 +2647,7 @@
     'cos(2*pi*t) + 1/2*sin(6*pi*t - 30°)'
   ];
 
-  let activeGroup = 'l10'; // 'l10' | 'l11' | 'custom'
+  let activeGroup = 'l10'; // 'l10' | 'l11' | 'l12' | 'custom'
   let activeId = 1;
   let show2dComponents = true;
   const paramStore = {};
@@ -1668,6 +2673,7 @@
 
   function getExamplesForGroup(group) {
     if (group === 'l11') return EXAMPLES.filter((e) => e.group === 'l11');
+    if (group === 'l12') return EXAMPLES.filter((e) => e.group === 'l12');
     if (group === 'custom') return EXAMPLES.filter((e) => e.isCustom);
     return EXAMPLES.filter((e) => !e.isCustom && (!e.group || e.group === 'l10'));
   }
@@ -1891,6 +2897,8 @@
         }
         plotImpulses(tc.ctx, tg.mapX, tg.mapY, tItems, { dotsOnly: true });
         if (data.showSum) plotCurve(tc.ctx, tg.mapX, tg.mapY, data.tMin, data.tMax, data.evalReal, c.amber, 1.9, 520);
+      } else if (Array.isArray(data.timeImpulses) && data.timeImpulses.length > 0) {
+        plotImpulses(tc.ctx, tg.mapX, tg.mapY, data.timeImpulses, { dotsOnly: false });
       } else {
         const hasDcComp = show2dComponents && comps2d.some((cp) => cp.key === 'dc');
         if (data.evalRef && !(activeId === 5 && hasDcComp)) {
@@ -1901,6 +2909,9 @@
             plotCurve(tc.ctx, tg.mapX, tg.mapY, data.tMin, data.tMax, cp.evalRe, cp.color + 'cc', 1.6, 380, [5, 4]);
           }
         }
+        if (typeof data.evalIm === 'function') {
+          plotCurve(tc.ctx, tg.mapX, tg.mapY, data.tMin, data.tMax, data.evalIm, c.pink, 1.9, 460, [6, 4]);
+        }
         plotCurve(tc.ctx, tg.mapX, tg.mapY, data.tMin, data.tMax, data.evalReal, activeId === 8 ? c.red : c.blue, 2.5, 520);
       }
     }
@@ -1908,23 +2919,61 @@
     if (sCanvas) {
       const sc = setupCanvas(sCanvas);
       clearCanvas(sc.ctx, sc.w, sc.h, c);
-      const hasNegRe = data.impulses.some((im) => im.re < -1e-3 && Math.abs(im.im) < 1e-3);
-      const hasIm = data.impulses.some((im) => Math.abs(im.im) > 1e-3);
-      const yMinS = (hasNegRe || hasIm) ? -data.valLim : -data.valLim * 0.1;
-      const sg = drawGridAndAxes(sc.ctx, sc.w, sc.h, pad, -data.wLim, data.wLim, yMinS, data.valLim, {
-        xTicks: data.wTicks, xFormat: data.wFormat,
-        xLabel: 'ω (rad/sn)',
-        yLabel: hasIm ? 'X(ω) [2D Slayt Gösterimi]' : 'X(ω) = 2πaₖ'
-      });
+      if (typeof data.continuousCurve === 'function') {
+        let hasNegVal = false;
+        let hasImCurve = false;
+        const probeN = 120;
+        for (let i = 0; i <= probeN; i++) {
+          const w = -data.wLim + (i / probeN) * 2 * data.wLim;
+          const v = data.continuousCurve(w);
+          if (v.re < -1e-3 || v.im < -1e-3) hasNegVal = true;
+          if (Math.abs(v.im) > 1e-3) hasImCurve = true;
+        }
+        const yMinS = (hasNegVal || hasImCurve) ? -data.valLim : -data.valLim * 0.12;
+        const sg = drawGridAndAxes(sc.ctx, sc.w, sc.h, pad, -data.wLim, data.wLim, yMinS, data.valLim, {
+          xTicks: data.wTicks, xFormat: data.wFormat,
+          xLabel: 'ω (rad/sn)',
+          yLabel: hasImCurve ? 'X(ω) — |X|, Re, Im' : 'X(ω) [Sürekli Yoğunluk]'
+        });
+        if (hasImCurve) {
+          plotCurve(sc.ctx, sg.mapX, sg.mapY, -data.wLim, data.wLim, (w) => data.continuousCurve(w).re, c.green, 1.8, 420);
+          plotCurve(sc.ctx, sg.mapX, sg.mapY, -data.wLim, data.wLim, (w) => data.continuousCurve(w).im, c.pink, 1.7, 420, [5, 4]);
+          plotCurve(sc.ctx, sg.mapX, sg.mapY, -data.wLim, data.wLim, (w) => {
+            const v = data.continuousCurve(w);
+            return Math.hypot(v.re, v.im);
+          }, data.curveColor || c.blue, 2.3, 420);
+          sc.ctx.save();
+          sc.ctx.font = '600 10.5px "Inter", system-ui, sans-serif';
+          sc.ctx.textAlign = 'right';
+          sc.ctx.fillStyle = data.curveColor || c.blue;
+          sc.ctx.fillText('— |X(ω)|', sc.w - pad.r - 110, pad.t + 10);
+          sc.ctx.fillStyle = c.green;
+          sc.ctx.fillText('— Re', sc.w - pad.r - 60, pad.t + 10);
+          sc.ctx.fillStyle = c.pink;
+          sc.ctx.fillText('--- Im', sc.w - pad.r - 8, pad.t + 10);
+          sc.ctx.restore();
+        } else {
+          plotCurve(sc.ctx, sg.mapX, sg.mapY, -data.wLim, data.wLim, (w) => data.continuousCurve(w).re, data.curveColor || c.blue, 2.5, 480);
+        }
+      } else {
+        const hasNegRe = data.impulses.some((im) => im.re < -1e-3 && Math.abs(im.im) < 1e-3);
+        const hasIm = data.impulses.some((im) => Math.abs(im.im) > 1e-3);
+        const yMinS = (hasNegRe || hasIm) ? -data.valLim : -data.valLim * 0.1;
+        const sg = drawGridAndAxes(sc.ctx, sc.w, sc.h, pad, -data.wLim, data.wLim, yMinS, data.valLim, {
+          xTicks: data.wTicks, xFormat: data.wFormat,
+          xLabel: 'ω (rad/sn)',
+          yLabel: hasIm ? 'X(ω) [2D Slayt Gösterimi]' : 'X(ω) = 2πaₖ'
+        });
 
-      const items2D = data.impulses.map((imp) => {
-        let yVal;
-        if (Math.abs(imp.im) < 1e-3) yVal = imp.re;
-        else if (Math.abs(imp.re) < 1e-3) yVal = -imp.im;
-        else yVal = Math.hypot(imp.re, imp.im);
-        return { x: imp.w, y: yVal, color: imp.color, label: imp.label };
-      });
-      plotImpulses(sc.ctx, sg.mapX, sg.mapY, items2D, { dotsOnly: !!data.dotsOnly2D });
+        const items2D = data.impulses.map((imp) => {
+          let yVal;
+          if (Math.abs(imp.im) < 1e-3) yVal = imp.re;
+          else if (Math.abs(imp.re) < 1e-3) yVal = -imp.im;
+          else yVal = Math.hypot(imp.re, imp.im);
+          return { x: imp.w, y: yVal, color: imp.color, label: imp.label };
+        });
+        plotImpulses(sc.ctx, sg.mapX, sg.mapY, items2D, { dotsOnly: !!data.dotsOnly2D });
+      }
     }
   }
 
@@ -1992,11 +3041,19 @@
         wLim: data.wLim, valLim: data.valLim,
         wTicks: data.wTicks, wFormat: data.wFormat,
         showProjections: state3d.showProj,
-        impulses: data.impulses
+        impulses: data.impulses,
+        continuousCurve: data.continuousCurve || null,
+        curveColor: data.curveColor || c.blue,
+        curveSamples: data.curveSamples || 240
       });
     } else {
-      const evalAnalytic = makeAnalyticFromImpulses(data.impulses);
-      const evalReal = data.isImpulseTrainTime ? data.evalReal : makeRealFromImpulses(data.impulses);
+      const hasImp = Array.isArray(data.impulses) && data.impulses.length > 0;
+      const evalAnalytic = typeof data.evalAnalytic3D === 'function'
+        ? data.evalAnalytic3D
+        : (hasImp ? makeAnalyticFromImpulses(data.impulses) : (t) => ({ re: data.evalReal(t), im: 0 }));
+      const evalReal = (data.isImpulseTrainTime || data.continuousCurve || data.evalAnalytic3D || data.timeImpulses || !hasImp)
+        ? data.evalReal
+        : makeRealFromImpulses(data.impulses);
 
       const compHelices = [];
       if (state3d.showComponents) {
@@ -2058,7 +3115,7 @@
     document.getElementById('exSpecMeta').textContent = data.specMeta;
     document.getElementById('ex3dCaption').innerHTML = state3d.mode === 'spectrum'
       ? data.caption3d
-      : `Analitik karmaşık işaret ${texInline('z(t) = a_0 + \\sum_{k>0} 2a_k e^{jk\\omega_0 t}')} zaman boyunca 3D sarmal çizer; arka yeşil duvarda gerçek ${texInline('x(t)=\\operatorname{Re}\\{z(t)\\}')} görünür.`;
+      : (data.caption3dHelix || `Analitik karmaşık işaret ${texInline('z(t) = a_0 + \\sum_{k>0} 2a_k e^{jk\\omega_0 t}')} zaman boyunca 3D sarmal çizer; arka yeşil duvarda gerçek ${texInline('x(t)=\\operatorname{Re}\\{z(t)\\}')} görünür.`);
 
     render2D(data, c);
     renderCompChips(data, c);
