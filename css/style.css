@@ -2485,3 +2485,51 @@ kbd {
   .control-row { grid-template-columns: 145px 1fr 96px; }
   .harm-row { grid-template-columns: 54px 1fr 58px 1fr 58px; }
 }
+
+/* ---------- Mode 4: Sticky Convolution/Multiplication Bar & Anti-Jitter Fixed Widths ---------- */
+.cm-sticky-bar {
+  position: sticky;
+  top: 64px;
+  z-index: 25;
+  padding: 10px 14px;
+  margin-top: 12px;
+  margin-bottom: 14px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow);
+}
+
+.cm-val-fixed {
+  display: inline-block;
+  width: 136px;
+  text-align: center;
+  flex-shrink: 0;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.cm-area-fixed {
+  display: inline-block;
+  width: 168px;
+  text-align: center;
+  flex-shrink: 0;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.cm-speed-fixed {
+  display: inline-block;
+  width: 58px;
+  text-align: center;
+  flex-shrink: 0;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.cm-canvas-badge {
+  display: inline-block;
+  min-width: 112px;
+  text-align: center;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}

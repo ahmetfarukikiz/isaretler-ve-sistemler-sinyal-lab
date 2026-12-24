@@ -626,6 +626,19 @@ assert(imp18.length === 4, 'L12 Ö18 Frekans Konvolüsyonu: 4 dürtü (±5π/12,
 const sSin19 = ft.makeConvSignal('sin', Math.PI / 4, 0);
 const imp19 = ft.convolveFreqImpulses(sCos18.freqImpulses, sSin19.freqImpulses);
 assert(imp19.length === 2 && Math.abs(Math.abs(imp19[1].w) - Math.PI / 2) < 1e-9, 'L12 Ö19 Frekans Konvolüsyonu: ω=0 DC iptali, yalnız ±π/2 kalır');
+// Adım adım genlik/faz/kaydırma rehberi tüm senaryolarda katı KaTeX ile üretiliyor mu?
+for (const [a, b, d] of [
+  [sRect1, sRect1, 'time-conv'],
+  [sExp2, sDel, 'time-conv'],
+  [sE1, sE2, 'time-conv'],
+  [sCos4, sE1, 'time-conv'],
+  [sRectMod, sCos4, 'time-mult'],
+  [sCos18, sSin18, 'time-mult'],
+  [sRect1, sExp2, 'time-mult']
+]) {
+  const htmlSteps = ft.buildConvMulStepsHtml(a, b, d);
+  assert(htmlSteps.includes('step-head') && htmlSteps.includes('katex'), `ConvMult adım rehberi katı KaTeX (${d}: ${a.type} & ${b.type})`);
+}
 
 const exErrCount = strictKatexErrors.length - exErrBefore;
 assert(

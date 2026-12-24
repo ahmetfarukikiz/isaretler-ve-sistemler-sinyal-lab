@@ -764,41 +764,41 @@
               <input type="range" id="cmShift2" min="-3.0" max="3.0" step="0.25" value="0.0" />
             </div>
           </div>
+        </div>
 
-          <div class="playback-controls mt-12">
+        <div class="card cm-sticky-bar" id="cmStickyBar">
+          <div class="playback-controls" style="flex-wrap:wrap;gap:10px;">
             <button id="cmPlayBtn" class="btn btn-primary small">▶ Oynat</button>
             <button id="cmResetBtn" class="btn small">↺ Sıfırla</button>
-            <div class="slider-inline" style="flex:1;min-width:220px;">
-              <label id="cmSlideLabel" for="cmSlide">Kaydırma <span data-tex="t"></span>:</label>
+            <div class="slider-inline" style="flex:1;min-width:240px;">
+              <label id="cmSlideLabel" for="cmSlide" style="white-space:nowrap;">Kaydırma <span data-tex="t"></span>:</label>
               <input type="range" id="cmSlide" min="-5" max="5" step="0.01" value="0.0" />
-              <span id="cmSlideVal" class="mono badge-val">t = 0.00 sn</span>
+              <span id="cmSlideVal" class="mono badge-val cm-val-fixed">t = +0.00 sn</span>
             </div>
             <div class="slider-inline">
               <label for="cmSpeed">Hız:</label>
               <input type="range" id="cmSpeed" min="0.25" max="2.5" step="0.25" value="1.0" />
-              <span id="cmSpeedVal" class="mono badge-val">1.00x</span>
+              <span id="cmSpeedVal" class="mono badge-val cm-speed-fixed">1.00x</span>
             </div>
-            <span id="cmAreaBadge" class="badge-val"></span>
+            <span id="cmAreaBadge" class="mono badge-val cm-area-fixed">y(+0.00) = 2.000</span>
           </div>
-
-          <div id="cmFormulaBox" class="formula-box mt-12"></div>
         </div>
 
         <div class="grid-2-equal">
           <div class="card canvas-card">
             <div class="card-title-row">
               <h3 id="cmTitleTL">Zaman Çarpıştırma Sahnesi (<span data-tex="\tau"></span> ekseni)</h3>
-              <span id="cmBadgeTL" class="mono badge-val"></span>
+              <span id="cmBadgeTL" class="mono badge-val cm-canvas-badge"></span>
             </div>
-            <canvas id="cmCanvasTL" class="viz-canvas" height="240"></canvas>
+            <canvas id="cmCanvasTL" class="viz-canvas" height="235"></canvas>
             <div id="cmLegendTL" class="legend-row"></div>
           </div>
           <div class="card canvas-card">
             <div class="card-title-row">
               <h3 id="cmTitleTR">Oluşan Çıkış — <span data-tex="y(t) = (x * h)(t)"></span></h3>
-              <span id="cmBadgeTR" class="mono badge-val"></span>
+              <span id="cmBadgeTR" class="mono badge-val cm-canvas-badge"></span>
             </div>
-            <canvas id="cmCanvasTR" class="viz-canvas" height="240"></canvas>
+            <canvas id="cmCanvasTR" class="viz-canvas" height="235"></canvas>
             <div id="cmLegendTR" class="legend-row"></div>
           </div>
         </div>
@@ -807,19 +807,28 @@
           <div class="card canvas-card">
             <div class="card-title-row">
               <h3 id="cmTitleBL">Giriş Spektrumları — <span data-tex="|X(\omega)|"></span> ve <span data-tex="|H(\omega)|"></span></h3>
-              <span id="cmBadgeBL" class="mono badge-val"></span>
+              <span id="cmBadgeBL" class="mono badge-val cm-canvas-badge"></span>
             </div>
-            <canvas id="cmCanvasBL" class="viz-canvas" height="240"></canvas>
+            <canvas id="cmCanvasBL" class="viz-canvas" height="235"></canvas>
             <div id="cmLegendBL" class="legend-row"></div>
           </div>
           <div class="card canvas-card">
             <div class="card-title-row">
               <h3 id="cmTitleBR">Çarpım Spektrumu — <span data-tex="|Y(\omega)| = |X(\omega)\cdot H(\omega)|"></span></h3>
-              <span id="cmBadgeBR" class="mono badge-val"></span>
+              <span id="cmBadgeBR" class="mono badge-val cm-canvas-badge"></span>
             </div>
-            <canvas id="cmCanvasBR" class="viz-canvas" height="240"></canvas>
+            <canvas id="cmCanvasBR" class="viz-canvas" height="235"></canvas>
             <div id="cmLegendBR" class="legend-row"></div>
           </div>
+        </div>
+
+        <div class="card mt-16" id="cmExplainCard">
+          <div class="card-title-row">
+            <h3>Adım Adım İşlem Rehberi — Kaydırma, Çarpma, Genlik &amp; Faz İlişkisi</h3>
+            <span class="pill pill-l12">L12 İkilik</span>
+          </div>
+          <div id="cmFormulaBox" class="formula-box mt-12"></div>
+          <ol id="cmStepsList" class="solution-steps mt-12"></ol>
         </div>
       </div>
     </section>
