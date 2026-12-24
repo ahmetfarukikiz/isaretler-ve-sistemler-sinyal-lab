@@ -491,7 +491,8 @@
         <div class="segmented" id="ftModeSwitch">
           <button class="seg-btn active" data-mode="forward">Fourier Dönüşümü (Analiz)</button>
           <button class="seg-btn" data-mode="inverse">Ters Fourier (Sentez)</button>
-          <button class="seg-btn" data-mode="bridge">Seri → Dönüşüm Köprüsü (<span data-tex="T \to \infty"></span>)</button>
+          <button class="seg-btn" data-mode="bridge">Seri → Dönüşüm (<span data-tex="T \to \infty"></span>)</button>
+          <button class="seg-btn" data-mode="convmul">Konvolüsyon ↔ Çarpma (L12)</button>
         </div>
       </div>
 
@@ -700,6 +701,124 @@
               <span id="brSpecHint" class="hint">Kesikli çizgi: Sürekli Fourier Dönüşümü zarfı</span>
             </div>
             <canvas id="brSpecCanvas" class="viz-canvas" height="270"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- FT MODE 4: L12 CONVOLUTION <-> MULTIPLICATION DUALITY LAB -->
+      <div id="ftConvMulView" class="mode-view">
+        <div class="card control-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+            <div class="segmented" id="cmDirSwitch">
+              <button class="seg-btn active" data-cm-dir="time-conv">Zamanda Konvolüsyon ↔ Frekansta Çarpma (<span data-tex="x * h \leftrightarrow X \cdot H"></span>)</button>
+              <button class="seg-btn" data-cm-dir="time-mult">Zamanda Çarpma ↔ Frekansta Konvolüsyon (<span data-tex="x_1 \cdot x_2 \leftrightarrow \frac{1}{2\pi} X_1 * X_2"></span>)</button>
+            </div>
+          </div>
+
+          <div class="preset-row inline-presets" style="margin-bottom:12px;">
+            <span class="preset-label">Slayt L12 Hazır Senaryolar:</span>
+            <button class="chip active-chip" data-cm-preset="rect-rect">Kare * Kare → Üçgen (<span data-tex="\operatorname{sinc}^2"></span>)</button>
+            <button class="chip" data-cm-preset="l12-ex16">L12 Ö16: <span data-tex="x(t) * \delta(t-t_0)"></span></button>
+            <button class="chip" data-cm-preset="l12-ex17">L12 Ö17: <span data-tex="e^{-at}u(t) * e^{-bt}u(t)"></span></button>
+            <button class="chip" data-cm-preset="mod-rect">Modülasyon: <span data-tex="\operatorname{rect}(t)\cdot\cos(\omega_c t)"></span></button>
+            <button class="chip" data-cm-preset="l12-ex18">L12 Ö18: <span data-tex="\cos(\frac{\pi}{4}t)\sin(\frac{2\pi}{3}t)"></span></button>
+            <button class="chip" data-cm-preset="l12-ex19">L12 Ö19: <span data-tex="\cos(\frac{\pi}{4}t)\sin(\frac{\pi}{4}t)"></span></button>
+          </div>
+
+          <div class="fs-controls-grid">
+            <div>
+              <label class="field-label" id="cmSig1Label">1. İşaret <span data-tex="x(t)"></span></label>
+              <select id="cmSig1" class="select-input">
+                <option value="rect" selected>Kare Darbe: rect(|t| ≤ a)</option>
+                <option value="exp1">Tek Taraflı Üstel: e⁻ᵃᵗ u(t)</option>
+                <option value="exp2">Çift Taraflı Üstel: e⁻ᵃ|ᵗ|</option>
+                <option value="tri">Üçgen Darbe: Λ(t / a)</option>
+                <option value="gauss">Gauss Darbesi: e⁻ᵃᵗ²</option>
+                <option value="cos">Kosinüs: cos(ω₁ t)</option>
+                <option value="sin">Sinüs: sin(ω₁ t)</option>
+              </select>
+            </div>
+            <div class="control-compact">
+              <label id="cmParam1Label">1. Parametre <span data-tex="a"></span>: <strong id="cmParam1Val" class="mono">1</strong></label>
+              <input type="range" id="cmParam1" min="0.4" max="6.0" step="0.05" value="1.0" />
+            </div>
+            <div>
+              <label class="field-label" id="cmSig2Label">2. İşaret <span data-tex="h(t)"></span></label>
+              <select id="cmSig2" class="select-input">
+                <option value="rect" selected>Kare Darbe: rect(|t| ≤ b)</option>
+                <option value="exp1">Tek Taraflı Üstel: e⁻ᵇᵗ u(t)</option>
+                <option value="exp2">Çift Taraflı Üstel: e⁻ᵇ|ᵗ|</option>
+                <option value="tri">Üçgen Darbe: Λ(t / b)</option>
+                <option value="gauss">Gauss Darbesi: e⁻ᵇᵗ²</option>
+                <option value="delta">Ötelenmiş Dürtü: δ(t − t₀)</option>
+                <option value="cos">Kosinüs: cos(ω_c t)</option>
+                <option value="sin">Sinüs: sin(ω_c t)</option>
+              </select>
+            </div>
+            <div class="control-compact">
+              <label id="cmParam2Label">2. Parametre <span data-tex="b"></span>: <strong id="cmParam2Val" class="mono">1</strong></label>
+              <input type="range" id="cmParam2" min="0.4" max="6.0" step="0.05" value="1.0" />
+            </div>
+            <div class="control-compact">
+              <label id="cmShift2Label">2. İşaret Kayması <span data-tex="t_0"></span>: <strong id="cmShift2Val" class="mono">0</strong></label>
+              <input type="range" id="cmShift2" min="-3.0" max="3.0" step="0.25" value="0.0" />
+            </div>
+          </div>
+
+          <div class="playback-controls mt-12">
+            <button id="cmPlayBtn" class="btn btn-primary small">▶ Oynat</button>
+            <button id="cmResetBtn" class="btn small">↺ Sıfırla</button>
+            <div class="slider-inline" style="flex:1;min-width:220px;">
+              <label id="cmSlideLabel" for="cmSlide">Kaydırma <span data-tex="t"></span>:</label>
+              <input type="range" id="cmSlide" min="-5" max="5" step="0.05" value="0.0" />
+              <span id="cmSlideVal" class="mono badge-val">t = 0.00 sn</span>
+            </div>
+            <div class="slider-inline">
+              <label for="cmSpeed">Hız:</label>
+              <input type="range" id="cmSpeed" min="0.25" max="2.5" step="0.25" value="1.0" />
+              <span id="cmSpeedVal" class="mono badge-val">1.00x</span>
+            </div>
+            <span id="cmAreaBadge" class="badge-val"></span>
+          </div>
+
+          <div id="cmFormulaBox" class="formula-box mt-12"></div>
+        </div>
+
+        <div class="grid-2-equal">
+          <div class="card canvas-card">
+            <div class="card-title-row">
+              <h3 id="cmTitleTL">Zaman Çarpıştırma Sahnesi (<span data-tex="\tau"></span> ekseni)</h3>
+              <span id="cmBadgeTL" class="mono badge-val"></span>
+            </div>
+            <canvas id="cmCanvasTL" class="viz-canvas" height="240"></canvas>
+            <div id="cmLegendTL" class="legend-row"></div>
+          </div>
+          <div class="card canvas-card">
+            <div class="card-title-row">
+              <h3 id="cmTitleTR">Oluşan Çıkış — <span data-tex="y(t) = (x * h)(t)"></span></h3>
+              <span id="cmBadgeTR" class="mono badge-val"></span>
+            </div>
+            <canvas id="cmCanvasTR" class="viz-canvas" height="240"></canvas>
+            <div id="cmLegendTR" class="legend-row"></div>
+          </div>
+        </div>
+
+        <div class="grid-2-equal mt-16">
+          <div class="card canvas-card">
+            <div class="card-title-row">
+              <h3 id="cmTitleBL">Giriş Spektrumları — <span data-tex="|X(\omega)|"></span> ve <span data-tex="|H(\omega)|"></span></h3>
+              <span id="cmBadgeBL" class="mono badge-val"></span>
+            </div>
+            <canvas id="cmCanvasBL" class="viz-canvas" height="240"></canvas>
+            <div id="cmLegendBL" class="legend-row"></div>
+          </div>
+          <div class="card canvas-card">
+            <div class="card-title-row">
+              <h3 id="cmTitleBR">Çarpım Spektrumu — <span data-tex="|Y(\omega)| = |X(\omega)\cdot H(\omega)|"></span></h3>
+              <span id="cmBadgeBR" class="mono badge-val"></span>
+            </div>
+            <canvas id="cmCanvasBR" class="viz-canvas" height="240"></canvas>
+            <div id="cmLegendBR" class="legend-row"></div>
           </div>
         </div>
       </div>

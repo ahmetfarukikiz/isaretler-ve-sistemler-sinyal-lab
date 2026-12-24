@@ -5,14 +5,24 @@
    ========================================================================== */
 (function () {
   const SL = (window.SinyalLab = window.SinyalLab || {});
-  const { PI, TWO_PI, C, rad2deg, fmtNum, fmtFrac, sincNorm, texInline, texBlock, texFrac, texComplexFrac } = SL.Math;
+  const { PI, TWO_PI, C, rad2deg, fmtNum, fmtFrac, fmtPiFrac, fmtSpectrumPiLabel, sincNorm, texInline, texBlock, texFrac, texPiFrac, texComplexFrac } = SL.Math;
   const { getThemeColors, setupCanvas, clearCanvas, drawGridAndAxes, plotCurve, plotImpulses } = SL.Draw;
 
   const state = {
-    mode: 'forward', // 'forward' | 'inverse' | 'bridge'
+    mode: 'forward', // 'forward' | 'inverse' | 'bridge' | 'convmul'
     fwd: { signal: 'rect', paramA: 1.0, shift: 0.0, scale: 1.0, wc: 6.0, testW: 1.0, specView: 'mag-phase' },
     inv: { spec: 'lpf', W: 3.0, t0: 0.0, wc: 6.0, wMax: 14.0, showStrip: true, stripW0: 1.5, stripDw: 0.6 },
-    bridge: { T: 4.0, T1: 1.0, view: 'density' } // 'density' (T*a_k) | 'raw' (a_k)
+    bridge: { T: 4.0, T1: 1.0, view: 'density' }, // 'density' (T*a_k) | 'raw' (a_k)
+    cm: {
+      dir: 'time-conv', // 'time-conv' | 'time-mult'
+      sig1: 'rect', p1: 1.0,
+      sig2: 'rect', p2: 1.0, shift2: 0.0,
+      slide: 0.0,
+      playing: false,
+      speed: 1.0,
+      lastTs: null,
+      preset: 'rect-rect'
+    }
   };
 
   // ---------- Analytical Forward FT Pairs (with Time Shift t_0 & Time Scaling β) ----------
@@ -508,10 +518,730 @@
     }
   }
 
+  // ---------- MODE 4: L12 CONVOLUTION <-> MULTIPLICATION DUALITY LAB ----------
+  function texOmegaSmart(w) {
+    const r = w / PI;
+    for (const q of [1, 2, 3, 4, 6, 12]) {
+      const p = Math.round(r * q);
+      if (p !== 0 && Math.abs(r - p / q) < 1e-3) return texPiFrac(p / q);
+    }
+    return texFrac(w, 12, 2);
+  }
+
+  function makeConvSignal(type, p, shift = 0) {
+    const a = Math.max(0.25, p);
+    const sh = shift || 0;
+    const shFactor = (w) => C.fromPolar(1, -w * sh);
+    const tShTex = Math.abs(sh) > 1e-3 ? (sh > 0 ? `t - ${texFrac(sh)}` : `t + ${texFrac(-sh)}`) : 't';
+    const shExpTex = Math.abs(sh) > 1e-3 ? `\\,e^{-j\\omega(${texFrac(sh)})}` : '';
+
+    if (type === 'rect') {
+      return {
+        type, kind: 'continuous', param: a, shift: sh, paramLabel: 'Yarı Genişlik',
+        texTime: `\\operatorname{rect}\\!\\left(\\frac{${tShTex}}{${texFrac(2 * a)}}\\right)`,
+        texFreq: `\\frac{2\\sin(${texFrac(a)}\\omega)}{\\omega}${shExpTex}`,
+        xFn: (t) => (Math.abs(t - sh) <= a ? 1.0 : 0.0),
+        XFn: (w) => C.mul(C.make(2 * a * sincNorm((w * a) / PI), 0), shFactor(w))
+      };
+    }
+    if (type === 'exp1') {
+      return {
+        type, kind: 'continuous', param: a, shift: sh, paramLabel: 'Sönüm',
+        texTime: `e^{-${texFrac(a)}(${tShTex})}\\,u(${tShTex})`,
+        texFreq: `\\frac{1}{${texFrac(a)} + j\\omega}${shExpTex}`,
+        xFn: (t) => (t - sh >= 0 ? Math.exp(-a * (t - sh)) : 0.0),
+        XFn: (w) => {
+          const d = a * a + w * w;
+          return C.mul(C.make(a / d, -w / d), shFactor(w));
+        }
+      };
+    }
+    if (type === 'exp2') {
+      return {
+        type, kind: 'continuous', param: a, shift: sh, paramLabel: 'Sönüm',
+        texTime: `e^{-${texFrac(a)}|${tShTex}|}`,
+        texFreq: `\\frac{${texFrac(2 * a)}}{${texFrac(a * a)} + \\omega^2}${shExpTex}`,
+        xFn: (t) => Math.exp(-a * Math.abs(t - sh)),
+        XFn: (w) => C.mul(C.make((2 * a) / (a * a + w * w), 0), shFactor(w))
+      };
+    }
+    if (type === 'tri') {
+      return {
+        type, kind: 'continuous', param: a, shift: sh, paramLabel: 'Yarı Genişlik',
+        texTime: `\\Lambda\\!\\left(\\frac{${tShTex}}{${texFrac(a)}}\\right)`,
+        texFreq: `${texFrac(a)}\\,\\operatorname{sinc}^2\\!\\left(\\frac{${texFrac(a)}\\omega}{2\\pi}\\right)${shExpTex}`,
+        xFn: (t) => Math.max(0, 1 - Math.abs(t - sh) / a),
+        XFn: (w) => {
+          const s = sincNorm((w * a) / TWO_PI);
+          return C.mul(C.make(a * s * s, 0), shFactor(w));
+        }
+      };
+    }
+    if (type === 'gauss') {
+      return {
+        type, kind: 'continuous', param: a, shift: sh, paramLabel: 'Genişlik',
+        texTime: `e^{-${texFrac(a)}(${tShTex})^2}`,
+        texFreq: `\\sqrt{\\frac{\\pi}{${texFrac(a)}}}\\,e^{-\\frac{\\omega^2}{${texFrac(4 * a)}}}${shExpTex}`,
+        xFn: (t) => Math.exp(-a * (t - sh) * (t - sh)),
+        XFn: (w) => C.mul(C.make(Math.sqrt(PI / a) * Math.exp(-(w * w) / (4 * a)), 0), shFactor(w))
+      };
+    }
+    if (type === 'delta') {
+      return {
+        type, kind: 'time-impulse', param: a, shift: sh, paramLabel: 'Sabit',
+        texTime: `\\delta(${tShTex})`,
+        texFreq: Math.abs(sh) > 1e-3 ? `e^{-j\\omega(${texFrac(sh)})}` : '1',
+        xFn: () => 0,
+        XFn: (w) => shFactor(w)
+      };
+    }
+    const wTex = texOmegaSmart(a);
+    if (type === 'cos') {
+      const pPos = C.fromPolar(PI, -a * sh);
+      const pNeg = C.conj(pPos);
+      return {
+        type, kind: 'freq-impulse', param: a, shift: sh, paramLabel: 'Frekans ω',
+        texTime: `\\cos(${wTex}(${tShTex}))`,
+        texFreq: `\\pi\\big[\\delta(\\omega-${wTex}) + \\delta(\\omega+${wTex})\\big]${shExpTex}`,
+        xFn: (t) => Math.cos(a * (t - sh)),
+        XFn: () => C.make(0, 0),
+        freqImpulses: [
+          { w: -a, re: pNeg.re, im: pNeg.im },
+          { w: a, re: pPos.re, im: pPos.im }
+        ]
+      };
+    }
+    // sin
+    const sPos = C.mul(C.make(0, -PI), C.fromPolar(1, -a * sh)); // (pi/j) e^{-j a sh}
+    const sNeg = C.conj(sPos);
+    return {
+      type: 'sin', kind: 'freq-impulse', param: a, shift: sh, paramLabel: 'Frekans ω',
+      texTime: `\\sin(${wTex}(${tShTex}))`,
+      texFreq: `\\frac{\\pi}{j}\\big[\\delta(\\omega-${wTex}) - \\delta(\\omega+${wTex})\\big]${shExpTex}`,
+      xFn: (t) => Math.sin(a * (t - sh)),
+      XFn: () => C.make(0, 0),
+      freqImpulses: [
+        { w: -a, re: sNeg.re, im: sNeg.im },
+        { w: a, re: sPos.re, im: sPos.im }
+      ]
+    };
+  }
+
+  function convolveFreqImpulses(imps1, imps2) {
+    const bins = [];
+    for (const a of imps1) {
+      for (const b of imps2) {
+        const w = a.w + b.w;
+        const prod = C.scale(C.mul(a, b), 1 / TWO_PI);
+        const found = bins.find((k) => Math.abs(k.w - w) < 1e-4);
+        if (found) {
+          found.re += prod.re;
+          found.im += prod.im;
+        } else {
+          bins.push({ w, re: prod.re, im: prod.im });
+        }
+      }
+    }
+    return bins.filter((b) => Math.hypot(b.re, b.im) > 1e-4).sort((a, b) => a.w - b.w);
+  }
+
+  function evalTimeConvPoint(s1, s2, t) {
+    if (s2.kind === 'time-impulse') return s1.xFn(t - s2.shift);
+    if (s1.kind === 'time-impulse') return s2.xFn(t - s1.shift);
+    if (s1.kind === 'freq-impulse' && s2.kind === 'continuous') {
+      let sum = 0;
+      for (const imp of s1.freqImpulses) {
+        const c = C.scale(imp, 1 / TWO_PI);
+        const H = s2.XFn(imp.w);
+        const term = C.mul(C.mul(c, H), C.fromPolar(1, imp.w * t));
+        sum += term.re;
+      }
+      return sum;
+    }
+    if (s2.kind === 'freq-impulse' && s1.kind === 'continuous') {
+      return evalTimeConvPoint(s2, s1, t);
+    }
+    if (s1.kind === 'freq-impulse' && s2.kind === 'freq-impulse') {
+      // Truncated window illustration over [-4, 4]
+      const L = 4, N = 240, dt = (2 * L) / N;
+      let acc = 0;
+      for (let i = 0; i < N; i++) {
+        const tau = -L + (i + 0.5) * dt;
+        acc += s1.xFn(tau) * s2.xFn(t - tau) * dt;
+      }
+      return acc;
+    }
+    if (s1.type === 'rect' && s2.type === 'rect') {
+      // Exact overlap of [s1.shift - s1.param, s1.shift + s1.param] and [t - s2.shift - s2.param, t - s2.shift + s2.param]
+      const lo = Math.max(s1.shift - s1.param, t - s2.shift - s2.param);
+      const hi = Math.min(s1.shift + s1.param, t - s2.shift + s2.param);
+      return Math.max(0, hi - lo);
+    }
+    const L = 8, N = 640, dt = (2 * L) / N;
+    let acc = 0;
+    for (let i = 0; i < N; i++) {
+      const tau = -L + (i + 0.5) * dt;
+      acc += s1.xFn(tau) * s2.xFn(t - tau) * dt;
+    }
+    return acc;
+  }
+
+  function evalFreqConvPoint(s1, s2, w) {
+    if (s1.kind === 'freq-impulse' && s2.kind !== 'freq-impulse') {
+      let re = 0, im = 0;
+      for (const imp of s1.freqImpulses) {
+        const X2 = s2.XFn(w - imp.w);
+        const p = C.scale(C.mul(imp, X2), 1 / TWO_PI);
+        re += p.re; im += p.im;
+      }
+      return C.make(re, im);
+    }
+    if (s2.kind === 'freq-impulse' && s1.kind !== 'freq-impulse') {
+      return evalFreqConvPoint(s2, s1, w);
+    }
+    if (s1.kind === 'freq-impulse' && s2.kind === 'freq-impulse') {
+      return C.make(0, 0);
+    }
+    const W = 18, N = 240, dl = (2 * W) / N;
+    let re = 0, im = 0;
+    for (let i = 0; i < N; i++) {
+      const lam = -W + (i + 0.5) * dl;
+      const p = C.mul(s1.XFn(lam), s2.XFn(w - lam));
+      re += p.re * dl;
+      im += p.im * dl;
+    }
+    return C.make(re / TWO_PI, im / TWO_PI);
+  }
+
+  const cmCache = { key: '', xs: [], ys: [], yMin: -1, yMax: 1, freqImps: null };
+
+  function ensureCmCache(s1, s2, dir) {
+    const key = `${dir}|${s1.type}|${s1.param.toFixed(4)}|${s2.type}|${s2.param.toFixed(4)}|${s2.shift.toFixed(4)}`;
+    if (cmCache.key === key) return cmCache;
+    cmCache.key = key;
+    cmCache.xs = [];
+    cmCache.ys = [];
+    cmCache.freqImps = null;
+
+    if (dir === 'time-conv') {
+      const N = 160, tMin = -5, tMax = 5;
+      let mn = 0, mx = 0.5;
+      for (let i = 0; i <= N; i++) {
+        const t = tMin + (i / N) * (tMax - tMin);
+        const y = evalTimeConvPoint(s1, s2, t);
+        cmCache.xs.push(t);
+        cmCache.ys.push(y);
+        if (y < mn) mn = y;
+        if (y > mx) mx = y;
+      }
+      cmCache.yMin = mn < -0.05 ? mn * 1.25 : -mx * 0.15;
+      cmCache.yMax = Math.max(0.8, mx * 1.22);
+    } else {
+      if (s1.kind === 'freq-impulse' && s2.kind === 'freq-impulse') {
+        cmCache.freqImps = convolveFreqImpulses(s1.freqImpulses, s2.freqImpulses);
+        let mx = PI;
+        for (const imp of cmCache.freqImps) mx = Math.max(mx, Math.hypot(imp.re, imp.im));
+        cmCache.yMin = -mx * 1.3;
+        cmCache.yMax = mx * 1.3;
+      } else {
+        const N = 160, wMin = -10, wMax = 10;
+        let mx = 0.5;
+        for (let i = 0; i <= N; i++) {
+          const w = wMin + (i / N) * (wMax - wMin);
+          const Y = evalFreqConvPoint(s1, s2, w);
+          const mag = C.abs(Y);
+          cmCache.xs.push(w);
+          cmCache.ys.push(mag);
+          if (mag > mx) mx = mag;
+        }
+        cmCache.yMin = -mx * 0.12;
+        cmCache.yMax = Math.max(0.8, mx * 1.22);
+      }
+    }
+    return cmCache;
+  }
+
+  function applyCmPreset(presetKey) {
+    const cm = state.cm;
+    cm.preset = presetKey;
+    cm.playing = false;
+    const playBtn = document.getElementById('cmPlayBtn');
+    if (playBtn) playBtn.textContent = '▶ Oynat';
+
+    if (presetKey === 'rect-rect') {
+      cm.dir = 'time-conv'; cm.sig1 = 'rect'; cm.p1 = 1.0; cm.sig2 = 'rect'; cm.p2 = 1.0; cm.shift2 = 0; cm.slide = 0.0;
+    } else if (presetKey === 'l12-ex16') {
+      cm.dir = 'time-conv'; cm.sig1 = 'exp2'; cm.p1 = 1.0; cm.sig2 = 'delta'; cm.p2 = 1.0; cm.shift2 = 1.5; cm.slide = 1.5;
+    } else if (presetKey === 'l12-ex17') {
+      cm.dir = 'time-conv'; cm.sig1 = 'exp1'; cm.p1 = 1.0; cm.sig2 = 'exp1'; cm.p2 = 2.0; cm.shift2 = 0; cm.slide = 0.7;
+    } else if (presetKey === 'mod-rect') {
+      cm.dir = 'time-mult'; cm.sig1 = 'rect'; cm.p1 = 1.5; cm.sig2 = 'cos'; cm.p2 = 4.0; cm.shift2 = 0; cm.slide = 4.0;
+    } else if (presetKey === 'l12-ex18') {
+      cm.dir = 'time-mult'; cm.sig1 = 'cos'; cm.p1 = PI / 4; cm.sig2 = 'sin'; cm.p2 = (2 * PI) / 3; cm.shift2 = 0; cm.slide = (11 * PI) / 12;
+    } else if (presetKey === 'l12-ex19') {
+      cm.dir = 'time-mult'; cm.sig1 = 'cos'; cm.p1 = PI / 4; cm.sig2 = 'sin'; cm.p2 = PI / 4; cm.shift2 = 0; cm.slide = PI / 2;
+    }
+    syncCmControlsUI();
+    renderConvMul();
+  }
+
+  function syncCmControlsUI() {
+    const cm = state.cm;
+    document.querySelectorAll('#cmDirSwitch .seg-btn').forEach((b) => b.classList.toggle('active', b.dataset.cmDir === cm.dir));
+    document.querySelectorAll('[data-cm-preset]').forEach((b) => b.classList.toggle('active-chip', b.dataset.cmPreset === cm.preset));
+    const el1 = document.getElementById('cmSig1'); if (el1) el1.value = cm.sig1;
+    const el2 = document.getElementById('cmSig2'); if (el2) el2.value = cm.sig2;
+    const p1 = document.getElementById('cmParam1'); if (p1) p1.value = cm.p1;
+    const p2 = document.getElementById('cmParam2'); if (p2) p2.value = cm.p2;
+    const sh = document.getElementById('cmShift2'); if (sh) sh.value = cm.shift2;
+    const sl = document.getElementById('cmSlide');
+    if (sl) {
+      sl.min = cm.dir === 'time-conv' ? -5 : -10;
+      sl.max = cm.dir === 'time-conv' ? 5 : 10;
+      sl.step = cm.dir === 'time-conv' ? 0.05 : 0.1;
+      sl.value = cm.slide;
+    }
+  }
+
+  function renderConvMul() {
+    const cm = state.cm;
+    const s1 = makeConvSignal(cm.sig1, cm.p1, 0);
+    const s2 = makeConvSignal(cm.sig2, cm.p2, cm.shift2);
+    const cache = ensureCmCache(s1, s2, cm.dir);
+    const c = getThemeColors();
+    const pad = { l: 46, r: 16, t: 20, b: 26 };
+
+    const isTC = cm.dir === 'time-conv';
+    const p1Lbl = document.getElementById('cmParam1Label');
+    if (p1Lbl) p1Lbl.innerHTML = `1. ${s1.paramLabel}: <strong id="cmParam1Val" class="mono">${fmtNum(cm.p1, 2)}</strong>`;
+    const p2Lbl = document.getElementById('cmParam2Label');
+    if (p2Lbl) p2Lbl.innerHTML = `2. ${s2.paramLabel}: <strong id="cmParam2Val" class="mono">${fmtNum(cm.p2, 2)}</strong>`;
+    const shVal = document.getElementById('cmShift2Val');
+    if (shVal) shVal.textContent = `${fmtNum(cm.shift2, 2)} sn`;
+    const spVal = document.getElementById('cmSpeedVal');
+    if (spVal) spVal.textContent = `${cm.speed.toFixed(2)}x`;
+
+    const sig1Lbl = document.getElementById('cmSig1Label');
+    if (sig1Lbl) sig1Lbl.innerHTML = isTC ? `1. Giriş İşareti ${texInline('x(t)')}` : `1. Çarpan ${texInline('x_1(t)')}`;
+    const sig2Lbl = document.getElementById('cmSig2Label');
+    if (sig2Lbl) sig2Lbl.innerHTML = isTC ? `2. Dürtü Cevabı ${texInline('h(t)')}` : `2. Çarpan ${texInline('x_2(t)')}`;
+
+    const slLbl = document.getElementById('cmSlideLabel');
+    if (slLbl) slLbl.innerHTML = isTC ? `Kaydırma ${texInline('t')}:` : `Kaydırma ${texInline('\\omega')}:`;
+    const slVal = document.getElementById('cmSlideVal');
+    if (slVal) slVal.textContent = isTC ? `t = ${fmtNum(cm.slide, 2)} sn` : `ω = ${fmtNum(cm.slide, 2)} rad/sn`;
+
+    const curVal = isTC
+      ? evalTimeConvPoint(s1, s2, cm.slide)
+      : (cache.freqImps ? null : C.abs(evalFreqConvPoint(s1, s2, cm.slide)));
+    const areaBadge = document.getElementById('cmAreaBadge');
+    if (areaBadge) {
+      areaBadge.innerHTML = isTC
+        ? texInline(`y(${fmtNum(cm.slide, 2)}) = ${fmtNum(curVal, 3)}`)
+        : (curVal !== null ? texInline(`|Y(${fmtNum(cm.slide, 2)})| = ${fmtNum(curVal, 3)}`) : texInline(`${cache.freqImps.length}\\text{ aktif dürtü}`));
+    }
+
+    const fBox = document.getElementById('cmFormulaBox');
+    if (fBox) {
+      if (isTC) {
+        fBox.innerHTML = texBlock(
+          `y(t) = (x * h)(t) = \\int_{-\\infty}^{\\infty} x(\\tau)\\,h(t-\\tau)\\,d\\tau \\;\\longleftrightarrow\\; Y(\\omega) = X(\\omega)\\cdot H(\\omega)`
+        ) + `<div class="formula-sub" style="margin-top:6px;">${texInline(`x(t)=${s1.texTime}`)} &nbsp;•&nbsp; ${texInline(`h(t)=${s2.texTime}`)}</div>`;
+      } else {
+        fBox.innerHTML = texBlock(
+          `y(t) = x_1(t)\\cdot x_2(t) \\;\\longleftrightarrow\\; Y(\\omega) = \\frac{1}{2\\pi}\\,(X_1 * X_2)(\\omega) = \\frac{1}{2\\pi}\\int_{-\\infty}^{\\infty} X_1(\\lambda)\\,X_2(\\omega-\\lambda)\\,d\\lambda`
+        ) + `<div class="formula-sub" style="margin-top:6px;">${texInline(`x_1(t)=${s1.texTime}`)} &nbsp;•&nbsp; ${texInline(`x_2(t)=${s2.texTime}`)}</div>`;
+      }
+    }
+
+    const tlC = document.getElementById('cmCanvasTL');
+    const trC = document.getElementById('cmCanvasTR');
+    const blC = document.getElementById('cmCanvasBL');
+    const brC = document.getElementById('cmCanvasBR');
+
+    if (isTC) {
+      // === DIRECTION 1: TIME CONVOLUTION <-> FREQUENCY MULTIPLICATION ===
+      document.getElementById('cmTitleTL').innerHTML = `1. Zaman Çarpıştırma Sahnesi (${texInline('\\tau')} ekseni)`;
+      document.getElementById('cmBadgeTL').textContent = `t = ${fmtNum(cm.slide, 2)} sn`;
+      document.getElementById('cmLegendTL').innerHTML =
+        `<span><i class="dot c-blue"></i>Sabit ${texInline('x(\\tau)')}</span>` +
+        `<span><i class="dot c-red"></i>Ters & Kaydırılmış ${texInline('h(t-\\tau)')}</span>` +
+        `<span><i class="dot c-green"></i>Çarpım alanı ${texInline('x(\\tau)h(t-\\tau)')}</span>`;
+
+      document.getElementById('cmTitleTR').innerHTML = `2. Oluşan Konvolüsyon Çıkışı — ${texInline('y(t)=(x*h)(t)')}`;
+      document.getElementById('cmBadgeTR').textContent = `Alan = ${fmtNum(curVal, 3)}`;
+      document.getElementById('cmLegendTR').innerHTML =
+        `<span><i class="dot c-green"></i>Şu ana kadar oluşan ${texInline('y(t)')}</span>` +
+        `<span><i class="dot c-blue"></i>Tam eğri (kesikli)</span>`;
+
+      document.getElementById('cmTitleBL').innerHTML = `3. Giriş Spektrumları — ${texInline('|X(\\omega)|')} ve ${texInline('|H(\\omega)|')}`;
+      document.getElementById('cmBadgeBL').textContent = 'Kaydırma yok!';
+      document.getElementById('cmLegendBL').innerHTML =
+        `<span><i class="dot c-blue"></i>${texInline('|X(\\omega)|')}</span>` +
+        `<span><i class="dot c-red"></i>${texInline('|H(\\omega)|')}</span>`;
+
+      document.getElementById('cmTitleBR').innerHTML = `4. Çarpım Spektrumu — ${texInline('|Y(\\omega)| = |X(\\omega)\\cdot H(\\omega)|')}`;
+      document.getElementById('cmBadgeBR').textContent = 'Noktasal çarpım';
+      document.getElementById('cmLegendBR').innerHTML =
+        `<span><i class="dot c-green"></i>${texInline('|Y(\\omega)| = |X(\\omega)||H(\\omega)|')}</span>`;
+
+      // TL: Collision scene on tau
+      if (tlC) {
+        const { ctx, w, h } = setupCanvas(tlC);
+        clearCanvas(ctx, w, h, c);
+        const tauLim = 5.5;
+        const { mapX, mapY } = drawGridAndAxes(ctx, w, h, pad, -tauLim, tauLim, -1.2, 1.45, { xLabel: 'τ (sn)', yLabel: 'Genlik' });
+        const tCur = cm.slide;
+
+        // Overlap shaded area (when both continuous/oscillating)
+        if (s2.kind !== 'time-impulse') {
+          ctx.save();
+          ctx.fillStyle = c.green + '38';
+          const y0 = mapY(0);
+          ctx.beginPath();
+          ctx.moveTo(mapX(-tauLim), y0);
+          for (let i = 0; i <= 320; i++) {
+            const tau = -tauLim + (i / 320) * (2 * tauLim);
+            ctx.lineTo(mapX(tau), mapY(s1.xFn(tau) * s2.xFn(tCur - tau)));
+          }
+          ctx.lineTo(mapX(tauLim), y0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+
+        plotCurve(ctx, mapX, mapY, -tauLim, tauLim, s1.xFn, c.blue, 2.3, 420);
+        if (s2.kind === 'time-impulse') {
+          const tauImp = tCur - s2.shift;
+          if (Math.abs(tauImp) <= tauLim) {
+            plotImpulses(ctx, mapX, mapY, [{ x: tauImp, y: 1.15, color: c.red, label: `δ(t−τ−t₀)` }]);
+            const yHit = s1.xFn(tauImp);
+            ctx.save();
+            ctx.fillStyle = c.green;
+            ctx.beginPath();
+            ctx.arc(mapX(tauImp), mapY(yHit), 5.5, 0, TWO_PI);
+            ctx.fill();
+            ctx.restore();
+          }
+        } else {
+          plotCurve(ctx, mapX, mapY, -tauLim, tauLim, (tau) => s2.xFn(tCur - tau), c.red, 2.1, 420, [6, 4]);
+          plotCurve(ctx, mapX, mapY, -tauLim, tauLim, (tau) => s1.xFn(tau) * s2.xFn(tCur - tau), c.green, 1.8, 360);
+        }
+      }
+
+      // TR: Emerging y(t)
+      if (trC) {
+        const { ctx, w, h } = setupCanvas(trC);
+        clearCanvas(ctx, w, h, c);
+        const { mapX, mapY } = drawGridAndAxes(ctx, w, h, pad, -5, 5, cache.yMin, cache.yMax, { xLabel: 't (sn)', yLabel: 'y(t)' });
+
+        // Full faint dashed reference
+        ctx.save();
+        ctx.strokeStyle = c.blue + '66';
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        for (let i = 0; i < cache.xs.length; i++) {
+          const px = mapX(cache.xs[i]), py = mapY(cache.ys[i]);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        // Traced solid green curve up to cm.slide
+        ctx.save();
+        ctx.strokeStyle = c.green;
+        ctx.lineWidth = 2.7;
+        ctx.beginPath();
+        let started = false;
+        for (let i = 0; i < cache.xs.length; i++) {
+          if (cache.xs[i] > cm.slide) break;
+          const px = mapX(cache.xs[i]), py = mapY(cache.ys[i]);
+          if (!started) { ctx.moveTo(px, py); started = true; } else ctx.lineTo(px, py);
+        }
+        if (started) ctx.lineTo(mapX(cm.slide), mapY(curVal));
+        ctx.stroke();
+        ctx.restore();
+
+        // Tracking dot
+        ctx.save();
+        ctx.strokeStyle = c.green + '88';
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(mapX(cm.slide), mapY(0));
+        ctx.lineTo(mapX(cm.slide), mapY(curVal));
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = c.green;
+        ctx.beginPath();
+        ctx.arc(mapX(cm.slide), mapY(curVal), 5.5, 0, TWO_PI);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // BL: |X(ω)| and |H(ω)|
+      if (blC) {
+        const { ctx, w, h } = setupCanvas(blC);
+        clearCanvas(ctx, w, h, c);
+        const wLim = 10;
+        let yMax = 1.5;
+        for (let i = 0; i <= 120; i++) {
+          const ww = -wLim + (i / 120) * 2 * wLim;
+          if (s1.kind !== 'freq-impulse') yMax = Math.max(yMax, C.abs(s1.XFn(ww)));
+          if (s2.kind !== 'freq-impulse') yMax = Math.max(yMax, C.abs(s2.XFn(ww)));
+        }
+        if (s1.kind === 'freq-impulse' || s2.kind === 'freq-impulse') yMax = Math.max(yMax, PI * 1.15);
+        const { mapX, mapY } = drawGridAndAxes(ctx, w, h, pad, -wLim, wLim, -yMax * 0.1, yMax * 1.15, { xLabel: 'ω (rad/sn)', yLabel: '|X|, |H|' });
+        if (s1.kind === 'freq-impulse') {
+          plotImpulses(ctx, mapX, mapY, s1.freqImpulses.map((im) => ({ x: im.w, y: Math.hypot(im.re, im.im), color: c.blue, label: fmtSpectrumPiLabel(im) })));
+        } else {
+          plotCurve(ctx, mapX, mapY, -wLim, wLim, (ww) => C.abs(s1.XFn(ww)), c.blue, 2.2, 420);
+        }
+        if (s2.kind === 'freq-impulse') {
+          plotImpulses(ctx, mapX, mapY, s2.freqImpulses.map((im) => ({ x: im.w, y: Math.hypot(im.re, im.im), color: c.red, label: fmtSpectrumPiLabel(im) })));
+        } else {
+          plotCurve(ctx, mapX, mapY, -wLim, wLim, (ww) => C.abs(s2.XFn(ww)), c.red, 2.0, 420, [5, 4]);
+        }
+      }
+
+      // BR: |Y(ω)| = |X(ω) * H(ω)|
+      if (brC) {
+        const { ctx, w, h } = setupCanvas(brC);
+        clearCanvas(ctx, w, h, c);
+        const wLim = 10;
+        if (s1.kind === 'freq-impulse' || s2.kind === 'freq-impulse') {
+          const impSig = s1.kind === 'freq-impulse' ? s1 : s2;
+          const contSig = s1.kind === 'freq-impulse' ? s2 : s1;
+          const outImps = impSig.freqImpulses.map((im) => {
+            const H = contSig.kind === 'freq-impulse' ? C.make(0, 0) : contSig.XFn(im.w);
+            const Y = C.mul(im, H);
+            return { x: im.w, y: C.abs(Y), color: c.green, label: C.abs(Y) > 1e-3 ? fmtNum(C.abs(Y), 2) : '' };
+          });
+          const yMax = Math.max(1.5, ...outImps.map((o) => o.y * 1.25));
+          const { mapX, mapY } = drawGridAndAxes(ctx, w, h, pad, -wLim, wLim, -yMax * 0.1, yMax, { xLabel: 'ω (rad/sn)', yLabel: '|Y(ω)|' });
+          plotImpulses(ctx, mapX, mapY, outImps);
+        } else {
+          let yMax = 1.0;
+          for (let i = 0; i <= 140; i++) {
+            const ww = -wLim + (i / 140) * 2 * wLim;
+            yMax = Math.max(yMax, C.abs(s1.XFn(ww)) * C.abs(s2.XFn(ww)));
+          }
+          const { mapX, mapY } = drawGridAndAxes(ctx, w, h, pad, -wLim, wLim, -yMax * 0.1, yMax * 1.18, { xLabel: 'ω (rad/sn)', yLabel: '|Y(ω)|' });
+          plotCurve(ctx, mapX, mapY, -wLim, wLim, (ww) => C.abs(s1.XFn(ww)) * C.abs(s2.XFn(ww)), c.green, 2.6, 460);
+        }
+      }
+    } else {
+      // === DIRECTION 2: TIME MULTIPLICATION <-> FREQUENCY CONVOLUTION ===
+      document.getElementById('cmTitleTL').innerHTML = `1. Giriş İşaretleri — ${texInline('x_1(t)')} ve ${texInline('x_2(t)')}`;
+      document.getElementById('cmBadgeTL').textContent = 'Zamanda kaydırma yok!';
+      document.getElementById('cmLegendTL').innerHTML =
+        `<span><i class="dot c-blue"></i>${texInline('x_1(t)')}</span>` +
+        `<span><i class="dot c-red"></i>${texInline('x_2(t)')}</span>`;
+
+      document.getElementById('cmTitleTR').innerHTML = `2. Zaman Çarpımı — ${texInline('y(t) = x_1(t)\\cdot x_2(t)')}`;
+      document.getElementById('cmBadgeTR').textContent = 'Noktasal çarpım';
+      document.getElementById('cmLegendTR').innerHTML =
+        `<span><i class="dot c-blue"></i>${texInline('y(t) = x_1(t)\\cdot x_2(t)')}</span>` +
+        `<span><i class="dot c-amber"></i>Zarf ${texInline('\\pm x_1(t)')}</span>`;
+
+      document.getElementById('cmTitleBL').innerHTML = `3. Frekans Çarpıştırma Sahnesi (${texInline('\\lambda')} ekseni)`;
+      document.getElementById('cmBadgeBL').textContent = `ω = ${fmtNum(cm.slide, 2)} rad/sn`;
+      document.getElementById('cmLegendBL').innerHTML =
+        `<span><i class="dot c-blue"></i>Sabit ${texInline('|X_1(\\lambda)|')}</span>` +
+        `<span><i class="dot c-red"></i>Kaydırılan ${texInline('|X_2(\\omega-\\lambda)|')}</span>` +
+        `<span><i class="dot c-green"></i>Çakışma alanı</span>`;
+
+      document.getElementById('cmTitleBR').innerHTML = `4. Oluşan Spektrum — ${texInline('Y(\\omega)=\\frac{1}{2\\pi}(X_1*X_2)(\\omega)')}`;
+      document.getElementById('cmBadgeBR').textContent = cache.freqImps ? `${cache.freqImps.length} dürtü` : `|Y| = ${fmtNum(curVal, 3)}`;
+      document.getElementById('cmLegendBR').innerHTML = cache.freqImps
+        ? `<span><i class="dot c-green"></i>Oluşan dürtüler (imleç solunda)</span><span><i class="dot c-purple"></i>Kalan dürtüler</span>`
+        : `<span><i class="dot c-green"></i>Şu ana kadar oluşan ${texInline('|Y(\\omega)|')}</span><span><i class="dot c-blue"></i>Tam spektrum (kesikli)</span>`;
+
+      // TL: x1(t) & x2(t)
+      if (tlC) {
+        const { ctx, w, h } = setupCanvas(tlC);
+        clearCanvas(ctx, w, h, c);
+        const { mapX, mapY } = drawGridAndAxes(ctx, w, h, pad, -5, 5, -1.35, 1.35, { xLabel: 't (sn)', yLabel: 'x₁, x₂' });
+        plotCurve(ctx, mapX, mapY, -5, 5, s1.xFn, c.blue, 2.2, 420);
+        if (s2.kind === 'time-impulse') {
+          plotImpulses(ctx, mapX, mapY, [{ x: s2.shift, y: 1.1, color: c.red, label: 'δ(t−t₀)' }]);
+        } else {
+          plotCurve(ctx, mapX, mapY, -5, 5, s2.xFn, c.red, 1.9, 420, [5, 4]);
+        }
+      }
+
+      // TR: y(t) = x1(t) * x2(t)
+      if (trC) {
+        const { ctx, w, h } = setupCanvas(trC);
+        clearCanvas(ctx, w, h, c);
+        const { mapX, mapY } = drawGridAndAxes(ctx, w, h, pad, -5, 5, -1.35, 1.35, { xLabel: 't (sn)', yLabel: 'y(t)' });
+        if (s2.kind === 'time-impulse') {
+          const val = s1.xFn(s2.shift);
+          plotCurve(ctx, mapX, mapY, -5, 5, s1.xFn, c.amber + '77', 1.4, 320, [4, 4]);
+          plotImpulses(ctx, mapX, mapY, [{ x: s2.shift, y: val, color: c.blue, label: `x₁(t₀)·δ` }]);
+        } else {
+          if (s2.kind === 'freq-impulse') {
+            plotCurve(ctx, mapX, mapY, -5, 5, s1.xFn, c.amber + '88', 1.4, 340, [4, 4]);
+            plotCurve(ctx, mapX, mapY, -5, 5, (t) => -s1.xFn(t), c.amber + '88', 1.4, 340, [4, 4]);
+          }
+          plotCurve(ctx, mapX, mapY, -5, 5, (t) => s1.xFn(t) * s2.xFn(t), c.blue, 2.5, 480);
+        }
+      }
+
+      // BL: Frequency collision scene on lambda
+      if (blC) {
+        const { ctx, w, h } = setupCanvas(blC);
+        clearCanvas(ctx, w, h, c);
+        const lamLim = 10;
+        const wCur = cm.slide;
+        let yMax = 1.5;
+        for (let i = 0; i <= 120; i++) {
+          const lam = -lamLim + (i / 120) * 2 * lamLim;
+          if (s1.kind !== 'freq-impulse') yMax = Math.max(yMax, C.abs(s1.XFn(lam)));
+          if (s2.kind !== 'freq-impulse') yMax = Math.max(yMax, C.abs(s2.XFn(wCur - lam)));
+        }
+        if (s1.kind === 'freq-impulse' || s2.kind === 'freq-impulse') yMax = Math.max(yMax, PI * 1.15);
+        const { mapX, mapY } = drawGridAndAxes(ctx, w, h, pad, -lamLim, lamLim, -yMax * 0.12, yMax * 1.18, { xLabel: 'λ (rad/sn)', yLabel: '|X₁(λ)|, |X₂(ω−λ)|' });
+
+        // Shaded overlap if both continuous
+        if (s1.kind !== 'freq-impulse' && s2.kind !== 'freq-impulse') {
+          ctx.save();
+          ctx.fillStyle = c.green + '38';
+          const y0 = mapY(0);
+          ctx.beginPath();
+          ctx.moveTo(mapX(-lamLim), y0);
+          for (let i = 0; i <= 260; i++) {
+            const lam = -lamLim + (i / 260) * 2 * lamLim;
+            const prod = Math.min(C.abs(s1.XFn(lam)), C.abs(s2.XFn(wCur - lam)));
+            ctx.lineTo(mapX(lam), mapY(prod));
+          }
+          ctx.lineTo(mapX(lamLim), y0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+
+        if (s1.kind === 'freq-impulse') {
+          plotImpulses(ctx, mapX, mapY, s1.freqImpulses.map((im) => ({ x: im.w, y: Math.hypot(im.re, im.im), color: c.blue, label: '' })));
+        } else {
+          plotCurve(ctx, mapX, mapY, -lamLim, lamLim, (lam) => C.abs(s1.XFn(lam)), c.blue, 2.2, 400);
+        }
+
+        if (s2.kind === 'freq-impulse') {
+          const shiftedImps = s2.freqImpulses
+            .map((im) => ({ x: wCur - im.w, y: Math.hypot(im.re, im.im), color: c.red, label: '' }))
+            .filter((im) => Math.abs(im.x) <= lamLim);
+          plotImpulses(ctx, mapX, mapY, shiftedImps);
+          // Highlight sample points where red impulses hit X1(lambda)
+          if (s1.kind !== 'freq-impulse') {
+            ctx.save();
+            ctx.fillStyle = c.green;
+            for (const si of shiftedImps) {
+              const hit = C.abs(s1.XFn(si.x));
+              ctx.beginPath();
+              ctx.arc(mapX(si.x), mapY(hit), 5, 0, TWO_PI);
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+        } else {
+          plotCurve(ctx, mapX, mapY, -lamLim, lamLim, (lam) => C.abs(s2.XFn(wCur - lam)), c.red, 2.0, 400, [6, 4]);
+        }
+      }
+
+      // BR: Emerging Y(ω) = (1/2π)(X1 * X2)(ω)
+      if (brC) {
+        const { ctx, w, h } = setupCanvas(brC);
+        clearCanvas(ctx, w, h, c);
+        const wLim = 10;
+        const { mapX, mapY } = drawGridAndAxes(ctx, w, h, pad, -wLim, wLim, cache.yMin, cache.yMax, {
+          xLabel: 'ω (rad/sn)',
+          yLabel: cache.freqImps ? 'Y(ω) [Dürtüler]' : '|Y(ω)|'
+        });
+
+        if (cache.freqImps) {
+          // Cursor vertical line at current ω
+          ctx.save();
+          ctx.strokeStyle = c.green + '99';
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.moveTo(mapX(cm.slide), pad.t);
+          ctx.lineTo(mapX(cm.slide), h - pad.b);
+          ctx.stroke();
+          ctx.restore();
+
+          const items = cache.freqImps.map((im) => {
+            const yVal = Math.abs(im.im) < 1e-3 ? im.re : (Math.abs(im.re) < 1e-3 ? -im.im : Math.hypot(im.re, im.im));
+            const passed = im.w <= cm.slide + 0.15;
+            return { x: im.w, y: yVal, color: passed ? c.green : c.purple + '88', label: fmtSpectrumPiLabel(im) };
+          });
+          plotImpulses(ctx, mapX, mapY, items);
+        } else {
+          // Full faint dashed spectrum
+          ctx.save();
+          ctx.strokeStyle = c.blue + '66';
+          ctx.lineWidth = 1.6;
+          ctx.setLineDash([5, 4]);
+          ctx.beginPath();
+          for (let i = 0; i < cache.xs.length; i++) {
+            const px = mapX(cache.xs[i]), py = mapY(cache.ys[i]);
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+          ctx.restore();
+
+          // Traced green up to cm.slide
+          ctx.save();
+          ctx.strokeStyle = c.green;
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          let started = false;
+          for (let i = 0; i < cache.xs.length; i++) {
+            if (cache.xs[i] > cm.slide) break;
+            const px = mapX(cache.xs[i]), py = mapY(cache.ys[i]);
+            if (!started) { ctx.moveTo(px, py); started = true; } else ctx.lineTo(px, py);
+          }
+          if (started && curVal !== null) ctx.lineTo(mapX(cm.slide), mapY(curVal));
+          ctx.stroke();
+          ctx.restore();
+
+          if (curVal !== null) {
+            ctx.save();
+            ctx.fillStyle = c.green;
+            ctx.beginPath();
+            ctx.arc(mapX(cm.slide), mapY(curVal), 5.5, 0, TWO_PI);
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+      }
+    }
+  }
+
+  function animateCm(ts) {
+    if (state.cm.lastTs === null) state.cm.lastTs = ts;
+    const dt = Math.min(0.05, (ts - state.cm.lastTs) / 1000);
+    state.cm.lastTs = ts;
+    const tabEl = document.getElementById('tab-ft');
+    const tabActive = tabEl && tabEl.classList.contains('active');
+    if (tabActive && state.mode === 'convmul' && state.cm.playing) {
+      const span = state.cm.dir === 'time-conv' ? 10 : 20;
+      const mn = -span / 2, mx = span / 2;
+      state.cm.slide += dt * state.cm.speed * (span / 6.5);
+      if (state.cm.slide > mx) state.cm.slide = mn;
+      const sl = document.getElementById('cmSlide');
+      if (sl) sl.value = state.cm.slide.toFixed(2);
+      renderConvMul();
+    }
+    requestAnimationFrame(animateCm);
+  }
+
   function render() {
     if (state.mode === 'forward') renderForward();
     else if (state.mode === 'inverse') renderInverse();
-    else renderBridge();
+    else if (state.mode === 'bridge') renderBridge();
+    else renderConvMul();
   }
 
   function setMode(mode) {
@@ -520,6 +1250,7 @@
     document.getElementById('ftForwardView').classList.toggle('active', mode === 'forward');
     document.getElementById('ftInverseView').classList.toggle('active', mode === 'inverse');
     document.getElementById('ftBridgeView').classList.toggle('active', mode === 'bridge');
+    document.getElementById('ftConvMulView').classList.toggle('active', mode === 'convmul');
     render();
   }
 
@@ -570,8 +1301,45 @@
       });
     });
 
+    // Mode 4: Convolution <-> Multiplication listeners
+    document.querySelectorAll('#cmDirSwitch .seg-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.cm.dir = b.dataset.cmDir;
+        state.cm.preset = '';
+        state.cm.slide = state.cm.dir === 'time-conv' ? 0 : 0;
+        syncCmControlsUI();
+        renderConvMul();
+      });
+    });
+    document.querySelectorAll('[data-cm-preset]').forEach((b) => {
+      b.addEventListener('click', () => applyCmPreset(b.dataset.cmPreset));
+    });
+    document.getElementById('cmSig1').addEventListener('change', (e) => { state.cm.sig1 = e.target.value; state.cm.preset = ''; syncCmControlsUI(); renderConvMul(); });
+    document.getElementById('cmSig2').addEventListener('change', (e) => { state.cm.sig2 = e.target.value; state.cm.preset = ''; syncCmControlsUI(); renderConvMul(); });
+    document.getElementById('cmParam1').addEventListener('input', (e) => { state.cm.p1 = parseFloat(e.target.value); state.cm.preset = ''; renderConvMul(); });
+    document.getElementById('cmParam2').addEventListener('input', (e) => { state.cm.p2 = parseFloat(e.target.value); state.cm.preset = ''; renderConvMul(); });
+    document.getElementById('cmShift2').addEventListener('input', (e) => { state.cm.shift2 = parseFloat(e.target.value); state.cm.preset = ''; renderConvMul(); });
+    document.getElementById('cmSlide').addEventListener('input', (e) => { state.cm.slide = parseFloat(e.target.value); renderConvMul(); });
+    document.getElementById('cmSpeed').addEventListener('input', (e) => { state.cm.speed = parseFloat(e.target.value); renderConvMul(); });
+    document.getElementById('cmPlayBtn').addEventListener('click', (e) => {
+      state.cm.playing = !state.cm.playing;
+      e.target.textContent = state.cm.playing ? '⏸ Duraklat' : '▶ Oynat';
+    });
+    document.getElementById('cmResetBtn').addEventListener('click', () => {
+      state.cm.playing = false;
+      const playBtn = document.getElementById('cmPlayBtn');
+      if (playBtn) playBtn.textContent = '▶ Oynat';
+      state.cm.slide = state.cm.dir === 'time-conv' ? -5 : -10;
+      syncCmControlsUI();
+      renderConvMul();
+    });
+
     render();
+    requestAnimationFrame(animateCm);
   }
 
-  SL.FourierTransformLab = { init, render, evalForwardPair, evalPartialInverseFT };
+  SL.FourierTransformLab = {
+    init, render, evalForwardPair, evalPartialInverseFT,
+    makeConvSignal, evalTimeConvPoint, evalFreqConvPoint, convolveFreqImpulses
+  };
 })();

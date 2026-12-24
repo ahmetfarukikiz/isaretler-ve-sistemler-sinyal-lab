@@ -599,6 +599,34 @@ const iftCut = ft.evalPartialInverseFT((w) => (Math.abs(w) <= 3 ? { re: 1, im: 0
 assertNear(iftCut, 1.5 / Math.PI, 1e-2, 'Sekme 3 Ters FT kısmi sentez (ω_max=1.5 < W=3): x(0) = ω_max/π');
 assert(!ftLabSrc.includes('Ω') && !ftLabSrc.includes('\\Omega'), 'Sekme 3 FT motorunda BSM307_L12 notasyonu korunuyor (Ω kullanılmıyor)');
 
+// Sekme 3 Mod 4: Konvolüsyon <-> Çarpma (L12) birim & katı KaTeX testleri
+for (const tp of ['rect', 'exp1', 'exp2', 'tri', 'gauss', 'delta', 'cos', 'sin']) {
+  const sg = ft.makeConvSignal(tp, 1.5, 0.5);
+  SL.Math.texInline(sg.texTime);
+  SL.Math.texInline(sg.texFreq);
+}
+const sRect1 = ft.makeConvSignal('rect', 1, 0);
+assertNear(ft.evalTimeConvPoint(sRect1, sRect1, 0), 2.0, 2e-2, 'Konvolüsyon: rect(1) * rect(1) @ t=0 → 2 (Üçgen tepe)');
+assertNear(ft.evalTimeConvPoint(sRect1, sRect1, 1), 1.0, 2e-2, 'Konvolüsyon: rect(1) * rect(1) @ t=1 → 1');
+const sExp2 = ft.makeConvSignal('exp2', 1, 0);
+const sDel = ft.makeConvSignal('delta', 1, 1.5);
+assertNear(ft.evalTimeConvPoint(sExp2, sDel, 1.5), 1.0, 1e-12, 'L12 Ö16 Konvolüsyon: e^{-|t|} * δ(t-1.5) @ t=1.5 → 1');
+const sE1 = ft.makeConvSignal('exp1', 1, 0);
+const sE2 = ft.makeConvSignal('exp1', 2, 0);
+assertNear(ft.evalTimeConvPoint(sE1, sE2, 1), Math.exp(-1) - Math.exp(-2), 2e-2, 'L12 Ö17 Konvolüsyon: e^{-t}u(t) * e^{-2t}u(t) @ t=1');
+const sRectMod = ft.makeConvSignal('rect', 1.5, 0);
+const sCos4 = ft.makeConvSignal('cos', 4, 0);
+const modY4 = ft.evalFreqConvPoint(sRectMod, sCos4, 4);
+const exactMod4 = 0.5 * (sRectMod.XFn(0).re + sRectMod.XFn(8).re);
+assertNear(modY4.re, exactMod4, 1e-12, 'Frekans Konvolüsyonu (Modülasyon): rect(1.5)·cos(4t) @ ω=4');
+const sCos18 = ft.makeConvSignal('cos', Math.PI / 4, 0);
+const sSin18 = ft.makeConvSignal('sin', (2 * Math.PI) / 3, 0);
+const imp18 = ft.convolveFreqImpulses(sCos18.freqImpulses, sSin18.freqImpulses);
+assert(imp18.length === 4, 'L12 Ö18 Frekans Konvolüsyonu: 4 dürtü (±5π/12, ±11π/12)');
+const sSin19 = ft.makeConvSignal('sin', Math.PI / 4, 0);
+const imp19 = ft.convolveFreqImpulses(sCos18.freqImpulses, sSin19.freqImpulses);
+assert(imp19.length === 2 && Math.abs(Math.abs(imp19[1].w) - Math.PI / 2) < 1e-9, 'L12 Ö19 Frekans Konvolüsyonu: ω=0 DC iptali, yalnız ±π/2 kalır');
+
 const exErrCount = strictKatexErrors.length - exErrBefore;
 assert(
   exErrCount === 0,
