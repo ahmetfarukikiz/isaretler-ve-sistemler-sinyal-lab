@@ -21,8 +21,10 @@ Sakarya Üniversitesi Bilgisayar Mühendisliği **BSM307 İşaretler ve Sistemle
    - **Sekme 2 & 3 — Etkileşimli Laboratuvarlar:** Sürgüleri oynatarak konvolüsyon, fark/durum denklemleri, sürüklenebilir kutup–sıfır & YB (ROC) düzlemi, Fourier yakınsaması, ideal filtre, SSB modülasyon ve Nyquist örtüşmesini (aliasing) canlı gözlemle.
    - **Sekme 4 — Slayt Örnekleri & Sınav Soruları:** Ders slaytlarındaki tüm örnekler ile ara sınav/final soruları; **İpucu**, **Adım Adım Çözüm** ve **`↗ Grafikte Gör`** (soruyu direkt ilgili grafikte açar) butonlarıyla.
 3. **Ana Sayfadaki Sinyal & Fourier Stüdyosu'nu keşfet:**
-   - **Fazör Lab:** Fazör uçlarını fareyle sürükle, Euler eşlenik çiftini ve çoklu harmonik fazör zincirini izle.
-   - **Slayt 10 & 11 Örnekleri (Sekme 4):** Tüm L10 (Ö1–Ö9) ve L11 (Ö1–Ö8b) örneklerini **fareyle döndürülebilir 3D Karmaşık Spektrum** ve **3D Zaman Sarmalı** olarak incele.
+   - **Fazör Lab (Sekme 1):** Fazör uçlarını fareyle sürükle, Euler eşlenik çiftini ve çoklu harmonik fazör zincirini izle.
+   - **Fourier Serisi (Sekme 2 · L10):** Periyodik işaretlerde $a_k$ analiz integralini, $x_N(t)$ sentez yakınsamasını, Gibbs olayını ve $2\pi a_k$ spektrumunu canlı incele.
+   - **FT, Ters FT & Konvolüsyon–Çarpma (Sekme 3 · L12):** Analiz integrandı ile $X(\omega)$ spektral yoğunluğunu, kısmi Ters FT sentezini ($\omega_{\max}$ ve $\Delta\omega$ şeridi), $T \to \infty$ köprüsünü (`T·aₖ` vs ham `aₖ`) ve iki işareti canlı çarpıştırıp kaydıran **Konvolüsyon ↔ Çarpma İkilik Laboratuvarı**nı ($x * h \leftrightarrow X \cdot H$ ve $x_1 \cdot x_2 \leftrightarrow \frac{1}{2\pi}X_1 * X_2$, ayrı $X_1/X_2$ spektrumları ve adım adım genlik–faz rehberiyle) deneyimle.
+   - **Slayt 10, 11 & 12 Örnekleri (Sekme 4):** Tüm L10 (Ö1–Ö9), L11 (Ö1–Ö8b) ve L12 (Ö1–Ö19) örneklerini **fareyle döndürülebilir 3D Karmaşık Spektrum** (dürtülü ve sürekli CTFT eğrileri) ve **3D Zaman Sarmalı** (ayrı bileşen sarmallarıyla) olarak incele.
    - **Kendi İşaretini Çöz:** `cos(2t)*sin(2t)` veya `3*cos(4t) - sin(6t + pi/3) + 1` gibi kendi ifadeni yaz, adım adım kesirli KaTeX çözümünü al ve tek tıkla L11 özellikleri (öteleme, ters çevirme, ölçekleme, türev, integral) uygula.
 4. **Temanı seç:** Sağ üstteki tema menüsünden gözüne en rahat gelen **9 temadan** birini (*Aydınlık*, *Defter*, *Defter Koyu*, *Yakut Koyu*, *Obsidian*, *VS Code Dark+*, *Catppuccin Mocha*, *Nord*, *Sıcak Grafit*) seçebilirsin.
 
@@ -32,7 +34,7 @@ Sakarya Üniversitesi Bilgisayar Mühendisliği **BSM307 İşaretler ve Sistemle
 
 | Bölüm | Canlı Sayfa | Neler Var? |
 | :--- | :--- | :--- |
-| **Stüdyo (`LAB`)** | [Sinyal & Fourier Stüdyosu](https://ahmetfarukikiz.github.io/isaretler-ve-sistemler-sinyal-lab/) | Sürükle-bırak Fazör & Epicycle, Fourier Serisi Analiz/Sentez, FT & Ters FT, 3D Spektrum & Zaman Sarmalı (L10–L11 Örnekleri) + Sembolik Özel Çözücü. |
+| **Stüdyo (`LAB`)** | [Sinyal & Fourier Stüdyosu](https://ahmetfarukikiz.github.io/isaretler-ve-sistemler-sinyal-lab/) | Sürükle-bırak Fazör & Epicycle, Fourier Serisi Analiz/Sentez, FT & Ters FT (yoğunluk, kısmi sentez, canlı Konvolüsyon ↔ Çarpma ikiliği), 3D Spektrum & Zaman Sarmalı (L10–L12 tüm örnekler) + Sembolik Özel Çözücü. |
 | **Hızlı Özet (`ÖZT`)** | [Formül Kağıdı (L01–L13)](https://ahmetfarukikiz.github.io/isaretler-ve-sistemler-sinyal-lab/pages/formulas.html) | Tüm sınav formülleri, `#` bölüm içi hızlı geçiş ve Yazdır / PDF çıktısı. |
 | **Ünite 1 (`L01–03`)** | [İşaretler, Sistemler & Konvolüsyon](https://ahmetfarukikiz.github.io/isaretler-ve-sistemler-sinyal-lab/pages/signals-conv.html) | İşaret dönüşümleri, sistem testleri, 3 kanvaslı canlı ayrık konvolüsyon labı; L01–L03 tüm örnekler + Ara Sınav S1–S3, S11. |
 | **Ünite 2 (`L04–05`)** | [Fark & Durum Denklemleri](https://ahmetfarukikiz.github.io/isaretler-ve-sistemler-sinyal-lab/pages/diff-state.html) | 1. ve 2. derece fark denklemi çözücü ($y_d, y_{\text{ö}}, y_z, y_t, h[n]$), 1. & 2. yöntem durum matrisleri ve Direct Form II blok diyagramı; L04–L05 tüm örnekler + Ara Sınav S4–S9, S15. |
@@ -74,7 +76,7 @@ node tests/verify.mjs
 - `css/style.css` — Ders kitabı tasarım sistemi ve 9 tema değişkeni
 - `js/` — 18 modüler JS dosyası (`math-engine.js`, `shell.js`, `notes-renderer.js`, `viz3d.js`, `custom-solver.js`, stüdyo ve ünite modülleri)
 - `vendor/katex/` — Yerel KaTeX 0.16.11 kütüphanesi ve fontları
-- `tests/verify.mjs` — 264 testlik Node.js otomatik doğrulama paketi
+- `tests/verify.mjs` — 294 testlik Node.js otomatik doğrulama paketi
 - `.nojekyll` — GitHub Pages hızlı statik yayını için
 
 > **Not:** Ders PDF'leri (`*.pdf`, `slaytlar/`, `ders-sorular/`) telif ve depo boyutu nedeniyle `.gitignore` ile hariç tutulur.
